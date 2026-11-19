@@ -118,6 +118,24 @@ std::unordered_map<NodePtr,NodePtr> Utilities::extractFactors(const NodePtr& nod
     return res;
 }
 
+// modifies the factors too
+InfRational extractCoeff(std::unordered_map<NodePtr,NodePtr>& factors)
+{
+    // extract baseline rational coeff
+    InfRational commonCoeff(1);
+    for (auto it = factors.begin(); it != factors.end(); )
+    {
+        if (auto rational = SoftCasting::toRational(it->first); rational && it->second == NodeFactory::makeNumber(1)) {
+            commonCoeff *= rational->getFraction();
+            it = factors.erase(it); // remove it from symbolic factors
+        } else {
+            ++it;
+        }
+    }
+
+    return commonCoeff;
+}
+
 NodePtr Utilities::symbolicGcd(const std::vector<NodePtr> &arguments, std::vector<NodePtr> &factorsLeft)
 {
     // ensure there is something to factor
@@ -138,16 +156,7 @@ NodePtr Utilities::symbolicGcd(const std::vector<NodePtr> &arguments, std::vecto
     std::unordered_map<NodePtr,NodePtr> factors  = extractFactors(arguments[0]); // factor -> highest common degree
 
     // extract baseline rational coeff
-    InfRational commonCoeff(1);
-    for (auto it = factors.begin(); it != factors.end(); )
-    {
-        if (auto rational = SoftCasting::toRational(it->first); rational && it->second == one) {
-            commonCoeff *= rational->getFraction();
-            it = factors.erase(it); // remove it from symbolic factors
-        } else {
-            ++it;
-        }
-    }
+    InfRational commonCoeff = extractCoeff(factors);
 
     // determine the gcd, the greatest common divisors
 
@@ -187,8 +196,12 @@ NodePtr Utilities::symbolicGcd(const std::vector<NodePtr> &arguments, std::vecto
 
             const NodePtr& matchingExp = match->second;
 
-            NodePtr delta = OperatorNode::canonicalize(NodeFactory::makeOperator("-",{currentExp,matchingExp}));
-
+            std::vector<NodePtr> deltaRemainder;
+            NodePtr exponentGcd = symbolicGcd({currentExp,matchingExp},deltaRemainder);// ignore gcd to inspect the raw reduced sign
+            OpPtr deltaOp = NodeFactory::makeOperator("-",deltaRemainder); 
+            NodePtr delta = OperatorNode::canonicalize(deltaOp);
+            
+            
             if(NumberPtr deltaNumber = SoftCasting::toNumber(delta))
             {
                 if(deltaNumber->getValue() > 0) // the exponent present in the factor map is too large
@@ -285,5 +298,111 @@ NodePtr Utilities::symbolicGcd(const std::vector<NodePtr> &arguments, std::vecto
     NodePtr gcd = OperatorNode::simplify(NodeFactory::makeOperator("*",sharedFactors));
     return gcd;
 }
+
+NodePtr Utilities::toMonomialView(NodePtr node, MonomialData &data, bool &success)
+{
+    return NodePtr();
+}
+
+AST::Utilities::Polynomial Utilities::toPolynomial(NodePtr node, bool &success)
+{
+    auto opNode = SoftCasting::toOperator(node);
+    success = true; // assume success, if it fails, update the value later
+    auto one = NodeFactory::makeNumber(1);
+
+    if(!opNode)
+    {
+        if(auto rational =  SoftCasting::toRational(node))
+            return {one, {{rational->getFraction(),0}}}; // the base is the number one!
+        return {node,{{1,1}}}; // essentially returns 1*x^1, even for irrationals and symbolic constants
+    }
+
+    // the node that acts as the base of the polynomial
+    // in 5x^2+3x, base is x. in 5e^(x^2)+3e^(x^2), base is e^(x^2).
+    NodePtr base = one; // start off as a constant
+    std::vector<MonomialData> data;
+
+    if(opNode->getName()=="+")
+    {
+        for(auto arg:opNode->getArguments())
+        {
+            auto argOp = SoftCasting::toOperator(arg);
+            if(argOp)
+            {
+                bool innerSuccess = false;
+                auto innerPoly = toPolynomial(arg,innerSuccess);
+                if(!innerSuccess) // since the internal operator couldn't be expressed as a polynomial, this entire expression is not a polynomial
+                {
+                    success = false;
+                    return {};
+                }
+
+                if(base == innerPoly.base || innerPoly.base == one) // only accept the inner polynomial if it has the same base or we don't have a base yet
+                {
+                    base = innerPoly.base == one? base : innerPoly.base; // preserve the current base if the inner base is just one
+                    data.push_back(innerPoly.terms[0]); // there must be at least one term to use, so [0] is ok
+                }
+                else
+                {
+                    success = false; // the internal base isn't the same as the external base, this isn't a consistent variable polynomial
+                    return {}; 
+                }
+            }
+        }
+    }
+
+    success = false;    
+    return {}; // return garbage data is ok because the caller MUST check success
+}
+
+NodePtr Utilities::fromPolynomial(const Polynomial &poly)
+{
+    if(poly.terms.empty())
+        throw std::runtime_error("Corrupted polynomial!");
+
+    std::vector<NodePtr> termsToAdd;
+    termsToAdd.reserve(poly.terms.size());
+    NodePtr base = poly.base;
+
+    for(size_t i=0;i<poly.terms.size();i++)
+    {
+        const MonomialData& term = poly.terms[i];
+        if(term.degree == 0)
+        {
+            termsToAdd.push_back(NodeFactory::makeNumber(term.coeff));
+            continue;
+        }
+        if(term.coeff == 0)
+        {
+            termsToAdd.push_back(NodeFactory::makeNumber(0));
+            continue;
+        }
+
+        bool useCoeff = term.coeff != 1;
+        bool useDegree = term.degree != 1;
+
+        if(useCoeff && useDegree)
+            termsToAdd.push_back( // build the polynomial representation ax^b
+                NodeFactory::makeOperator("^", {
+                    NodeFactory::makeOperator("*",{
+                        NodeFactory::makeNumber(term.coeff),base}),
+                    NodeFactory::makeNumber(term.degree)}));
+        else if(useCoeff)
+            termsToAdd.push_back(NodeFactory::makeOperator("*",{NodeFactory::makeNumber(term.coeff),base})); // ax
+        else if(useDegree)
+            termsToAdd.push_back(NodeFactory::makeOperator("^",{base,NodeFactory::makeNumber(term.degree)})); // x^b
+        else
+            termsToAdd.push_back(base); // simple symbol case, x
+    }
+    if(termsToAdd.size() == 1)
+        return termsToAdd[0];
+    return NodeFactory::makeOperator("+",termsToAdd);
+}
+
+AST::Utilities::Polynomial Utilities::polynomialDivision(const Polynomial &dividend, const Polynomial &divisor, Polynomial &remainderOut)
+{
+    return Polynomial();
+}
+
 
 }

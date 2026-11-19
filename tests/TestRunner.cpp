@@ -709,6 +709,7 @@ static FactorizerTest testFactorizer()
     
     factorizer.test("x^(n + 3) * y^(m + 1) + x^(n + 1) * y^(m + 2)", "x^(n + 1) * y^(m + 1) * (x^2 + y)", "Basic multi-variable symbolic exponent tracking");
     factorizer.test("a^(3 * n - 1) * b^(2 * m + 4) - a^(3 * n - 5) * b^(2 * m - 1)", "(b^5 * a^4 + -1) * a^(3 * n - 5) * b^(2 * m - 1)", "Intersecting positive and negative symbolic loops");
+    factorizer.test("a^(2x) - a^x", "a^x(a^x-1)", "Factor out exponent multiple");
 
     factorizer.test("(1/3) * x^2 + (1/6) * x + (5/12)", "(1/12) * (4 * x^2 + 2 * x + 5)", "Three-term rational fraction extraction");
     factorizer.test("(5/2) * x^n - (15/4) * x^(n + 1)", "(5/4) * (-3 * x + 2) * x^n", "Mixed rational coefficient and symbolic power extraction");
