@@ -51,8 +51,8 @@ namespace AST
             if(auto rational = SoftCasting::toRational(nodeToInsert))
             {
                 auto frac = rational->getFraction();
-                auto absNumerator = mp::abs(numerator(frac));
-                auto absDenominator = mp::abs(denominator(frac));
+                InfInt absNumerator = mp::abs(numerator(frac));
+                InfInt absDenominator = mp::abs(denominator(frac));
 
 
                 // normalize all rationals into a standard form so symbolic comparrison can account for reciprocals
@@ -232,6 +232,8 @@ namespace AST
             if ((rat && denominator(rat->getFraction())!=1 )|| (op && op->getDefinition()->getPrecedence() < precedence)) {
                 return "(" + node->toString() + ")";
             }
+            else if(rat && numerator(rat->getFraction()) == -1 && denominator(rat->getFraction()) == 1)
+                return std::string("-"); // print -x instead of -1x
             return node->toString();
         };
 
@@ -252,7 +254,10 @@ namespace AST
             else if (prevNumber && currOp && (currStr.front() == '(' || (currOp->getName() == "^" && SoftCasting::toSymbol(currOp->getArgument(0))))) {
                 str += currStr;
             }
-            else {
+            else if (prevNumber && prevNumber == NodeFactory::makeNumber(-1))
+                str += currStr;
+            else
+            {
                 str += "*" + currStr;
             }
         }

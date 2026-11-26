@@ -35,7 +35,7 @@ public:
 
         // Unified Scalar constructor
         RegistryKey(const InfRational& scalarVal)
-            : type(NodeType::Scalar), value(scalarVal), args({}) {
+            : type(NodeType::ConcreteScalar), value(scalarVal), args({}) {
             computeHash();
         }
         
@@ -60,14 +60,12 @@ public:
                     h ^= std::hash<std::string>{}(val) + 0x9e3779b97f4a7c15 + (h << 6) + (h >> 2);
                 } else if constexpr (std::is_same_v<T, InfRational>) {
 
-                    std::string stableStr = val.str();
-                    h ^= std::hash<std::string>{}(stableStr) + 0x9e3779b97f4a7c15 + (h << 6) + (h >> 2);
+                    h ^= std::hash<InfRational>{}(val) + 0x9e3779b97f4a7c15 + (h << 6) + (h >> 2);
                 }
             }, value);
 
             for (const auto& arg : args) {
-                std::string argStr = arg->getPreFix();
-                h ^= std::hash<std::string>{}(argStr) + 0x9e3779b97f4a7c15 + (h << 6) + (h >> 2);
+                h ^= std::hash<const void*>{}(arg.get()) + 0x9e3779b97f4a7c15 + (h << 6) + (h >> 2);
             }
 
             cached_hash = h;
@@ -99,6 +97,10 @@ public:
     static OpPtr getWithArguments(OpPtr op, const std::vector<NodePtr>& children);
 
     static NodePtr substitute(NodePtr treeRoot, const Environment&replacementMap);
+
+    static NumberPtr One(){return NodeFactory::makeNumber(1);}
+    static NumberPtr Zero(){return NodeFactory::makeNumber(0);}
+
 };
     
 }

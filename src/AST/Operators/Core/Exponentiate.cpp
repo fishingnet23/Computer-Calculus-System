@@ -21,13 +21,31 @@ namespace AST
 
     NodePtr Exponentiate::simplify(OpPtr opNode) const
     {
-        auto expOp = SoftCasting::toOperator(opNode->getArgument(1));
+        auto exp = opNode->getArgument(1);
+        auto base = opNode->getArgument(0);
 
+        auto expOp = SoftCasting::toOperator(exp);
+        auto innerOp = SoftCasting::toOperator(base);
+        
         if(expOp && expOp->getName() == "log")
         {
-            auto base = expOp->getArgument(1);
-                if(base == opNode->getArgument(0))
+            auto logBase = expOp->getArgument(1);
+                if(logBase == base)
                     return expOp->getArgument(0); // return the inner expression of the log
+        }
+
+        
+
+        //the general (a^b)^c = a^(b*c)
+        if (innerOp && innerOp->getName() == "^")
+        {
+            auto& innerArgs = innerOp->getArguments();
+            NodePtr innerBase = innerArgs[0];
+            NodePtr innerExp = innerArgs[1];
+
+            NodePtr newCombinedExp = NodeFactory::makeOperator("*", {innerExp, exp});
+            
+            return NodeFactory::makeOperator("^", {innerBase, newCombinedExp});
         }
 
         return opNode->shared_from_this(); 
@@ -64,32 +82,6 @@ namespace AST
                 return NodeFactory::makeOperator("*",termsToMultiply);
             }
         }
-        if(auto numericBase = SoftCasting::toRational(base))
-        {
-            if(auto numericExponent = SoftCasting::toRational(exp))
-            {
-                auto baseFrac = numericBase->getFraction();
-                auto expFrac = numericExponent->getFraction();
-                // there's a hidden complex number in here
-                if (baseFrac < 0 && (denominator(expFrac) % 2 == 0))
-                {
-                    auto iPower = numerator(expFrac); 
-                    
-                    auto posBase = NodeFactory::makeNumber(-baseFrac);
-                    auto realPart = NodeFactory::makeOperator("^", {posBase, exp});
-                    
-                    auto iSymbol = NodeFactory::makeVariable("i");
-                    NodePtr imagPart;
-                    if (iPower == 1) {
-                        imagPart = iSymbol;
-                    } else {
-                        imagPart = NodeFactory::makeOperator("^", {iSymbol, NodeFactory::makeNumber(iPower)});
-                    }
-                    
-                    return NodeFactory::makeOperator("*", {realPart, imagPart});
-                }
-            }
-        }
 
         if (SoftCasting::toVariable(base) || SoftCasting::toNumber(base))
         {
@@ -101,16 +93,7 @@ namespace AST
             return opNode->shared_from_this();
         }
 
-        if (baseOp->getName() == "*")
-        {
-            std::vector<NodePtr> distributedArgs;
-            distributedArgs.reserve(baseOp->getArguments().size());
-            for (const auto& child : baseOp->getArguments())
-            {
-                distributedArgs.push_back(NodeFactory::makeOperator("^", {child, exp}));
-            }
-            return OperatorNode::expand(NodeFactory::makeOperator("*", distributedArgs));
-        }
+
         InfRational expVal;
         if(auto expRat = SoftCasting::toRational(exp))
             expVal = expRat->getFraction();
@@ -125,7 +108,7 @@ namespace AST
 
         if (baseOp->getName() == "+")
         {
-            long long n = static_cast<long long>(expVal);
+            InfInt n = numerator(expVal);
             NodePtr result = NodeFactory::makeNumber(1);
             NodePtr currentMultiplier = base;
 
@@ -133,21 +116,18 @@ namespace AST
             {
                 if (n % 2 == 1)
                 {
-                    result = NodeFactory::makeOperator("*", {result, currentMultiplier});
+                    result = OperatorNode::canonicalize(NodeFactory::makeOperator("*", {result, currentMultiplier}));
                 }
                 if (n > 1)
                 {
-                    currentMultiplier = NodeFactory::makeOperator("*", {currentMultiplier, currentMultiplier});
+                    currentMultiplier =  OperatorNode::canonicalize(NodeFactory::makeOperator("*", {currentMultiplier, currentMultiplier}));
                 }
                 n /= 2;
             }
             if(n<0)
                 result = NodeFactory::makeOperator("^",{result,NodeFactory::makeNumber(-1)});
 
-            if(auto op = SoftCasting::toOperator(result))
-                return OperatorNode::expand(op);
-            else
-                return result;
+            return result;
         }
         
         return opNode->shared_from_this();
@@ -165,6 +145,7 @@ namespace AST
         auto baseNum = SoftCasting::toRational(base);
         auto expNum = SoftCasting::toRational(exp);
         auto baseVar = SoftCasting::toVariable(base);
+        auto innerOp = SoftCasting::toOperator(base);
 
         // check if the base is the imaginary identity i, if it is, cycle the degree
         if (baseVar && baseVar->getName() == "i" && expNum)
@@ -172,9 +153,9 @@ namespace AST
             auto expFrac = expNum->getFraction();
             if (denominator(expFrac) == 1)
             {
-                long long power = numerator(expFrac).convert_to<long long>();
+                InfInt power = numerator(expFrac).convert_to<InfInt>();
                 
-                long long rem = power % 4;
+                InfInt rem = power % 4;
                 if (rem < 0) rem += 4;
 
                 if (rem == 0) return NodeFactory::makeNumber(1);
@@ -198,7 +179,29 @@ namespace AST
                 if (!expNum || expNum->getValue() > 0)
                     return NodeFactory::makeNumber(0);
             }
-
+            if(auto numericExponent = SoftCasting::toRational(exp))
+            {
+                auto baseFrac = baseNum->getFraction();
+                auto expFrac = numericExponent->getFraction();
+                // there's a hidden complex number in here
+                if (baseFrac < 0 && (denominator(expFrac) % 2 == 0))
+                {
+                    auto iPower = numerator(expFrac); 
+                    
+                    auto posBase = NodeFactory::makeNumber(-baseFrac);
+                    auto realPart = NodeFactory::makeOperator("^", {posBase, exp});
+                    
+                    auto iSymbol = NodeFactory::makeVariable("i");
+                    NodePtr imagPart;
+                    if (iPower == 1) {
+                        imagPart = iSymbol;
+                    } else {
+                        imagPart = NodeFactory::makeOperator("^", {iSymbol, NodeFactory::makeNumber(iPower)});
+                    }
+                    
+                    return NodeFactory::makeOperator("*", {realPart, imagPart});
+                }
+            }
         }
         if (expNum)
         {
@@ -212,8 +215,8 @@ namespace AST
             if (baseNum && denominator(expFrac) == 1)
             {  
                 auto baseFrac = baseNum->getFraction();
-                auto p = mp::pow(numerator(baseFrac),mp::abs(numerator(expFrac)).convert_to<unsigned long>());
-                auto q = mp::pow(denominator(baseFrac),mp::abs(numerator(expFrac)).convert_to<unsigned long>());
+                InfInt p = mp::pow(numerator(baseFrac),mp::abs(numerator(expFrac)).convert_to<unsigned long>());
+                InfInt q = mp::pow(denominator(baseFrac),mp::abs(numerator(expFrac)).convert_to<unsigned long>());
                 InfRational res;
                 if(numerator(expFrac) >= 0 || p==0)
                     res = InfRational(p,q);
@@ -244,40 +247,70 @@ namespace AST
             }
         }
         
-        
 
-        //(a^b)^c = a^(b*c)
-        if (auto innerOp = SoftCasting::toOperator(base); innerOp && innerOp->getName() == "^")
+        // (a^b)^c = a^(b*c) when b and c are both integers
+        if (innerOp && innerOp->getName() == "^")
         {
             auto& innerArgs = innerOp->getArguments();
             NodePtr innerBase = innerArgs[0];
             NodePtr innerExp = innerArgs[1];
 
-            NodePtr newCombinedExp = NodeFactory::makeOperator("*", {innerExp, exp});
-            
-            return NodeFactory::makeOperator("^", {innerBase, newCombinedExp});
+            auto innerExpNum = SoftCasting::toRational(innerExp);
+            // b and c are both integers
+            if(expNum && innerExpNum && expNum->isInteger() && innerExpNum->isInteger())
+            {
+                NodePtr newCombinedExp = NodeFactory::makeOperator("*", {innerExp, exp});
+                return NodeFactory::makeOperator("^", {innerBase, newCombinedExp});
+            }
+        }
+
+        if (innerOp && innerOp->getName() == "*")
+        {
+            std::vector<NodePtr> distributedArgs;
+            distributedArgs.reserve(innerOp->getArguments().size());
+            for (const auto& child : innerOp->getArguments())
+            {
+                distributedArgs.push_back(NodeFactory::makeOperator("^", {child, exp}));
+            }
+            return NodeFactory::makeOperator("*", distributedArgs);
         }
 
         return opNode->shared_from_this();
     }
     std::string Exponentiate::toString(const std::vector<NodePtr> &args) const
     {
-        std::string str = "";
-        if(args.size() == 0)
-            return str;
-        if(SoftCasting::toOperator(args[0]))
-            str += "(" + args[0]->toString() + ")";
-        else
-            str += args[0]->toString();
+        if (args.empty())
+            return "";
 
-        for(size_t i = 1;i<args.size();i++)
-        {
-            if(SoftCasting::toOperator(args[i]) || (SoftCasting::toRational(args[i]) && denominator(SoftCasting::toRational(args[i])->getFraction())!=1))
-                str+="^("+args[i]->toString()+")";
-            else
-                str+= "^" + args[i]->toString();
+        std::string baseStr = args[0]->toString();
+        bool wrapBase = false;
+
+        if (SoftCasting::toOperator(args[0])) {
+            wrapBase = true;
+        } else if (auto rat = SoftCasting::toRational(args[0])) {
+            auto frac = rat->getFraction();
+            if (frac < 0 || denominator(frac) != 1) {
+                wrapBase = true;
+            }
+        } else if (!baseStr.empty() && baseStr[0] == '-') {
+            wrapBase = true;
         }
 
-        return str+"";
+        std::string str = wrapBase ? "(" + baseStr + ")" : baseStr;
+
+        for (size_t i = 1; i < args.size(); i++)
+        {
+            auto expRat = SoftCasting::toRational(args[i]);
+            bool wrapExp = SoftCasting::toOperator(args[i]) || 
+                        (expRat && denominator(expRat->getFraction()) != 1);
+
+            if (wrapExp)
+                str += "^(" + args[i]->toString() + ")";
+            else
+                str += "^" + args[i]->toString();
+        }
+
+        return str;
     }
+
 }

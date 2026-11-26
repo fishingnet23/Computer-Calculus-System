@@ -55,6 +55,6 @@ class InverseTest : public Test
         return {inverseExpr.equals(expectedExpr),inverseExpr.toString(),expectedExpr.toString()};
         
     }
-
+public:
     virtual std::string getName() const override {return "Inverse Test";}
 };

@@ -92,7 +92,7 @@ NumberPtr NodeFactory::makeNumberFromLiteral(const std::string &literal)
     auto foundConst = constMap.find(literal);
     if(foundConst != constMap.end())
     {
-        RegistryKey key(RegistryKey::NodeType::Scalar,literal);
+        RegistryKey key(RegistryKey::NodeType::ConcreteScalar,literal);
         auto [it, inserted] = getMap().try_emplace(key, std::weak_ptr<const Node>{});
         
         if (!inserted) {

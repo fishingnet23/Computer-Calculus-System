@@ -40,8 +40,6 @@ NodePtr Sin::simplify(OpPtr opNode) const
         InfInt N = angle.numerator;
         InfInt D = angle.denominator;
 
-        std::cout << "NUMERATOR " << N << std::endl;
-
         if (N == 0 || N == D || N == 2 * D) {
             return NodeFactory::makeNumber(0);
         }

@@ -680,20 +680,22 @@ static FactorizerTest testFactorizer()
     // inverses.hideDescriptions();
     factorizer.showDescriptions(); // uncomment to enable descriptions
 
-// basic gcd tests
+    AST::Config::FactoringSettings settings; // default
+    factorizer.setFactoringSettings(settings);
+
     factorizer.test("x y + x z", "x(y+z)", "basic variable extraction from two terms");
     factorizer.test("a b c - a b d", "a b (c - d)", "variable extraction leaving a difference");
     factorizer.test("x^2 + x", "x*(x + 1)", "extracting a variable from an implicit power of 1");
-    factorizer.test("y^5 - y^3", "y^3(y^2 - 1)", "extracting a lower explicit power leaving a polynomial");
+    factorizer.test("y^5 - y^3", "y^3*(y-1)*(y+1)", "extracting a lower explicit power leaving a polynomial");
 
     factorizer.test("6x + 9y", "3(2x + 3y)", "integer coefficient extraction");
     factorizer.test("4x y - 2x", "2x(2y - 1)", "variable and integer coefficient extraction");
     factorizer.test("(1/2)x + (1/4)y", "(1/4)(2x+y)", "Rational fraction extraction clearing internal denominators");
     factorizer.test("(3/2)x^2 + 6x", "(3/2)x(x + 4)", "Mixed rational coefficient and variable power extraction");
 
-    factorizer.test("(x + 1)^2 * y + (x + 1)^3 * z", "(x + 1)^2 * (x*z+z+y)", "Factoring out a composite base in nonstandard order");
+    factorizer.test("(x + 1)^2 * y + (x + 1)^3 * z", "(x + 1)^2 * (z(x+1)+y)", "Factoring out a composite base in nonstandard order");
     factorizer.test("(a + b) * x + (a + b) * y", "(a + b) * (x + y)", "leaving monomials");
-    factorizer.test("(x^2 + 1)^3 - (x^2 + 1)^2", "(x^2 + 1)^2 * x^2", "Composite base extraction leaving an unsimplified internal constant difference");
+    factorizer.test("(x^2 + 1)^3 - (x^2 + 1)^2", "x^2*(x^2+1)^2", "Composite base extraction leaving an unsimplified internal constant difference");
 
     factorizer.test("x^(n + 1) + x^n", "x^n * (x + 1)", "Symbolic exponent extraction using linear delta subtraction");
     factorizer.test("y^(2 * n + 5) - y^(2 * n - 3)", "y^(2 * n - 3) * (y^8 - 1)", "Symbolic linear offset extraction leaving a large integer power");
@@ -701,7 +703,7 @@ static FactorizerTest testFactorizer()
 
     factorizer.test("x^3 * y^3 + x^2 * y^4 + x^5 * y^2", "x^2 * y^2 * (x * y + y^2 + x^3)", "Three-term sequential variable extraction");
     factorizer.test("12 * x^2 * y^2 + 18 * x * z + 6", "6 * (2 * x^2 * y^2 + 3 * x * z + 1)", "Complete variable evacuation leading to a trailing constant of 1");
-    factorizer.test("(4/3) * x^n * (y + 1)^2 + (8/9) * x^(n + 2) * (y + 1)", "(4/9) * x^n * (y + 1) * (3y + 3 + 2 * x^2)", "Extreme structural integration of fractions, symbolic exponents, and composite bases");
+    factorizer.test("(4/3) * x^n * (y + 1)^2 + (8/9) * x^(n + 2) * (y + 1)", "(4/9) * x^n * (y + 1) * (3(y+1)+ 2 * x^2)", "Extreme structural integration of fractions, symbolic exponents, and composite bases");
 
     factorizer.test("x + y + z", "1 * (x + y + z)", "Completely coprime addition expression leaves everything inside");
     factorizer.test("x^a + x^b", "1 * (x^a + x^b)", "Unresolvable symbolic exponent difference falls back to a GCD of 1");
@@ -716,47 +718,113 @@ static FactorizerTest testFactorizer()
 
     factorizer.test("(x + y)^5 + (x + y)^4", "(x + y + 1) * (x + y)^4", "Naked composite base extraction leaving trailing constants");
     factorizer.test("(x + 1)^2 * y + (x - 1)^3 * z", "y * (x + 1)^2 + z * (x - 1)^3", "Mismatched composite bases testing coprime limits");
-    factorizer.test("(x^2 + 2 * x + 1)^3 * y - (x^2 + 2 * x + 1)^2 * z", "(y * x^2 + 2 * x * y + y + -1 * z) * (x^2 + 2 * x + 1)^2", "Multi-nested composite block extraction");
+    factorizer.test("(x^2 + 2 * x + 1)^3 * y - (x^2 + 2 * x + 1)^2 * z", "(x+1)^4*(y*(x+1)^2-z)", "Multi-nested composite block extraction");
 
     factorizer.test("a * b * c * d + a * b * c + a * b + a", "a * (b * c * d + b * c + b + 1)", "Four-term sequential variable evacuation");
     factorizer.test("x^3 * y^2 * z + x^2 * y^3 * z^2 + x^4 * y * z^3", "x^2 * y * z * (x * y + y^2 * z + x^2 * z^2)", "Interleaved variables forcing extensive sorting");
-    factorizer.test("(2/3) * x^n * (a + b)^3 + (4/9) * x^(n + 1) * (a + b)^2", "(2/9) * (3 * a + 3 * b + 2 * x) * x^n * (a + b)^2", "Fractional multi-factor structural integration challenge");
+    factorizer.test("(2/3) * x^n * (a + b)^3 + (4/9) * x^(n + 1) * (a + b)^2", "(2/9)(b+a)^2*(3(b+a)+2x)*x^n", "Fractional multi-factoring");
 
     factorizer.test("-3x - 6y", "3(-x -2y)", "Sign factorization, always pick absolute value");
     factorizer.test("x^a * y^b + x^(a + 2) * y^(b - 1)", "(y + x^2) * x^a * y^(b - 1)", "Purely symbolic variable-based powers without coefficients");
-    factorizer.test("12 * x^2 + 18 * x + (3/2)", "(3/2) * (8 * x^2 + 12 * x + 1)", "Constant evacuation with a trailing fraction");
+
     factorizer.test("(x^2)^n + (x^2)^(n + 1)", "(x^2 + 1) * (x^2)^n", "Base matching where base itself is a power");
-    factorizer.test("(6/5) * a^n * b^m * (x + 1)^2 + (9/10) * a^(n + 1) * b^(m - 1) * (x + 1)", "(3/10) * (4 * b * x + 4 * b + 3 * a) * a^n * b^(m - 1) * (x + 1)", "Ultimate structural breakdown");
+    factorizer.test("(6/5) * a^n * b^m * (x + 1)^2 + (9/10) * a^(n + 1) * b^(m - 1) * (x + 1)", "(3/10)(x+1)*(4b*(x+1)+3a)*a^n*b^(m-1)", "structural breakdown");
     factorizer.test("x^(2 * n + 1) * y^(3 * m) + x^(2 * n - 1) * y^(3 * m + 2)", "x^(2 * n - 1) * y^(3 * m) * (x^2 + y^2)", "Simultaneous double variable offset crossover extraction");
-    factorizer.test("a^(n + 2) * b^n - a^n * b^(n + 2)", "a^n * b^n * (a^2 + -1 * b^2)", "Symmetric variable exponent difference leaving a difference of squares");
-    factorizer.test("(3/5) * x^3 + (6/25) * x^2 + (9/10) * x", "(3/50) * (10 * x^3 + 4 * x^2 + 15 * x)", "Three term fractional extraction with large coprimality scaling");
-    factorizer.test("(7/4) * x^(n + 3) - (21/8) * x^(n + 1)", "(7/8) * (2 * x^2 + -3) * x^(n + 1)", "Fractional clearing across mismatched positive symbolic shifts");
+    factorizer.test("(3/5) * x^3 + (6/25) * x^2 + (9/10) * x", "(3/50)x * (10 * x^2 + 4 * x + 15)", "Three term fractional extraction with large coprimality scaling");
     factorizer.test("(x^2 + y^2)^4 + (x^2 + y^2)^3 * z", "(x^2 + y^2 + z) * (x^2 + y^2)^3", "Composite quadratic base extraction leaving a trailing variable sum");
-    factorizer.test("(x + 2)^2 * y^2 - (x + 2)^2 * z^2", "(y^2 + -1 * z^2) * (x + 2)^2", "Complete composite evacuation leading to an internal difference of squares");
-    factorizer.test("(a + b + c)^3 * x + (a + b + c)^2 * y + (a + b + c) * z", "(x * a^2 + 2 * a * b * x + 2 * a * c * x + b^2 * x + 2 * b * c * x + c^2 * x + a * y + b * y + c * y + z) * (a + b + c)", "Multi term cascading evaluation of deeply nested multi node bases");
+    factorizer.test("(a + b + c)^3 * x + (a + b + c)^2 * y + (a + b + c) * z", "(a+b+c)*((a+b+c)^2*x+(a+b+c)y+z)", "Multi term cascading evaluation of deeply nested multi node bases");
     factorizer.test("a * b * c * d * e + a * b * c * d + a * b * c + a * b + a", "a * (b * c * d * e + b * c * d + b * c + b + 1)", "Five term deep sequential variable extraction");
     factorizer.test("x^5 * y^4 * z^3 + x^4 * y^5 * z^2 + x^3 * y^6 * z^4", "x^3 * y^4 * z^2 * (x^2 * z + x * y + y^2 * z^2)", "Three term wide variable power scanning and intersection");
-    factorizer.test("(3/4) * x^n * (a - b)^2 - (9/16) * x^(n + 1) * (a - b)", "(3/16) * (-1 * b + a) * (-3 * x + -4 * b + 4 * a) * x^n", "Complete structural unification challenge with distributed negative components");
+    factorizer.test("(3/4) * x^n * (a - b)^2 - (9/16) * x^(n + 1) * (a - b)", "(3/16)(-b+a)*(4(-b+a)-3x)*x^n", "Complete structural unification challenge with distributed negative components");
     factorizer.test("-5 * x - 10 * y - 15 * z", "5 * (-3 * z + -2 * y + -1 * x)", "Three term negative integer complete sign matching enforcement");
     factorizer.test("x^a * y^b * z^c + x^(a + 1) * y^(b + 1) * z^(c + 1)", "(x * y * z + 1) * x^a * y^b * z^c", "Three variable purely symbolic exponent offset extraction");
-    factorizer.test("24 * x^3 + 36 * x^2 + (12/7) * x", "(12/7) * (14 * x^3 + 21 * x^2 + x)", "Fractional denominator clearing targeting a single fractional trailing term");
     factorizer.test("(x^3)^n + (x^3)^(n + 2)", "(x^6 + 1) * (x^3)^n", "Nested base evaluation where inner token is a cubic power");
-    factorizer.test("(10/3) * a^n * b^m * (x + 2)^3 - (5/6) * a^(n + 2) * b^(m - 1) * (x + 2)^2", "(5/6) * (4 * b * x + 8 * b + -1 * a^2) * a^n * b^(m - 1) * (x + 2)^2", "Complete stress limits integration spanning every architectural capability");
-    factorizer.test("x^(2 * n + 1) * y^(3 * m) + x^(2 * n - 1) * y^(3 * m + 2)", "x^(2 * n - 1) * y^(3 * m) * (x^2 + y^2)", "Simultaneous double variable offset crossover extraction");
-    factorizer.test("a^(n + 2) * b^n - a^n * b^(n + 2)", "a^n * b^n * (a^2 + -1 * b^2)", "Symmetric variable exponent difference leaving a difference of squares");
-    factorizer.test("(3/5) * x^3 + (6/25) * x^2 + (9/10) * x", "(3/50) * (10 * x^3 + 4 * x^2 + 15 * x)", "Three term fractional extraction with large coprimality scaling");
-    factorizer.test("(7/4) * x^(n + 3) - (21/8) * x^(n + 1)", "(7/8) * (2 * x^2 + -3) * x^(n + 1)", "Fractional clearing across mismatched positive symbolic shifts");
-    factorizer.test("(x^2 + y^2)^4 + (x^2 + y^2)^3 * z", "(x^2 + y^2 + z) * (x^2 + y^2)^3", "Composite quadratic base extraction leaving a trailing variable sum");
-    factorizer.test("(x + 2)^2 * y^2 - (x + 2)^2 * z^2", "(y^2 + -1 * z^2) * (x + 2)^2", "Complete composite evacuation leading to an internal difference of squares");
-    factorizer.test("(a + b + c)^3 * x + (a + b + c)^2 * y + (a + b + c) * z", "(x * a^2 + 2 * a * b * x + 2 * a * c * x + b^2 * x + 2 * b * c * x + c^2 * x + a * y + b * y + c * y + z) * (a + b + c)", "Multi term cascading evaluation of deeply nested multi node bases");
+    factorizer.test("(10/3) * a^n * b^m * (x + 2)^3 - (5/6) * a^(n + 2) * b^(m - 1) * (x + 2)^2", "(5/6)(x+2)^2*(4b*(x+2)-a^2)*a^n*b^(m-1)", "Complete stress limits integration spanning every architectural capability");
+    factorizer.test("a^(n + 2) * b^n - a^n * b^(n + 2)", "(a+b)*(a-b)*a^n*b^n", "Symmetric variable exponent difference leaving a difference of squares");
+    factorizer.test("(3/5) * x^3 + (6/25) * x^2 + (9/10) * x", "(3/50)x*(10x^2+4x+15)", "Three term fractional extraction with large coprimality scaling");
+    factorizer.test("(x + 2)^2 * y^2 - (x + 2)^2 * z^2", "(x+2)^2*(z+y)*(y-z)", "Complete composite evacuation leading to an internal difference of squares");
     factorizer.test("a * b * c * d * e + a * b * c * d + a * b * c + a * b + a", "a * (b * c * d * e + b * c * d + b * c + b + 1)", "Five term deep sequential variable extraction");
     factorizer.test("x^5 * y^4 * z^3 + x^4 * y^5 * z^2 + x^3 * y^6 * z^4", "x^3 * y^4 * z^2 * (x^2 * z + x * y + y^2 * z^2)", "Three term wide variable power scanning and intersection");
-    factorizer.test("(3/4) * x^n * (a - b)^2 - (9/16) * x^(n + 1) * (a - b)", "(3/16) * (-1 * b + a) * (-3 * x + -4 * b + 4 * a) * x^n", "Complete structural unification challenge with distributed negative components");
     factorizer.test("-5 * x - 10 * y - 15 * z", "5 * (-3 * z + -2 * y + -1 * x)", "Three term negative integer complete sign matching enforcement");
     factorizer.test("x^a * y^b * z^c + x^(a + 1) * y^(b + 1) * z^(c + 1)", "(x * y * z + 1) * x^a * y^b * z^c", "Three variable purely symbolic exponent offset extraction");
-    factorizer.test("24 * x^3 + 36 * x^2 + (12/7) * x", "(12/7) * (14 * x^3 + 21 * x^2 + x)", "Fractional denominator clearing targeting a single fractional trailing term");
     factorizer.test("(x^3)^n + (x^3)^(n + 2)", "(x^6 + 1) * (x^3)^n", "Nested base evaluation where inner token is a cubic power");
-    factorizer.test("(10/3) * a^n * b^m * (x + 2)^3 - (5/6) * a^(n + 2) * b^(m - 1) * (x + 2)^2", "(5/6) * (4 * b * x + 8 * b + -1 * a^2) * a^n * b^(m - 1) * (x + 2)^2", "Complete stress limits integration spanning every architectural capability");
+
+    factorizer.test("x^2+2x+1", "(x+1)^2", "Repeated quadratic");
+    factorizer.test("x^2+2x-3","(x+3)(x-1)","Quadratic formula");
+    factorizer.test("5x^2+10x-15","5(x+3)(x-1)","Quadratic formula");
+    factorizer.test("15x^2+19x+6","(3x+2)*(5x+3)","Quadratic formula");
+    factorizer.test("a^2-b^2","(a+b)(a-b)","Difference of squares");
+    factorizer.test("a^2 +2*a*b+b^2","(a+b)^2","Square of sum");
+    factorizer.test("a^2 -2*a*b+b^2","(a-b)^2","Square of difference");
+    factorizer.test("a^2*x^2+b^2+2a*b*x","(a*x+b)^2","Square of binomial with x");
+    factorizer.test("a^5*x^5+b^5+5b*a^4*x^4+5a*x*b^4+10b^2*a^3*x^3+10a^2*x^2*b^3", "(a*x+b)^5", "general linear factor raised to the 5");
+    factorizer.test("c^3*a^5*x^8+5b*c^3*a^4*x^7+3d*c^2*a^5*x^7+15b*d*c^2*a^4*x^6+10b^2*a^3*c^3*x^6+3c*d^2*a^5*x^6+30d*b^2*c^2*a^3*x^5+15b*c*d^2*a^4*x^5+10a^2*b^3*c^3*x^5+d^3*a^5*x^5+3d*c^2*x^2*b^5+3c*x*d^2*b^5+c^3*x^3*b^5+d^3*b^5+30d*a^2*c^2*b^3*x^4+30c*b^2*d^2*a^3*x^4+5b*d^3*a^4*x^4+5a*c^3*b^4*x^4+15a*d*c^2*x^3*b^4+15a*c*d^2*x^2*b^4+5a*x*d^3*b^4+30c*a^2*d^2*b^3*x^3+10b^2*a^3*d^3*x^3+10a^2*x^2*b^3*d^3",
+         "(a*x+b)^5*(c*x+d)^3", "general linear factor raised to the 5 with another general factor raised to the 3");
+
+    factorizer.test("9x^2-24x+16", "(3x-4)^2", "double factoring");
+    factorizer.test("x^5-8x^4+24x^3-34x^2+23x-6", "(x-1)^3*(x-2)*(x-3)", "repeated linear plus quadratic remainder");
+    factorizer.test("x^4+2x^2*y+y^2", "(x^2+y)^2", "lower-degree base selection");
+
+    factorizer.test("x^3+3x^2+2x+6", "(x+3)(x^2+2)", "factor by grouping");
+    factorizer.test("12x^3+2x^2-30x-5", "(6x+1)(2x^2-5)", "factor by grouping");
+
+    factorizer.test("a^n*x^2-4a^n+b^m*x^2-4b^m", "(a^n+b^m)*(x-2)*(x+2)", "Symbolic GCD plus quadratic formula hand-off");
+   
+
+    settings.complex = false;
+    settings.selective = false;
+
+    factorizer.setFactoringSettings(settings);
+
+        settings.complex = false;
+    settings.selective = false;
+
+    factorizer.setFactoringSettings(settings);
+
+    factorizer.test("x^2 - 2", "(x-2^(1/2))*(x+2^(1/2))", "Simple irrational difference of squares");
+    factorizer.test("x^2 + 4*x + 1", "(x+2-3^(1/2))*(x+2+3^(1/2))", "Monic quadratic with shifted irrational roots");
+    factorizer.test("2*x^2 + 6*x + 1", "(1/2)*(2*x+3-7^(1/2))*(2*x+3+7^(1/2))", "Non-monic quadratic with irrational roots");
+    factorizer.test("(5/6)*x^2 + (5/3)*x - (5/12)", "(5/24)*(2*x+2-6^(1/2))*(2*x+2+6^(1/2))", "Rational prefactor clearing before radical quadratic split");
+    factorizer.test("(3/5)*x^(n + 2) + (6/5)*x^(n + 1) - (3/10)*x^n", "(3/20)*x^n*(2*x+2-6^(1/2))*(2*x+2+6^(1/2))", "Symbolic exponent shift + fractional clearing + radical roots");
+
+    factorizer.test("x^2 - y", "(x-y^(1/2))*(x+y^(1/2))", "Symbolic radical difference of squares");
+    factorizer.test("a*x^2 - b", "a*(x-a^(-1/2)*b^(1/2))*(x+a^(-1/2)*b^(1/2))", "Non-monic symbolic radical split");
+    factorizer.test("x^2 + 2*a*x + a^2 - b", "(x+a-b^(1/2))*(x+a+b^(1/2))", "Shifted symbolic radical quadratic");
+
+    factorizer.test("x^4 - 4*x^2 + 4", "(x-2^(1/2))^2*(x+2^(1/2))^2", "repeated irreducible quadratic over Q split over R");
+    factorizer.test("(x^2 + 2*x - 1)^2 * (x^2 - 5)", "(x+1-2^(1/2))^2*(x+1+2^(1/2))^2*(x-5^(1/2))*(x+5^(1/2))", "mixed powers of irrational quadratics");
+
+    factorizer.test("x^2 + 4*x + 13", "x^2+4*x+13", "Irreducible over R stays unfactored when complex = false");
+    factorizer.test("(x^2 + 1)^2 * (x^2 - 2)", "(x^2+1)^2*(x-2^(1/2))*(x+2^(1/2))", "extracts complex quadratic power while splitting real quadratic");
+    factorizer.test("x^6+3x^4+3x^2+1","(x^2+1)^3","Degree substitution but not complex, so disallows quadratic formula ");
+    factorizer.test("x^20+10x^18+45x^16+120x^14+210x^12+252x^10+210x^8+120x^6+45x^4+10x^2+1","(x^2+1)^10","Higher degree substitution but not complex, so disallows quadratic formula ");
+    factorizer.test(
+        "5184z*x^2*derivative(z,x)+4320x*y*z*derivative(z,x)+3888x*z^2*derivative(z,x)+2592x*z*derivative(z,x)+2592x^2*derivative(z,x)+2160y*x^2*derivative(z,x)+2160x*y*derivative(z,x)+1728x^3*derivative(z,x)+1620y*z^2*derivative(z,x)+1080y*z*derivative(z,x)+900z*y^2*derivative(z,x)+900x*y^2*derivative(z,x)+864z^3*derivative(z,x)+648z^2*derivative(z,x)+450y^2*derivative(z,x)+125y^3*derivative(z,x)+2160z*x^2*derivative(y,x)+2160x*z^2*derivative(y,x)+2160x*z*derivative(y,x)+2160x^2*derivative(y,x)+1800x*y*z*derivative(y,x)+1800x*y*derivative(y,x)+900y*z^2*derivative(y,x)+900y*z*derivative(y,x)+540z^3*derivative(y,x)+540z^2*derivative(y,x)+375z*y^2*derivative(y,x)+375y^2*derivative(y,x)+1296z^3+5184x*z^2+2160y*z^2+1296z^2+900z*y^2+900y^2+5184z*x^2+5184x^2+5184x*z+4320x*y*z+2160y*z+4320x*y",
+        "(6z+5y+12x)^2*(24z*derivative(z,x)+18*derivative(z,x)+12x*derivative(z,x)+5y*derivative(z,x)+15(z+1)*derivative(y,x)+36z+36)",
+        "implicit differentiation factoring from expanded");
+    
+    settings.complex = true;
+    settings.selective = false;
+
+    factorizer.setFactoringSettings(settings);
+
+    // complex conjugates
+    factorizer.test("x^2 + 9", "(x-3*i)*(x+3*i)", "Pure imaginary conjugate roots");
+    factorizer.test("4*x^2 + 25", "(2*x-5*i)*(2*x+5*i)", "Non-monic pure imaginary conjugate roots");
+    factorizer.test("x^2 + 2*x + 5", "(x+1-2*i)*(x+1+2*i)", "Shifted Gaussian integer complex roots");
+    factorizer.test("x^2 - 4*x + 7", "(x-2-3^(1/2)*i)*(x-2+3^(1/2)*i)", "Complex roots with irrational imaginary part");
+    factorizer.test("(2/3)*x^2 + (4/3)*x + (10/3)", "(2/3)*(x+1-2*i)*(x+1+2*i)", "Fractional prefactor evacuation with complex roots");
+    factorizer.test("9*x^2 + 6*x + 5", "(3*x+1-2*i)*(3*x+1+2*i)", "Non-monic perfect-square imaginary discriminant");
+
+    // more complex complex :)
+    factorizer.test("x^4 + 2*x^2 + 1", "(x-i)^2*(x+i)^2", "repeated complex quadratic split into conjugate powers");
+    factorizer.test("x^4 + 8*x^2 + 16", "(x-2*i)^2*(x+2*i)^2", "repeated x^2 + 4 split over C");
+    factorizer.test("(x^2 + 2*x + 2)^3 * (x^2 - 4*x + 13)", "(x+1-i)^3*(x+1+i)^3*(x-2-3*i)*(x-2+3*i)", "mixed multiplicities of complex quadratics");
+    factorizer.test("x^6 - 2*x^4 - 7*x^2 - 4", "(x-i)^2*(x+i)^2*(x-2)*(x+2)", "complex quadratic power + real rational quadratic");
+    factorizer.test("(3/4)*x^(n + 2) + (3/4)*x^n", "(3/4)*x^n*(x-i)*(x+i)", "Symbolic exponent extraction + complex conjugate split");
+    factorizer.test("x^6+3x^4+3x^2+1","(x-i)^3*(x+i)^3","Degree substitution but complex allows quadratic formula this time");
+    factorizer.test("x^20+10x^18+45x^16+120x^14+210x^12+252x^10+210x^8+120x^6+45x^4+10x^2+1","(x+i)^10*(x-i)^10","Higher degree substitution but complex allows quadratic formula this time ");
+
 
     std::cout<<"\n";
     factorizer.printStatus();

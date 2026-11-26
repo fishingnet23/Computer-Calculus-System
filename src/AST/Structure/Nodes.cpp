@@ -2,7 +2,9 @@
 #include "OperatorDefinitions.hpp"
 #include "../include/NodeFactory.hpp"
 #include "../Parsing/Parser.hpp"
+#include "../include/Utilities.hpp"
 #include <set>
+#include <algorithm>
 
 namespace AST
 {
@@ -86,135 +88,150 @@ namespace AST
 
 
     Node::ConstPolynomial Node::extractMetadata(NodePtr node)
-    {   
-        auto one = NodeFactory::makeNumber(1);
-        if(node->type() != NodeType::Operator)
-            return {node,one,one}; // signature is {term, degree, coeff}
-        
+    {
+        auto one = NodeFactory::One();
+        if (node->type() != NodeType::Operator)
+            return {node, one, one}; // {base, degree, coeff}
+
         const auto* op = node->asSymbol()->asOperator();
 
-        if(op->getName() == "^")
-        {   if(auto exp = SoftCasting::toRawNumber(op->getArgument(1)))
-                return {op->getArgument(0), exp,one};
-            else
-                return {node,one,one}; // complex exponent, like 2^x or x^(x+1)
-        }
-
-        if(op->getName() == "*")
+        if (op->getName() == "^")
         {
-            auto coeff = SoftCasting::toRawNumber(op->getArgument(0));
-            if(!coeff) // case with no constant multiple
-                return {node,one,one};
-            if(op->getArguments().size() != 2) // if the multiplication is beyond binary, don't bother
-                return {op->remakeWithoutArgument(0), one, coeff};
-
-            auto& innerArg = op->getArgument(1);
-            const auto* innerSym = innerArg->asSymbol(); 
-            if(!innerSym) // malformed multiplication, prob two numbers
-            {
-                if(auto innerNum = SoftCasting::toRawNumber(innerArg))
-                    return {NodeFactory::makeNumber(innerNum->getValue() * coeff->getValue()),one,one};
-                return {node,one,one};
-            }
-                
-            const auto* innerOp = innerSym->asOperator();
-
-            if(!innerOp) // handle the (coeff * x) case
-                return {op->getArgument(1), one, coeff};
-
-            if(innerOp->getName() == "^") // assume ^ is not malformed and is exactly binary
-            {
-                auto meta = extractMetadata(innerArg);
-                return {innerOp->getArgument(0), meta.degree, coeff}; // returns <base, degree, coeff> from a node of the form coeff*(base)^degree
-            }
-
-            return {op->remakeWithoutArgument(0), one, coeff};
-            
+            if (auto exp = SoftCasting::toRawNumber(op->getArgument(1)))
+                return {op->getArgument(0), exp, one};
+            return {node, one, one};
         }
-        return {node,one,one};
+
+        if (op->getName() == "*")
+        {
+            const auto& args = op->getArguments();
+            if (args.empty())
+                return {node, one, one};
+
+            // peel off leading numeric coeff
+            size_t startIdx = 0;
+            NumberPtr coeff = one;
+            if (auto num = SoftCasting::toRawNumber(args[0])) {
+                coeff = num;
+                startIdx = 1;
+            }
+
+            // if there was only a number, return it
+            if (startIdx >= args.size())
+                return {coeff, one, one};
+
+            // if only one symbolic factor remains
+            if (args.size() - startIdx == 1) {
+                auto meta = extractMetadata(args[startIdx]);
+                return {meta.node, meta.degree, coeff};
+            }
+
+            // multiple symbolic factors, get the heaviest one that is in the back
+            auto tailMeta = extractMetadata(args.back());
+            if (tailMeta.node->type() == NodeType::Variable || tailMeta.node->type() == NodeType::Operator) {
+                return {tailMeta.node, tailMeta.degree, coeff};
+            }
+
+            return {node, one, coeff};
+        }
+
+        return {node, one, one};
     }
 
     int Node::nodeRank(NodePtr node)
     {
-        if (node->type() == NodeType::Scalar)
+        if (node->type() == NodeType::ConcreteScalar)
             return 0;
-        else if (node->type() == NodeType::Variable)
+        else if (node->type() == NodeType::SymbolicConstant || node->type() == NodeType::RawSymbol)
             return 1;
-        else if(node->type() == NodeType::Operator)
+        else if (node->type() == NodeType::Variable)
             return 2;
+        else if(node->type() == NodeType::Operator)
+            return 3;
         else
             return 9999; //fallback
     }
 
-    // returns a negative number if a<b, 0 if a=b, positive if a>b (In the structural sense, not nesecarily numerically)
-    int Node::compare(NodePtr a, NodePtr b)
+    int compareRaw(NodePtr a, NodePtr b)
     {
-        // flatten coeff*(base)^degree for easy comparison by base then degree then coeff
-        int rankA = nodeRank(a);
-        int rankB = nodeRank(b);
+        if (a == b) return 0;
 
+        int rankA = Node::nodeRank(a);
+        int rankB = Node::nodeRank(b);
         if (rankA != rankB)
             return rankA - rankB;
-        
-        // flatten coeff*(base)^degree for easy comparison by base then degree then coeff
-        auto polyA = extractMetadata(a); 
+
+        if (a->type() == NodeType::ConcreteScalar)
+            return SoftCasting::toNumber(a)->compare(SoftCasting::toNumber(b));
+
+        if (a->type() == NodeType::Variable || a->type() == NodeType::SymbolicConstant)
+            return a->asSymbol()->getName().compare(b->asSymbol()->getName());
+
+        if (a->type() == NodeType::Operator)
+        {
+            const auto* opA = a->asSymbol()->asOperator();
+            const auto* opB = b->asSymbol()->asOperator();
+
+            int comp = opA->getName().compare(opB->getName());
+            if (comp != 0) return comp;
+
+            if(opA->getArguments().size() != opB->getArguments().size())
+                return opA->getArguments().size() - opB->getArguments().size();
+
+            size_t minSize = opA->getArguments().size();
+            for (size_t i = 0; i < minSize; i++)
+            {
+                comp = Node::compare(opA->getArgument(i), opB->getArgument(i));
+                if (comp != 0) return comp;
+            }
+            return static_cast<int>(opA->getArguments().size()) - static_cast<int>(opB->getArguments().size());
+        }
+        return 0;
+    }
+
+
+    // returns a negative number if a<b, 0 if a=b, positive if a>b (In the structural sense, not nesecarily numerically)
+   int Node::compare(NodePtr a, NodePtr b)
+    {
+        if (a == b) return 0; // don't waste time
+
+        auto polyA = extractMetadata(a);
         auto polyB = extractMetadata(b);
 
-        // recalculate rank
-        rankA = nodeRank(polyA.node);
-        rankB = nodeRank(polyB.node);
+        int rankA = nodeRank(polyA.node);
+        int rankB = nodeRank(polyB.node);
 
         if (rankA != rankB)
             return rankA - rankB;
-        
-        
-        if (polyA.node->type() == NodeType::Scalar) {
-            // for this case, ignore coeffecient / degree since they are irrelevant
+
+        if (polyA.node->type() == NodeType::ConcreteScalar)
             return SoftCasting::toNumber(polyA.node)->compare(SoftCasting::toNumber(polyB.node));
-        }
 
-        if (polyA.node->type() == NodeType::Variable) 
+        if (polyA.node->type() == NodeType::Variable || polyA.node->type() == NodeType::SymbolicConstant)
         {
-            int comp = polyA.node->asSymbol()->getName().compare(polyB.node->asSymbol()->getName());
-            if(comp != 0)
-                return comp;
-            comp = polyA.degree->compare(polyB.degree);
-            if(comp != 0)
-                return comp;
-            
-            return polyA.coeff->compare(polyB.coeff); // ultimate fallback, will return 0 if identical
+            int comp = polyA.degree->compare(polyB.degree);
+            if (comp != 0) return comp;
+
+            comp = polyA.node->asSymbol()->getName().compare(polyB.node->asSymbol()->getName());
+            if (comp != 0) return comp;
+
+            comp = polyA.coeff->compare(polyB.coeff);
+            if (comp != 0) return comp;
+            // tie breaker total ordering
+            return compareRaw(a, b);
         }
 
-        if(polyA.node->type() == NodeType::Operator)
-        {
-            int comp = polyA.node->asSymbol()->getName().compare(polyB.node->asSymbol()->getName());
-            if(comp != 0)
-                return comp;
-            comp = polyA.degree->compare(polyB.degree);
-            if(comp != 0)
-                return comp;
-            comp =   polyA.coeff->compare(polyB.coeff);
-            if(comp != 0)
-                return comp;
-            
-            const auto* opA = polyA.node->asSymbol()->asOperator();
-            const auto* opB = polyB.node->asSymbol()->asOperator();
+        // operator case, fallback to compareRaw
+        int comp = compareRaw(polyA.node, polyB.node);
+        if (comp != 0) return comp;
 
-            size_t minSize = std::min(opA->getArguments().size(),opB->getArguments().size());
-            for(size_t i=0;i<minSize;i++)
-            {
-                comp = compare(opA->getArgument(i),opB->getArgument(i));
-                if(comp != 0) // if they aren't equal, short circuit, otherwise keep looking
-                    return comp;
-            }
-            
-            if(opA->getArguments().size() != opB->getArguments().size())
-                return opA->getArguments().size() - opB->getArguments().size(); // less arguments < more arguments
+        comp = polyA.degree->compare(polyB.degree);
+        if (comp != 0) return comp;
 
-            return 0; // operators are structurally identical
-            
-        }
-        return 0; // truly equal
+        comp = polyA.coeff->compare(polyB.coeff);
+        if (comp != 0) return comp;
+
+        return compareRaw(a, b);
     }
 
     bool Node::canonicalLess(NodePtr a, NodePtr b)
@@ -226,42 +243,124 @@ namespace AST
         return compare(a,b) > 0; // will return false in the case of equal, to maintain strict ordering
     }
 
-    
-   Environment::Environment(const std::vector<std::string> &tokens)
-{
-    std::map<NodePtr, NodePtr> mapping;
-
-    for (size_t i = 0; i < tokens.size() - 1; i += 2)
+    size_t Node::nodeDepth(NodePtr a)
     {
-        NodePtr lhs = Parser(tokens[i]).buildAST();
-        NodePtr rhs = Parser(tokens[i + 1]).buildAST();
+        if (a->type() == NodeType::ConcreteScalar || a->type() == NodeType::SymbolicConstant || a->type() == NodeType::Variable)
+            return 1;
 
-        if (!lhs || !lhs->isSubstitutable()) {
-            throw std::runtime_error("Invalid assignment target! Left-hand side must be substitutable.");
-        }
-
-        auto [iterator, success] = mapping.insert({lhs, rhs});
-        if (!success) {
-            throw std::runtime_error("Duplicate mapping detected! Target already assigned.");
-        }
-    }
-
-    if (tokens.size() > 1 && tokens.size() % 2 == 1)
-    {
-        NodePtr lhs = Parser(tokens[tokens.size() - 1]).buildAST();
+        auto op = SoftCasting::toOperator(a);
+        if(!op)
+            return 1;
         
-        if (!lhs || !lhs->isSubstitutable()) {
-            throw std::runtime_error("Invalid assignment target! Left-hand side must be substitutable.");
+        size_t depth = 1;
+
+        for(const auto& arg:op->getArguments())
+        {
+            size_t argDepth = nodeDepth(arg);
+            depth = std::max(argDepth,depth);
         }
 
-        auto [iterator, success] = mapping.insert({lhs, NodeFactory::makeNumber(0)});
-        if (!success) {
-            throw std::runtime_error("Duplicate mapping detected! Target already assigned.");
-        }
+        return depth + 1;
     }
 
-    setMap(mapping);
-}
+    bool Node::moreComplexStructure(NodePtr a, NodePtr b)
+    {
+        if (a == b) return false;
+        if (!a) return false;
+        if (!b) return true;
+
+        int rankA = Node::nodeRank(a);
+        int rankB = Node::nodeRank(b);
+        if (rankA != rankB)
+            return rankA > rankB;
+
+        auto opA = SoftCasting::toOperator(a);
+        auto opB = SoftCasting::toOperator(b);
+
+        if (opA && opB)
+        {
+            
+            static auto isHeavyPower = [](OpPtr op) -> bool {
+                if (op->getName() != "^") return false;
+                auto expRat = SoftCasting::toRational(op->getArgument(1));
+                return !expRat || !expRat->isInteger() || expRat->getNumerator() < 0;
+            };
+            bool heavyA = isHeavyPower(opA);
+            bool heavyB = isHeavyPower(opB);
+            if (heavyA != heavyB)
+                return heavyA;
+
+            int depthA = nodeDepth(opA);
+            int depthB = nodeDepth(opB);
+            if (depthA != depthB)
+                return depthA > depthB;
+
+            size_t sizeA = opA->getDescendantsAsSet().size();
+            size_t sizeB = opB->getDescendantsAsSet().size();
+            if (sizeA != sizeB)
+                return sizeA > sizeB;
+
+            const auto &argsA = opA->getArguments();
+            const auto &argsB = opB->getArguments();
+            size_t minArgs = std::min(argsA.size(), argsB.size());
+            for (size_t i = 0; i < minArgs; ++i) {
+                if (argsA[i] != argsB[i])
+                    return moreComplexStructure(argsA[i], argsB[i]);
+            }
+            if (argsA.size() != argsB.size())
+                return argsA.size() > argsB.size();
+        }
+        return canonicalMore(a,b);
+    }
+
+
+    Environment::Environment(const std::vector<std::string> &tokens)
+    {
+        std::map<NodePtr, NodePtr> mapping;
+
+        for (size_t i = 0; i < tokens.size() - 1; i += 2)
+        {
+            NodePtr lhs = Parser(tokens[i]).buildAST();
+            NodePtr rhs = Parser(tokens[i + 1]).buildAST();
+
+            if (!lhs || !lhs->isSubstitutable()) {
+                throw std::runtime_error("Invalid assignment target! Left-hand side must be substitutable.");
+            }
+
+            auto [iterator, success] = mapping.insert({lhs, rhs});
+            if (!success) {
+                throw std::runtime_error("Duplicate mapping detected! Target already assigned.");
+            }
+        }
+
+        if (tokens.size() > 1 && tokens.size() % 2 == 1)
+        {
+            NodePtr lhs = Parser(tokens[tokens.size() - 1]).buildAST();
+            
+            if (!lhs || !lhs->isSubstitutable()) {
+                throw std::runtime_error("Invalid assignment target! Left-hand side must be substitutable.");
+            }
+
+            auto [iterator, success] = mapping.insert({lhs, NodeFactory::makeNumber(0)});
+            if (!success) {
+                throw std::runtime_error("Duplicate mapping detected! Target already assigned.");
+            }
+        }
+
+        setMap(mapping);
+    }
+
+    Environment::Environment(const std::map<std::string, NodePtr> &genericMapping)
+    {
+        std::map<NodePtr, NodePtr> mapping;
+
+        for(auto kvp:genericMapping)
+        {
+            NodePtr parsed = Parser(kvp.first).buildAST();
+            mapping[parsed] = kvp.second;
+        }
+        setMap(mapping);
+    }
 
 
     Environment::Environment(const std::map<NodePtr, NodePtr> &mapping){setMap(mapping);}
@@ -327,10 +426,10 @@ namespace AST
         this->map = mapping;
     }
 
-    OperatorNode::OperatorNode(const std::vector<NodePtr> &args, const std::shared_ptr<const OpDefinition> &op)
-        : Symbol(op ? op->getName() : "OP"), op(op),arguments(args){}
-
-
+    OperatorNode::OperatorNode(const std::vector<NodePtr> &args, const std::shared_ptr<const OpDefinition> &op) 
+        : Symbol(op ? op->getName() : "OP"), op(op),arguments(args){} 
+ 
+ 
     NodePtr OperatorNode::remakeWithArgsFromInterval(size_t start, size_t end) const
     {
         std::vector<NodePtr> args;
@@ -360,6 +459,56 @@ namespace AST
 
     OperatorNode::OperatorNode(const OperatorNode& other) 
         : Symbol(other), op(other.op) ,arguments(other.arguments){}
+    
+    void OperatorNode::collectDescendants(std::vector<NodePtr>* out, std::unordered_set<NodePtr>& visited, bool(*predicate)(NodePtr)) const
+    {
+        for (const auto& arg : arguments)
+        {
+            if (!visited.insert(arg).second)
+                continue; // visited this node
+
+            if (predicate!=nullptr && predicate(arg) && out)
+                out->push_back(arg);
+
+            if (auto opArg = SoftCasting::toOperator(arg))
+                opArg->collectDescendants(out, visited, predicate);
+        }
+    }
+
+
+    std::vector<NodePtr> OperatorNode::getDescendants(bool(*predicate)(NodePtr)) const
+    {
+        std::vector<NodePtr> descendants;
+        std::unordered_set<NodePtr> visited;
+        
+        collectDescendants(&descendants, visited,predicate);
+        
+        std::sort(descendants.begin(),descendants.end(),canonicalLess);
+
+        return descendants;
+    }
+
+    std::unordered_set<NodePtr> OperatorNode::getDescendantsAsSet(bool(*predicate)(NodePtr)) const
+    {
+        std::unordered_set<NodePtr> visited;
+        
+        collectDescendants(nullptr, visited,predicate);
+        
+        if(predicate != nullptr)
+        {
+           for (auto it = visited.begin(); it != visited.end(); ) {
+                if (!predicate(*it)) {
+                    it = visited.erase(it); // if it doesn't satisfy the predicate, remove it
+                } else {
+                    ++it;
+                }
+            }
+        }
+
+
+        return visited;
+    }
+
     bool OperatorNode::owns(const NodePtr other) const
     {
         if(this == other.get())
@@ -379,6 +528,9 @@ namespace AST
     // for example, sorts the arguments of commutative operators
     OpPtr OperatorNode::unify(OpPtr opToSimplify)
     {
+
+        if(!opToSimplify)
+            return nullptr;
 
         if (Config::DEBUG_MODE) std::cout << "Pre unification: " << opToSimplify->getPostFix() << std::endl;
         // unify children (during expansion/simplification, they may become disorderly again despite the bottom up approach)
@@ -434,12 +586,16 @@ namespace AST
     }
 
     NodePtr OperatorNode::localSimplify(OpPtr opToSimplify)
-    {
+    {   
+        if(!opToSimplify)
+            return nullptr;
         return opToSimplify->getDefinition()->localCollapseStructure(opToSimplify);
     }
 
     NodePtr OperatorNode::simplify(OpPtr opToSimplify)
     {
+        if(!opToSimplify)
+            return nullptr;
         if (Config::DEBUG_MODE) std::cout << "Pre simplification: " << opToSimplify->getPostFix() << std::endl;
         opToSimplify = unify(opToSimplify);
         // simplify locally then try recursively
@@ -486,6 +642,9 @@ namespace AST
 
     NodePtr OperatorNode::expand(OpPtr opToExpand)
     {
+        if(!opToExpand)
+            return nullptr;
+
         if (Config::DEBUG_MODE) std::cout << "Pre expansion: " << opToExpand->getPostFix() << std::endl;
         opToExpand = unify(opToExpand);
         // simplify locally then try recursively
@@ -538,7 +697,7 @@ namespace AST
         return simplify(opToSimplify); 
     }
 
-    NodePtr OperatorNode::factorize(OpPtr opToFactorize)
+    NodePtr OperatorNode::factorize(OpPtr opToFactorize, Config::FactoringSettings settings)
     {
         opToFactorize = unify(opToFactorize);
 
@@ -548,7 +707,7 @@ namespace AST
         for(auto& arg : opToFactorize->getArguments())
         {
             if(auto innerOperator = SoftCasting::toOperator(arg)) {
-                factorizedArgs.push_back(factorize(innerOperator));
+                factorizedArgs.push_back(factorize(innerOperator,settings));
             } else {
                 factorizedArgs.push_back(arg);
             }
@@ -556,13 +715,13 @@ namespace AST
 
         opToFactorize = NodeFactory::getWithArguments(opToFactorize,factorizedArgs);
         opToFactorize = unify(opToFactorize);
-        auto res = opToFactorize->getDefinition()->factorize(opToFactorize);
+        auto res = opToFactorize->getDefinition()->factorize(opToFactorize,settings);
         opToFactorize = SoftCasting::toOperator(res);
         if(!opToFactorize)
             return res;
-        opToFactorize = unify(opToFactorize);
-
-        return opToFactorize;
+        res = simplify(opToFactorize);
+        
+        return res;
     }
 
     InfFloat OperatorNode::approximate(OpPtr opToApproximate)

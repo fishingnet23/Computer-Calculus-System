@@ -43,7 +43,8 @@ using WeakNodePtr = std::weak_ptr<const Node>;
 
 enum class NodeType
 {
-    Scalar,
+    ConcreteScalar,
+    SymbolicConstant,
     Variable,
     RawSymbol,
     Operator
@@ -58,6 +59,7 @@ struct Environment
     // example: {"x","5","y","5x^2"} would yield a mapping of x=5 and y = 5x^2.
     explicit Environment(const std::vector<std::string>& tokens);
     explicit Environment(const std::map<NodePtr, NodePtr>& mapping);
+    explicit Environment(const std::map<std::string, NodePtr>& mapping);
 
     Environment(){};
 
@@ -120,6 +122,8 @@ public:
     static bool canonicalLess(NodePtr a,NodePtr b);
     static bool canonicalMore(NodePtr a,NodePtr b);
 
+    static size_t nodeDepth(NodePtr a);
+    static bool moreComplexStructure(NodePtr a, NodePtr b);
 };
 
 
@@ -138,9 +142,7 @@ public:
 
     virtual SymbolicConstant* asSymbolicConstant(){return nullptr;}
     virtual const SymbolicConstant* asSymbolicConstant() const {return nullptr;}
-    
-    virtual NodeType type() const override {return NodeType::Scalar;}
-    
+        
     virtual InfFloat getValue()const = 0;
 
     virtual int compare(const NumberPtr& other) const {
@@ -191,8 +193,8 @@ public:
     RationalNode(const InfFloat& v):fraction(v.convert_to<InfRational>()){}
     RationalNode(const InfRational& r):fraction(r){}
     virtual const std::string toString() const override {
-        const auto& numerator = mp::numerator(fraction);
-        const auto& denominator = mp::denominator(fraction);
+        InfInt numerator = mp::numerator(fraction);
+        InfInt denominator = mp::denominator(fraction);
 
         if (denominator == 1) {
             return compressLargeInteger(numerator.str());
@@ -202,8 +204,8 @@ public:
 
     virtual const std::string getPostFix() const override
     {
-        const auto& numerator = mp::numerator(fraction);
-        const auto& denominator = mp::denominator(fraction);
+        InfInt numerator = mp::numerator(fraction);
+        InfInt denominator = mp::denominator(fraction);
         
         std::string num_str = compressLargeInteger(numerator.str());
         std::string den_str = compressLargeInteger(denominator.str());
@@ -216,8 +218,8 @@ public:
 
     virtual const std::string getPreFix() const override
     {
-        const auto& numerator = mp::numerator(fraction);
-        const auto& denominator = mp::denominator(fraction);
+        InfInt numerator = mp::numerator(fraction);
+        InfInt denominator = mp::denominator(fraction);
 
         std::string num_str = compressLargeInteger(numerator.str());
         std::string den_str = compressLargeInteger(denominator.str());
@@ -231,9 +233,14 @@ public:
     InfInt getNumerator() const {return mp::numerator(fraction);}
     InfInt getDenominator() const {return mp::denominator(fraction);}
 
+    bool isInteger() const {return getDenominator() == 1;}
+
     const InfRational& getFraction() const {return fraction;}
 
     virtual InfFloat getValue() const override { return fraction.convert_to<InfFloat>();}
+
+    virtual NodeType type() const override {return NodeType::ConcreteScalar;}
+
 
     virtual RationalNode* asRational() override {return this;}
     virtual const RationalNode* asRational() const override {return this;}
@@ -266,6 +273,7 @@ public:
 
     virtual OperatorNode* asOperator(){return nullptr;}
     virtual const OperatorNode* asOperator()const{return nullptr;}
+
 
 };
 
@@ -315,11 +323,15 @@ public:
     virtual const std::string toString() const override {return name;}
     virtual const std::string getPostFix() const override {return "("+name+",SymbolicConstant)";}
     virtual const std::string getPreFix() const override {return "SymbolicConstant("+name+")";}   
-    virtual NodeType type() const override {return NodeType::Scalar;}
+    virtual NodeType type() const override {return NodeType::SymbolicConstant;}
+
+    virtual Symbol* asSymbol() override {return this;}
+    virtual const Symbol* asSymbol() const override {return this;}
+    virtual NumberNode* asNumber() override {return this;}
+    virtual const NumberNode* asNumber() const override {return this;}
 
     virtual SymbolicConstant* asSymbolicConstant() override {return this;}
     virtual const SymbolicConstant* asSymbolicConstant() const override {return this;}
-
 
 };
 class OperatorNode : public Symbol
@@ -327,12 +339,15 @@ class OperatorNode : public Symbol
 private:
     std::shared_ptr<const OpDefinition> op;
     std::vector<NodePtr> arguments;
-
+    void collectDescendants(std::vector<NodePtr>* out, std::unordered_set<NodePtr>& visited, bool(*predicate)(NodePtr) = nullptr) const;
 public:
     OperatorNode(const std::vector<NodePtr>& args,const std::shared_ptr<const OpDefinition>& op);
     OperatorNode(const OperatorNode& other);
 
     const std::vector<NodePtr>& getArguments() const {return arguments;}
+    std::vector<NodePtr> getDescendants(bool(*predicate)(NodePtr) = nullptr) const;
+    std::unordered_set<NodePtr> getDescendantsAsSet(bool(*predicate)(NodePtr) = nullptr) const;
+
     NodePtr getArgument(size_t index)
     {
         if(index >= arguments.size() || index < 0)
@@ -416,7 +431,8 @@ public:
     static NodePtr localSimplify(OpPtr opToSimplify);
     static NodePtr expand(OpPtr opToExpand);
     static NodePtr canonicalize(OpPtr opToSimplify);
-    static NodePtr factorize(OpPtr opToFactorize);
+    static NodePtr factorize(OpPtr opToFactorize){return factorize(opToFactorize,Config::FactoringSettings());}
+    static NodePtr factorize(OpPtr opToFactorize, Config::FactoringSettings settings);
 
     // Preconditions: opToApproximate must not contain any unsubstituted variables
     // It can only accept an operator with constant approximatables inside.

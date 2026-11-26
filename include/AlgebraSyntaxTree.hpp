@@ -45,13 +45,13 @@ public:
     {
         NodePtr temp = NodeFactory::substitute(root,env);
         AlgebraExpression tempExpr(temp);
-        tempExpr.cannonize();
+        tempExpr.compress();
 
         int count = 0;
         while(count < Config::MAX_FIXED_POINT_ITERATIONS)
         {
             tempExpr.setRoot(NodeFactory::substitute(tempExpr.getRoot(),env));
-            tempExpr.cannonize();
+            tempExpr.compress();
             
             if(tempExpr.getRoot() == temp)
                 break;
@@ -68,10 +68,10 @@ public:
         {
             return OperatorNode::approximate(op);
         }
-        else if(auto n = SoftCasting::toRawNumber(root))
+        else if(auto n = SoftCasting::toNumber(root))
             return n->getValue();
         else
-            return 0; // default
+            throw std::runtime_error("Cannot approximate: '" + (root? root->toString() : "EMPTY TREE") + "' as a floating point number.");
     }
 
     void compress()
@@ -130,7 +130,8 @@ public:
         }while(root && root != rootBefore && count < Config::MAX_FIXED_POINT_ITERATIONS); // pointer check
     }
 
-    void factorize()
+    void factorize(){factorize(Config::FactoringSettings());}
+    void factorize(Config::FactoringSettings settings)
     {
         if(!root)
             return;
@@ -143,8 +144,8 @@ public:
         do
         {
             rootBefore = root;
-            root = OperatorNode::factorize(op);
-            auto op = SoftCasting::toOperator(root);
+            root = OperatorNode::factorize(op,settings);
+            op = SoftCasting::toOperator(root);
             count++;
         }while(root && op && root != rootBefore && count < Config::MAX_FIXED_POINT_ITERATIONS); // pointer check
     }

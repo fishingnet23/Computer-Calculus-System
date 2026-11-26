@@ -44,7 +44,7 @@ void factorize(AST::AlgebraExpression& tree)
 {
     std::cout << "PRE FACTORIZATION: " << tree.toString() << std::endl;
 
-    tree.factorize();
+    tree.factorize({true,false});
 
     std::cout << "FACTORED: " << tree.toString() << std::endl;
 }
@@ -123,6 +123,13 @@ int promptForOption()
 
 int main() 
 {
+    #ifdef NDEBUG
+        std::cout << "BUILD: RELEASE (NDEBUG defined)\n";
+    #else
+        std::cout << "BUILD: DEBUG (no optimizations)\n";
+    #endif
+
+
     AST::AlgebraExpression tree;
     do
     {

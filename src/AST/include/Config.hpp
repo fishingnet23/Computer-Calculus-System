@@ -5,8 +5,18 @@
 namespace AST
 {
 namespace mp = boost::multiprecision;
-using InfRational = mp::cpp_rational;
-using InfInt = mp::cpp_int;
+
+// eliminated massive expression template bug with auto
+// I will never forget that it caused half of all test cases to fail on release mode
+using InfInt = boost::multiprecision::number<
+    boost::multiprecision::cpp_int_backend<>,
+    boost::multiprecision::et_off
+>;
+
+using InfRational = boost::multiprecision::number<
+    boost::multiprecision::rational_adaptor<boost::multiprecision::cpp_int_backend<>>,
+    boost::multiprecision::et_off
+>;
 
 
 constexpr int FLOAT_PRECISION = 128; // not infinite sadly, but massive
@@ -41,6 +51,12 @@ public:
         auto it = getConstantMap().find(str);
         return it!=getConstantMap().end();
     }
+
+    struct FactoringSettings
+    {
+        bool complex = false; // whether or not to allow factorings that expand the field the expression works under (for real numbers, allows complex factoring: x^2+1 -> (x-i)(x+i))
+        bool selective = true; // prefer factorings that don't bloat the tree
+    };
 };
 
 

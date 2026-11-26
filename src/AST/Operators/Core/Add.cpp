@@ -43,8 +43,8 @@ namespace AST
                     coeff = coeffNode->getFraction();
                     nodeToInsert = op->remakeWithoutArgument(0);
                     
-                    // unwrap if it's one node left
-                    if(auto checkOp = SoftCasting::toOperator(nodeToInsert); checkOp && checkOp->getArguments().size() == 1) {
+                    // unwrap if it's one node left AND a multiplication
+                    if(auto checkOp = SoftCasting::toOperator(nodeToInsert); checkOp && checkOp->getName() == "*" && checkOp->getArguments().size() == 1) {
                         nodeToInsert = checkOp->getArgument(0);
                     }
                 }
@@ -161,35 +161,138 @@ namespace AST
 
         for(size_t i = 1;i<args.size();i++)
         {
-            str+=" + " + args[i]->toString();
+            auto inner = args[i]->toString();
+            if(inner.size() > 0 && inner[0] == '-')
+                str += inner;
+            else
+                str+="+" + inner;
         }
 
         return str;
     }
 
-    NodePtr Add::factorize(OpPtr opNode) const
+    NodePtr Add::factorize(OpPtr opNode, Config::FactoringSettings settings) const
     {
         const auto& arguments = opNode->getArguments();
 
-        std::vector<NodePtr> factorsLeft;
-        
+       
+        std::vector<NodePtr> finalFactors;
+
         // extract gcd and store factors left after division by the gcd
+        std::vector<NodePtr> factorsLeft;
         NodePtr gcd = Utilities::symbolicGcd(arguments, factorsLeft); 
         
-        // if gcd is 1, bail out
-        if (gcd == NodeFactory::makeNumber(1))
+        // defaults if gcd is 1
+        NodePtr remainingSum = opNode;
+
+        auto buildResult = [&]()
         {
-            return opNode; 
+            finalFactors.push_back(remainingSum);
+            return OperatorNode::simplify( NodeFactory::makeOperator("*", finalFactors));
+        };
+
+        if (gcd && gcd != NodeFactory::One())
+        {
+            // reconstuct a new sum from the divided factors
+            auto rawSum = NodeFactory::makeOperator("+", factorsLeft);
+            remainingSum = OperatorNode::simplify(rawSum);
+
+            finalFactors.push_back(gcd);
         }
 
-       // reconstuct a new sum from the divided factors
-        auto rawSum = NodeFactory::makeOperator("+", factorsLeft);
-        auto remainingSum = OperatorNode::canonicalize(rawSum);
+        OpPtr sum = SoftCasting::toOperator(remainingSum);
 
-        auto multiplication = NodeFactory::makeOperator("*", { gcd, remainingSum }); // build the multiplication
-        multiplication = OperatorNode::unify(multiplication);
+        if(!sum)
+            return buildResult();
+
+        // pick the lowest possible degree that can actually have repeated factors, 2
+        auto polynomialRemainder = Utilities::tryConvertToUnivariate(sum, {true,1});
+
+        if(!polynomialRemainder)
+        {
+            return buildResult();
+        }
+
+        // get coeff gcd of the polynomial, since now everything is grouped by degree
+
+        Utilities::UnivariatePolynomial reducedRemainder;
+        if (auto contentGcd = Utilities::coeffGCD(*polynomialRemainder, reducedRemainder);
+            contentGcd && *contentGcd != NodeFactory::One())
+        {
+            *polynomialRemainder = std::move(reducedRemainder);
+            remainingSum = Utilities::fromUnivariate(*polynomialRemainder);
+            finalFactors.push_back(*contentGcd);
+
+            if (!SoftCasting::toOperator(remainingSum))
+                return buildResult();
+        }
+
         
-        return multiplication;
+
+        // factor by grouping
+        Utilities::UnivariatePolynomial factorsLeftAfterGrouping;
+        auto groupedCommon = Utilities::factorByGrouping(*polynomialRemainder, factorsLeftAfterGrouping);
+        if (groupedCommon) 
+        {
+            finalFactors.push_back(Utilities::fromUnivariate(*groupedCommon));
+            *polynomialRemainder = std::move(factorsLeftAfterGrouping);
+            remainingSum = Utilities::fromUnivariate(*polynomialRemainder);
+
+            // Sync remainingSum and polynomialRemainder in case canonicalize simplifies it
+            if (auto op = SoftCasting::toOperator(remainingSum)) {
+                remainingSum = OperatorNode::canonicalize(op);
+                auto newRemainder = Utilities::toUnivariate(remainingSum, polynomialRemainder->base);
+                if (newRemainder)
+                    *polynomialRemainder = std::move(*newRemainder);
+                else
+                    remainingSum = Utilities::fromUnivariate(*polynomialRemainder);
+            }
+        }
+
+
+        Utilities::UnivariatePolynomial noDuplicates;
+
+        auto repeatedFactors = Utilities::factorOutRepeated(*polynomialRemainder, noDuplicates);
+        if (!repeatedFactors.empty()) {
+            for (const auto &repeated : repeatedFactors) {
+                NodePtr factorNode = Utilities::fromUnivariate(repeated.poly);
+                if (repeated.multiplicity > 1) {
+                    factorNode = NodeFactory::makeOperator("^", {factorNode, NodeFactory::makeNumber(repeated.multiplicity)});
+                }
+                finalFactors.push_back(factorNode);
+            }
+            *polynomialRemainder = std::move(noDuplicates);
+            remainingSum = Utilities::fromUnivariate(*polynomialRemainder);
+
+            if(auto op = SoftCasting::toOperator(remainingSum))
+            {
+                remainingSum = OperatorNode::canonicalize(op);
+                polynomialRemainder = Utilities::toUnivariate(remainingSum, polynomialRemainder->base);
+                if(!polynomialRemainder)
+                    return buildResult();
+            }
+        }
+
+        // after the expensive algorithms, get the highest degree view of the polynomial
+
+        Utilities::UnivariatePolynomial mostComplexPolynomialView = std::move(*polynomialRemainder);
+        if(auto op = SoftCasting::toOperator(remainingSum))
+            if(auto res = Utilities::tryConvertToUnivariate(op, Utilities::basePickingSettings{false}))
+                mostComplexPolynomialView = *res;
+
+       
+        if (mostComplexPolynomialView.terms[0].degree > 2) {
+            if (auto reduced = Utilities::reduceByDegreeGcd(mostComplexPolynomialView)) {
+                mostComplexPolynomialView = std::move(*reduced);
+            }
+        }
+
+        auto quadratic = Utilities::quadraticFormula(mostComplexPolynomialView, settings);
+        if (quadratic) {
+            remainingSum = quadratic;
+        }
+        
+        return buildResult();
     }
 
 
