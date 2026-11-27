@@ -57,7 +57,7 @@ struct Environment
     // precondition: strings must be split such that:
     // the expression to substitute is on the left, and the value it will be substituted for is on the right
     // example: {"x","5","y","5x^2"} would yield a mapping of x=5 and y = 5x^2.
-    explicit Environment(const std::vector<std::string>& tokens);
+    explicit Environment(const vector<std::string>& tokens);
     explicit Environment(const std::map<NodePtr, NodePtr>& mapping);
     explicit Environment(const std::map<std::string, NodePtr>& mapping);
 
@@ -77,7 +77,7 @@ struct Environment
 
 };
 // stateless
-class Node : public std::enable_shared_from_this<Node>
+class Node
 {
 public:
     
@@ -100,6 +100,8 @@ public:
     virtual const std::string toString() const = 0;
     virtual const std::string getPostFix() const = 0;
     virtual const std::string getPreFix() const = 0;
+    virtual const std::string toLaTeX(const LaTeXSettings& settings) const = 0;
+
     virtual NodeType type() const = 0;
 
     // virtual const std::string& getIdentifier() const = 0;
@@ -118,9 +120,11 @@ public:
     static ConstPolynomial extractMetadata(NodePtr node);
 
     static int nodeRank(NodePtr node);
-    static int compare(NodePtr a,NodePtr b);
-    static bool canonicalLess(NodePtr a,NodePtr b);
-    static bool canonicalMore(NodePtr a,NodePtr b);
+    static int compare(NodePtr a,NodePtr b,bool reverseAlphabet = false);
+    static bool canonicalLess(NodePtr a,NodePtr b){return compare(a,b,false) < 0;}
+    static bool canonicalMore(NodePtr a,NodePtr b){return compare(a,b,false) > 0;}
+    static bool canonicalLessReverseAlphabet(NodePtr a,NodePtr b){return compare(a,b,true) < 0;}
+    static bool canonicalMoreReverseAlphabet(NodePtr a,NodePtr b){return compare(a,b,true) > 0;}
 
     static size_t nodeDepth(NodePtr a);
     static bool moreComplexStructure(NodePtr a, NodePtr b);
@@ -156,7 +160,8 @@ public:
 
 
     virtual const std::string getPostFix() const override {return toString();}
-    virtual const std::string getPreFix() const override {return toString();}    
+    virtual const std::string getPreFix() const override {return toString();}
+    virtual const std::string toLaTeX(const LaTeXSettings& settings) const override {return toString();}
 
     virtual explicit operator InfFloat() const {return getValue();};
 };
@@ -166,22 +171,37 @@ class RationalNode: public NumberNode
     InfRational fraction;
     
     // display helper
-    std::string compressLargeInteger(const std::string& raw_str) const {
-        if (raw_str.length() > 12) {
+    std::string compressLargeInteger(const std::string& raw_str, size_t approximationCuttoff = 4, size_t maxLength = 20) const {
+        if (raw_str.empty())
+            return raw_str;
+
+        approximationCuttoff = std::min(approximationCuttoff,maxLength); // keep approximationCutoff <= maxLength
+
+        if(approximationCuttoff == maxLength)
+            return raw_str;
+        
+        bool neg = (raw_str[0] == '-');
+        std::string digits = neg ? raw_str.substr(1) : raw_str;
+
+        
+
+        if (digits.length() > maxLength) {
             std::stringstream compressed;
-            compressed << raw_str[0] << "." << raw_str.substr(1, 4);
-            
+            if (neg) compressed << '-';
+            compressed << digits[0] << "." << digits.substr(1, approximationCuttoff);
+
             std::string sig_figs = compressed.str();
             sig_figs.erase(sig_figs.find_last_not_of('0') + 1, std::string::npos);
             if (sig_figs.back() == '.') {
                 sig_figs.pop_back();
             }
-            
-            size_t exponent = raw_str.length() - 1;
-            return sig_figs + "...e+" + std::to_string(exponent);
+
+            size_t exponent = digits.length() - 1;
+            return sig_figs + "e+" + std::to_string(exponent);
         }
         return raw_str;
     }
+
 public:
     ~RationalNode() = default;
 
@@ -193,24 +213,38 @@ public:
     RationalNode(const InfFloat& v):fraction(v.convert_to<InfRational>()){}
     RationalNode(const InfRational& r):fraction(r){}
     virtual const std::string toString() const override {
-        InfInt numerator = mp::numerator(fraction);
-        InfInt denominator = mp::denominator(fraction);
+        InfInt num = numerator(fraction);
+        InfInt den = denominator(fraction);
 
-        if (denominator == 1) {
-            return compressLargeInteger(numerator.str());
+        if (den == 1) {
+            return compressLargeInteger(num.str());
         }
-        return compressLargeInteger(numerator.str()) + "/" + compressLargeInteger(denominator.str());
+        return compressLargeInteger(num.str()) + "/" + compressLargeInteger(den.str());
     }
+
+    virtual const std::string toLaTeX(const LaTeXSettings& settings) const override 
+    {
+        InfInt num = numerator(fraction);
+        InfInt den = denominator(fraction);
+
+        if(den == 1)
+            return num.str();
+        if(settings.fracForDivision)
+            return "\\frac{"+num.str()+"}{"+den.str()+"}";
+        else
+            return num.str() + "/" + den.str();
+    }
+
 
     virtual const std::string getPostFix() const override
     {
-        InfInt numerator = mp::numerator(fraction);
-        InfInt denominator = mp::denominator(fraction);
+        InfInt num = numerator(fraction);
+        InfInt den = denominator(fraction);
         
-        std::string num_str = compressLargeInteger(numerator.str());
-        std::string den_str = compressLargeInteger(denominator.str());
+        std::string num_str = compressLargeInteger(num.str());
+        std::string den_str = compressLargeInteger(den.str());
 
-        if (denominator != 1)
+        if (den != 1)
             return "(" + num_str + ", " + den_str + ", RationalNode)";
         else
             return num_str;
@@ -218,20 +252,20 @@ public:
 
     virtual const std::string getPreFix() const override
     {
-        InfInt numerator = mp::numerator(fraction);
-        InfInt denominator = mp::denominator(fraction);
+        InfInt num = numerator(fraction);
+        InfInt den = denominator(fraction);
 
-        std::string num_str = compressLargeInteger(numerator.str());
-        std::string den_str = compressLargeInteger(denominator.str());
+        std::string num_str = compressLargeInteger(num.str());
+        std::string den_str = compressLargeInteger(den.str());
 
-        if (denominator != 1)
+        if (den != 1)
             return "RationalNode(" + num_str + ", " + den_str + ")";
         else
             return num_str;
     }
 
-    InfInt getNumerator() const {return mp::numerator(fraction);}
-    InfInt getDenominator() const {return mp::denominator(fraction);}
+    InfInt getNumerator() const {return numerator(fraction);}
+    InfInt getDenominator() const {return denominator(fraction);}
 
     bool isInteger() const {return getDenominator() == 1;}
 
@@ -267,6 +301,8 @@ public:
 
     virtual const std::string getPostFix() const override {return toString();}
     virtual const std::string getPreFix() const override {return toString();}
+    virtual const std::string toLaTeX(const LaTeXSettings& settings) const override;
+
 
     virtual VariableNode* asVariable(){return nullptr;}
     virtual const VariableNode* asVariable()const{return nullptr;}
@@ -286,7 +322,7 @@ public:
     VariableNode(const VariableNode& other):Symbol(other){}
     
     virtual const std::string toString() const override {return name;}
-    
+
     virtual VariableNode* asVariable() override {return this;}
     virtual const VariableNode* asVariable()const override{return this;}
 
@@ -322,7 +358,8 @@ public:
 
     virtual const std::string toString() const override {return name;}
     virtual const std::string getPostFix() const override {return "("+name+",SymbolicConstant)";}
-    virtual const std::string getPreFix() const override {return "SymbolicConstant("+name+")";}   
+    virtual const std::string getPreFix() const override {return "SymbolicConstant("+name+")";}
+    virtual const std::string toLaTeX(const LaTeXSettings& settings) const override {return toString();}
     virtual NodeType type() const override {return NodeType::SymbolicConstant;}
 
     virtual Symbol* asSymbol() override {return this;}
@@ -338,14 +375,14 @@ class OperatorNode : public Symbol
 {
 private:
     std::shared_ptr<const OpDefinition> op;
-    std::vector<NodePtr> arguments;
-    void collectDescendants(std::vector<NodePtr>* out, std::unordered_set<NodePtr>& visited, bool(*predicate)(NodePtr) = nullptr) const;
+    vector<NodePtr> arguments;
+    void collectDescendants(vector<NodePtr>* out, std::unordered_set<NodePtr>& visited, bool(*predicate)(NodePtr) = nullptr) const;
 public:
-    OperatorNode(const std::vector<NodePtr>& args,const std::shared_ptr<const OpDefinition>& op);
+    OperatorNode(const vector<NodePtr>& args,const std::shared_ptr<const OpDefinition>& op);
     OperatorNode(const OperatorNode& other);
 
-    const std::vector<NodePtr>& getArguments() const {return arguments;}
-    std::vector<NodePtr> getDescendants(bool(*predicate)(NodePtr) = nullptr) const;
+    const vector<NodePtr>& getArguments() const {return arguments;}
+    vector<NodePtr> getDescendants(bool(*predicate)(NodePtr) = nullptr) const;
     std::unordered_set<NodePtr> getDescendantsAsSet(bool(*predicate)(NodePtr) = nullptr) const;
 
     NodePtr getArgument(size_t index)
@@ -364,20 +401,22 @@ public:
 
     NodePtr remakeWithArgsFromInterval(size_t start, size_t end) const;
     NodePtr remakeWithoutArgument(size_t element) const;
-    std::vector<NodePtr>& getArguments(){return arguments;}
+    vector<NodePtr>& getArguments(){return arguments;}
 
     const std::shared_ptr<const OpDefinition>& getDefinition() const {return op;}
-    void acquireArguments(const std::vector<NodePtr>& args)
+    void acquireArguments(const vector<NodePtr>& args)
     {
         this->arguments = std::move(args);
     }
-    void setArguments(const std::vector<NodePtr>& args)
+    void setArguments(const vector<NodePtr>& args)
     {
         this->arguments = args;
     }
     //canonicallize the operator's arguments for easy comparisons
 
     virtual const std::string toString() const override;
+    virtual const std::string toLaTeX(const LaTeXSettings& settings) const override;
+
 
     virtual OperatorNode* asOperator() override{return this;}
     virtual const OperatorNode* asOperator()const override{return this;}
@@ -453,6 +492,11 @@ static std::string toString(InfFloat value)
         str.pop_back();
     }
     return str;
+}
+
+static std::string toString(InfInt value)
+{
+    return value.str(); // stub for now
 }
 class SoftCasting
 {

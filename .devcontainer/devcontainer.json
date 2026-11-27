@@ -1,0 +1,22 @@
+{
+  "name": "CAS C++ & WebAssembly",
+  "image": "://microsoft.com",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {}
+  },
+  "onCreateCommand": "git submodule update --init --recursive && ./third_party/emsdk/emsdk install latest && ./third_party/emsdk/emsdk activate latest",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools",
+        "ritwickdey.LiveServer"
+      ],
+      "settings": {
+        "cmake.useCMakePresets": "always",
+        "liveServer.settings.root": "/"
+      }
+    }
+  },
+  "forwardPorts": [5500]
+}

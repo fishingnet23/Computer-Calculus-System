@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CAS Frontend</title>
+  <link rel="stylesheet" href="/frontend/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+
+  <script type="module" src="/frontend/demo.js"></script>
+</head>
+<body>
+  <h1>Computer Calculus System</h1>
+  <h2>Input:</h2>
+  <input id="expr" type="text" placeholder="Enter expression..." />
+
+  <button id="cannonicalize">Expanded Normal Form</button>
+  <button id="factor">Factored Form</button>
+
+  <h2>I/O Strings:</h2>
+  <h3>Text Raw Input</h3>
+  <p id = "math_string_input"></p>
+  <h3>Text Output</h3>
+  <p id = "math_string_output"></p>
+
+  <div class="math_latex">
+    <h2>I/O LaTeX:</h2>
+    <h3>LaTeX Raw Input</h3>
+    <p id = "math_latex_input"></p>
+    <h3>LaTeX Output</h3>
+    <p id = "math_latex_output"></p>
+  </div>
+  
+</body>
+
+</html>

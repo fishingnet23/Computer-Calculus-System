@@ -8,7 +8,7 @@ class Equation {
 public:
     Equation(const AlgebraExpression& lhs, const AlgebraExpression& rhs) : lhs(lhs), rhs(rhs) {}
     Equation(const std::string& lhs, const std::string& rhs) : lhs(AlgebraExpression(lhs)), rhs(AlgebraExpression(rhs)) {}
-    Equation(const std::vector<Token>& lhs, const std::vector<Token>& rhs) : lhs(AlgebraExpression(lhs   )), rhs(AlgebraExpression(rhs)) {}
+    Equation(const vector<Token>& lhs, const vector<Token>& rhs) : lhs(AlgebraExpression(lhs   )), rhs(AlgebraExpression(rhs)) {}
     explicit Equation(const std::string& equationStr);
     
     const AlgebraExpression& getLHS() const { return lhs; }
@@ -29,7 +29,7 @@ public:
     // Applies the specified operation to both sides of the equation.
     // The operation is specified by its name and other arguments.
     // the treeNewIndex parameter is used to specify which argument of the operation should be replaced by the current side of the equation.
-    void applyOperationToBothSides(const std::string& operation, const std::vector<NodePtr>& otherArgs, size_t treeNewIndex = 0);
+    void applyOperationToBothSides(const std::string& operation, const vector<NodePtr>& otherArgs, size_t treeNewIndex = 0);
 
     // wrapper for the function below, just isolates the variable with the given name,
     // if it exists in the equation.

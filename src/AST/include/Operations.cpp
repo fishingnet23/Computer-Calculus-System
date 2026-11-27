@@ -15,7 +15,7 @@
 #include "../Operators/SyntaxFluff/NaturalLog.hpp"
 #include "../Operators/SyntaxFluff/exp.hpp"
 #include "../Operators/SyntaxFluff/SquareRoot.hpp"
-
+#include "../Operators/SyntaxFluff/Root.hpp"
 
 #include "../Operators/General/Max.hpp"
 #include "../Operators/General/Min.hpp"
@@ -39,6 +39,7 @@ namespace AST
         ops.emplace("max", std::make_shared<Max>());
         ops.emplace("min", std::make_shared<Min>());
         ops.emplace("derivative", std::make_shared<Derivative>());
+        ops.emplace("p_derivative", std::make_shared<Derivative>(Derivative::DiffMode::PARTIAL));
 
         auto& fluff = getMutableFluffyMap();
         fluff.emplace("-", std::make_shared<Subtract>());
@@ -48,6 +49,8 @@ namespace AST
         fluff.emplace("ln", std::make_shared<NaturalLog>());
         fluff.emplace("exp", std::make_shared<Exp>());
         fluff.emplace("sqrt", std::make_shared<SquareRoot>());
+        fluff.emplace("root", std::make_shared<Root>());
+
     }
 }
 

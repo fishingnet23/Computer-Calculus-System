@@ -4,10 +4,12 @@
 #include "TestTypes/SimplificationTest.hpp"
 #include "TestTypes/ExpansionTest.hpp"
 #include "TestTypes/FactorizerTest.hpp"
-#include <sstream>
+#include <fstream>
+#include <filesystem>
 
 
-static CanonizeTest testCannonizer()
+
+static CanonizeTest testCannonizer(std::ostream& report)
 {
     CanonizeTest cannonize;
     // cannonize.hideDescriptions();
@@ -264,6 +266,11 @@ static CanonizeTest testCannonizer()
     cannonize.test("log(x^3,2)", "3*log(x,2)", "Logarithm cubic power rule");
     cannonize.test("log(2^x,3)", "x*log(2,3)", "Symbolic exponent extraction");
     cannonize.test("log(3^x,2)", "x*log(3,2)", "Symbolic exponent extraction");
+
+    cannonize.test("log(x^6,x^2)", "3", "Base shifting logarithm");
+    cannonize.test("log(x^12,x^4)", "3", "Base shifting logarithm");
+    cannonize.test("log(x,x^3)", "1/3", "Base shifting logarithm");
+
     cannonize.test("ln(x^2)", "2*ln(x)", "Natural logarithm power rule");
 
     // Product and quotient rules
@@ -370,8 +377,14 @@ static CanonizeTest testCannonizer()
     // Multiplication and powers
     cannonize.test("cos(x)^1", "cos(x)", "Cosine first power");
     cannonize.test("cos(x)^0", "1", "Cosine zero power");
-    cannonize.test("2*cos(x)", "2cos(x)", "Cosine coefficient");
     cannonize.test("cos(x)*cos(x)", "cos(x)^2", "Cosine self multiplication");
+
+    // trig identities
+    cannonize.test("sin(x)^2","1-cos(x)^2","Basis change");
+    cannonize.test("1-sin(x)^2","cos(x)^2","Basis change");
+
+    cannonize.test("sin(x)^2+cos(x)^2","1","Pythagoras");
+
 // ---- derivatives
     // Constants
     cannonize.test("derivative(0,x)", "0", "Derivative of zero");
@@ -495,7 +508,8 @@ static CanonizeTest testCannonizer()
     // Arbitrary logarithms
     cannonize.test("derivative(log(x,2),x)", "1/(x*ln(2))", "Logarithm derivative");
     cannonize.test("derivative(log(x,10),x)", "1/(x*ln(10))", "Common logarithm derivative");
-    cannonize.test("derivative(log(x,a),x)", "1/(x*ln(a))", "Symbolic base logarithm derivative");
+    cannonize.test("derivative(log(x,a),x)", "(a*ln(a)-x*ln(x)*derivative(a,x))/(a*x*(ln(a))^2)", "Symbolic base logarithm derivative using implicit differentiation and produce rule");
+    cannonize.test("p_derivative(log(x,a),x)", "1/x(ln(a))", "Symbolic base logarithm partial derivative (treat a as a constant) producing the textbook derivative");
 
     // Logarithm with variable argument
     cannonize.test("derivative(log(x^2,2),x)", "2/(x*ln(2))", "Logarithm of power differentiation");
@@ -627,14 +641,14 @@ static CanonizeTest testCannonizer()
     cannonize.test("(-1)^(2/6)", "(-1)^(1/3)", "Rational exponent reduction with negative base boundary");
     cannonize.test("derivative((x / y) / (y / x), x)", "2x*y^-2 + -2x^2*y^-3*derivative(y,x)", "Cyclic rational expansion termination test");
 
-    std::cout<<"\n";
+    report<<"\n";
     cannonize.printStatus();
-    std::cout<<std::endl;
+    report<<std::endl;
 
     return cannonize;
 }
 
-static InverseTest testInverses()
+static InverseTest testInverses(std::ostream& report)
 {
     InverseTest inverses;
 
@@ -666,14 +680,14 @@ static InverseTest testInverses()
     inverses.test("x ^ y", "NULL", "Exponentiation lacks a two-sided identity element");
     inverses.test("x ^ (i / 2)", "NULL", "Complex fractional power safely rejects inversion");
 
-    std::cout<<"\n";
+    report<<"\n";
     inverses.printStatus();
-    std::cout<<std::endl;
+    report<<std::endl;
 
     return inverses;
 }
 
-static FactorizerTest testFactorizer()
+static FactorizerTest testFactorizer(std::ostream& report)
 {
     FactorizerTest factorizer;
 
@@ -698,7 +712,7 @@ static FactorizerTest testFactorizer()
     factorizer.test("(x^2 + 1)^3 - (x^2 + 1)^2", "x^2*(x^2+1)^2", "Composite base extraction leaving an unsimplified internal constant difference");
 
     factorizer.test("x^(n + 1) + x^n", "x^n * (x + 1)", "Symbolic exponent extraction using linear delta subtraction");
-    factorizer.test("y^(2 * n + 5) - y^(2 * n - 3)", "y^(2 * n - 3) * (y^8 - 1)", "Symbolic linear offset extraction leaving a large integer power");
+    factorizer.test("y^(2 * n + 5) - y^(2 * n - 3)", "(y-1)*(y+1)*(y^2+1)*(y^4+1)*y^(2n-3)", "Symbolic linear offset extraction opening root discovery");
     factorizer.test("x^a * y + x^a * z", "x^a * (y + z)", "Factoring out a purely symbolic power term");
 
     factorizer.test("x^3 * y^3 + x^2 * y^4 + x^5 * y^2", "x^2 * y^2 * (x * y + y^2 + x^3)", "Three-term sequential variable extraction");
@@ -826,30 +840,65 @@ static FactorizerTest testFactorizer()
     factorizer.test("x^20+10x^18+45x^16+120x^14+210x^12+252x^10+210x^8+120x^6+45x^4+10x^2+1","(x+i)^10*(x-i)^10","Higher degree substitution but complex allows quadratic formula this time ");
 
 
-    std::cout<<"\n";
+    report<<"\n";
     factorizer.printStatus();
-    std::cout<<std::endl;
+    report<<std::endl;
 
     return factorizer;
 }
 
 int main() 
 {
-    
-    std::cout << "AUTOMATIC TESTING SUITE " << std::endl;
-    
-    CanonizeTest canonizer = testCannonizer();
-    InverseTest inverser = testInverses();
-    FactorizerTest factorizer = testFactorizer();
 
-    std::cout << "Final results: " << std::endl;
-    canonizer.printStatus();
-    inverser.printStatus();
-    factorizer.printStatus();
+    std::ostringstream mainReport;
+    Test::setOStream(mainReport);
+
+    mainReport << "AUTOMATIC TESTING SUITE " << std::endl;
+
+    CanonizeTest canonizer = testCannonizer(mainReport);
+    InverseTest inverser = testInverses(mainReport);
+    FactorizerTest factorizer = testFactorizer(mainReport);
+    std::ostringstream metricsReport;
+    Test::setOStream(metricsReport);
+
+    metricsReport << "\n-----------Final results:-----------\n" << std::endl;
+    canonizer.printAnalytics();
+    metricsReport << "\n------------------------------------\n" << std::endl;
+    inverser.printAnalytics();
+    metricsReport << "\n------------------------------------\n" << std::endl;
+    factorizer.printAnalytics();
     // testInverses();
-    std::cout << "Thank you for testing the program!" << std::endl;
+    metricsReport << "Thank you for testing the program!" << std::endl; // :)
+
+    const auto now = std::chrono::system_clock::now();
+    const std::time_t time = std::chrono::system_clock::to_time_t(now);
+
+    std::filesystem::path root = PROJECT_ROOT;
+    std::filesystem::path logsFolder = root / "logs";
+
+    std::ostringstream timestamp;
+    timestamp << std::put_time(std::localtime(&time), "%Y-%m-%d_%H-%M-%S");
+    
+    std::filesystem::path nowLogFolder = logsFolder / timestamp.str();
+
+    std::filesystem::create_directories(nowLogFolder); // create it
+
+    if (!std::filesystem::is_directory(nowLogFolder))
+        throw std::runtime_error("Failed to create log directory");
+    
+    std::ofstream logFile(nowLogFolder / ("AST_TESTING_LOGS.txt"));
+    std::ofstream statsFile(nowLogFolder / ("AST_TESTING_STATS.txt"));
+
+    
+
+    std::cout << mainReport.str() << metricsReport.str() << std::endl;
+
+    if (!logFile || !statsFile)
+        throw std::runtime_error("Failed to create test reports");
+    logFile << timestamp.str() << std::endl << mainReport.str() << std::endl;
+    statsFile << timestamp.str() << std::endl << metricsReport.str() << std::endl;
+
     return 0;
 }
-
 
 

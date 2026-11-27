@@ -4,13 +4,13 @@
 namespace AST
 {
 
-Parser::Parser(const std::vector<Token>& tokens):tokens(tokens){}
+Parser::Parser(const vector<Token>& tokens):tokens(tokens){}
 AST::Parser::Parser(const std::string &src)
 {
     Tokenizer tok(src);
     tokens = tok.tokenize();
 }
-void Parser::finalizeOperator(std::vector<NodePtr>& output, std::vector<Parser::opStackData>& operators)
+void Parser::finalizeOperator(vector<NodePtr>& output, vector<Parser::opStackData>& operators)
 {
     auto& last = operators.back();
     auto syntaxRule = OpRegistry::getRule(last.token.value);
@@ -21,7 +21,7 @@ void Parser::finalizeOperator(std::vector<NodePtr>& output, std::vector<Parser::
     int argumentCount = (last.token.format == OpDefinition::Format::EXPLICIT_FUNCTION) 
                         ? last.argumentCount 
                         : syntaxRule->getCanonArgumentCount();
-    std::vector<NodePtr> arguments(argumentCount);
+    vector<NodePtr> arguments(argumentCount);
 
     for(int i=argumentCount-1;i >= 0;i--)
     {
@@ -42,10 +42,10 @@ void Parser::finalizeOperator(std::vector<NodePtr>& output, std::vector<Parser::
 
 
 
-std::vector<NodePtr> Parser::parseTokens() const
+vector<NodePtr> Parser::parseTokens() const
 {
-    std::vector<NodePtr> output;
-    std::vector<opStackData> operators;
+    vector<NodePtr> output;
+    vector<opStackData> operators;
 
 
     for(const auto& token : tokens)
@@ -175,13 +175,13 @@ std::vector<NodePtr> Parser::parseTokens() const
 }
 NodePtr Parser::buildAST() const
 {
-    std::vector<NodePtr> finalAST = parseTokens();
+    vector<NodePtr> finalAST = parseTokens();
 
     if(finalAST.size() != 1)
         throw std::runtime_error("Malformed Syntax Tree! Operations and arguments were entered too many, too little or wrongly. Ensure correct math syntax!");
 
-    if(auto op = SoftCasting::toOperator(finalAST[0]))
-        finalAST[0] = OperatorNode::unify(op);
+    // if(auto op = SoftCasting::toOperator(finalAST[0]))
+    //     finalAST[0] = OperatorNode::unify(op);
     return finalAST[0];
 }
 

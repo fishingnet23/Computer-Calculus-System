@@ -7,6 +7,7 @@ class SimplificationTest : public Test
 {
     virtual TestResult performTest(const std::string& input, const std::string& expected) const override
     {
+        
         AST::AlgebraExpression t1(input);
         AST::AlgebraExpression t2(expected);
 

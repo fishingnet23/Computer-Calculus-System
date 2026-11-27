@@ -18,11 +18,11 @@ public:
         using NodeType = AST::NodeType;
         NodeType type;
         std::variant<std::monostate, InfRational, std::string> value;
-        std::vector<NodePtr> args;
+        vector<NodePtr> args;
         std::size_t cached_hash; 
 
         // Operator constructor
-        RegistryKey(const std::string& opName, std::vector<NodePtr> arguments)
+        RegistryKey(const std::string& opName, vector<NodePtr> arguments)
             : type(NodeType::Operator), value(opName), args(std::move(arguments)) {
             computeHash();
         }
@@ -92,9 +92,9 @@ public:
 
 
     static VariablePtr makeVariable(const std::string& name);
-    static OpPtr makeOperator(const std::string& name, const std::vector<NodePtr>& children);
-    static OpPtr getWithArguments(const OperatorNode *op, const std::vector<NodePtr> &children);
-    static OpPtr getWithArguments(OpPtr op, const std::vector<NodePtr>& children);
+    static OpPtr makeOperator(const std::string& name, const vector<NodePtr>& children);
+    static OpPtr getWithArguments(const OperatorNode *op, const vector<NodePtr> &children);
+    static OpPtr getWithArguments(OpPtr op, const vector<NodePtr>& children);
 
     static NodePtr substitute(NodePtr treeRoot, const Environment&replacementMap);
 

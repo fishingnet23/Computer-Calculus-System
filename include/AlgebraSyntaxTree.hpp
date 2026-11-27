@@ -6,15 +6,15 @@ namespace AST
 class AlgebraExpression
 {
     NodePtr root;
-    NodePtr parseTokens(const std::vector<Token>& tokens);
+    NodePtr parseTokens(const vector<Token>& tokens);
 public:
     explicit AlgebraExpression(NodePtr root) :root(root) {}
     AlgebraExpression() :root(nullptr) {}
-    explicit AlgebraExpression(const std::vector<Token>& tokens);
+    explicit AlgebraExpression(const vector<Token>& tokens);
     explicit AlgebraExpression(const std::string& src);
 
     void buildFrom(const std::string& src);
-    void buildFrom(const std::vector<Token>& tokens){root = parseTokens(tokens);}
+    void buildFrom(const vector<Token>& tokens){root = parseTokens(tokens);}
 
     NodePtr getRoot() const { return root; }
     void setRoot(NodePtr newRoot) { root = newRoot;}
@@ -26,6 +26,26 @@ public:
         else
             return "EMPTY TREE";
     }
+
+    std::string toLaTeX(const LaTeXSettings& settings = {}) const {
+        if (!root) {
+            return R"(\text{EMPTY TREE})";
+        }
+
+        std::string body = root->toLaTeX(settings);
+        bool isInline = (settings.mode == LaTeXSettings::DisplayMode::Inline);
+
+        switch (settings.delimiter) {
+            case LaTeXSettings::Delimiter::None:
+                return body;
+            case LaTeXSettings::Delimiter::Dollar:
+                return isInline ? ("$" + body + "$") : ("$$" + body + "$$");
+            case LaTeXSettings::Delimiter::Bracket:
+                return isInline ? (R"(\()" + body + R"(\))") : (R"(\[)" + body + R"(\])");
+        }
+        return body;
+    }
+
 
     std::string postfixNotation()
     {
@@ -77,24 +97,35 @@ public:
     void compress()
     {
         if(!root)
-            return;
-        
-        auto op = SoftCasting::toOperator(root);
-        if(!op)
-            return;
-        NodePtr newRoot = OperatorNode::simplify(op);
-        root = std::move(newRoot);
+        return;
+        int count = 0;
+        NodePtr rootBefore;
+        do
+        {
+            rootBefore = root;
+            auto op = SoftCasting::toOperator(root);
+            if(!op)
+                return;
+            root = OperatorNode::simplify(op);
+            count++;
+        }while(root && root != rootBefore && count < Config::MAX_FIXED_POINT_ITERATIONS); // pointer check
     }
 
     void expand()
     {
         if(!root)
-            return;
-        auto op = SoftCasting::toOperator(root);
-        if(!op)
-            return;
-        NodePtr newRoot = OperatorNode::expand(op);
-        root = std::move(newRoot);
+        return;
+        int count = 0;
+        NodePtr rootBefore;
+        do
+        {
+            rootBefore = root;
+            auto op = SoftCasting::toOperator(root);
+            if(!op)
+                return;
+            root = OperatorNode::expand(op);
+            count++;
+        }while(root && root != rootBefore && count < Config::MAX_FIXED_POINT_ITERATIONS); // pointer check
     }
 
     void unify()
@@ -117,15 +148,15 @@ public:
         do
         {
             rootBefore = root;
-            expand();
-            count++;
-        }while(root && root != rootBefore && count < Config::MAX_FIXED_POINT_ITERATIONS); // pointer check
-        count = 0;
-        rootBefore = root;
-        do
-        {
-            rootBefore = root;
-            compress();
+            auto op = SoftCasting::toOperator(root);
+            if(!op)
+                return;
+            root = OperatorNode::expand(op);
+            op = SoftCasting::toOperator(root);
+            if(!op)
+                return;
+            root = OperatorNode::simplify(op);
+            
             count++;
         }while(root && root != rootBefore && count < Config::MAX_FIXED_POINT_ITERATIONS); // pointer check
     }

@@ -5,7 +5,7 @@ namespace AST
 {
 
 // trial division algorithm
-void Utilities::primeFactorize(InfInt n, std::vector<InfInt>& out) {
+void Utilities::primeFactorize(InfInt n, vector<InfInt>& out) {
     if (n <= 1) return;
 
     // strip out evens for tiny optimization
@@ -39,7 +39,7 @@ void Utilities::simplifyRoot(unsigned long long rootSize, const InfInt& inRadica
         return;
     }
 
-    std::vector<InfInt> factors;
+    vector<InfInt> factors;
     primeFactorize(inRadicand, factors);
 
     // group identical primes and extract roots
@@ -87,7 +87,7 @@ std::unordered_map<NodePtr,NodePtr> Utilities::extractFactors(const NodePtr& nod
     // decompose internal sums by peeling away internal gcd
     if (op && op->getName() == "+" && op->getArguments().size() >= 2)
     {
-        std::vector<NodePtr> innerLeft;
+        vector<NodePtr> innerLeft;
         NodePtr innerGcd = symbolicGcd(op->getArguments(), innerLeft);
         if (innerGcd && innerGcd != NodeFactory::One() && innerGcd != node)
         {
@@ -177,7 +177,7 @@ InfRational extractCoeff(std::unordered_map<NodePtr,NodePtr>& factors)
     return commonCoeff;
 }
 
-NodePtr Utilities::symbolicGcd(const std::vector<NodePtr> &arguments, std::vector<NodePtr> &factorsLeft)
+NodePtr Utilities::symbolicGcd(const vector<NodePtr> &arguments, vector<NodePtr> &factorsLeft)
 {
     // ensure there is something to factor
     auto one = NodeFactory::makeNumber(1);
@@ -195,7 +195,7 @@ NodePtr Utilities::symbolicGcd(const std::vector<NodePtr> &arguments, std::vecto
 
     
     // argument -> factor -> highest common degree
-    std::vector<std::unordered_map<NodePtr,NodePtr>> factorsCache(arguments.size());
+    vector<std::unordered_map<NodePtr,NodePtr>> factorsCache(arguments.size());
 
     factorsCache[0] = {extractFactors(arguments[0])};
     // extract the baseline factors from the first argument
@@ -258,7 +258,7 @@ NodePtr Utilities::symbolicGcd(const std::vector<NodePtr> &arguments, std::vecto
                 delta = NodeFactory::makeNumber(currRat->getFraction() - matchRat->getFraction());
             } else {
                 // factor out to inspect the remainder
-                std::vector<NodePtr> deltaRemainder;
+                vector<NodePtr> deltaRemainder;
                 symbolicGcd({currentExp, matchingExp}, deltaRemainder);
                 delta = OperatorNode::canonicalize(NodeFactory::makeOperator("-", deltaRemainder));
             }
@@ -304,7 +304,7 @@ NodePtr Utilities::symbolicGcd(const std::vector<NodePtr> &arguments, std::vecto
         }
         InfRational remainingCoeff = myCoeff / commonCoeff;
         
-        std::vector<NodePtr> dividedTerms;
+        vector<NodePtr> dividedTerms;
         if(remainingCoeff != 1)
             dividedTerms.push_back(NodeFactory::makeNumber(remainingCoeff));
         
@@ -343,7 +343,7 @@ NodePtr Utilities::symbolicGcd(const std::vector<NodePtr> &arguments, std::vecto
 
 
     // rebuild the shared factors for the gcd itself
-    std::vector<NodePtr> sharedFactors;
+    vector<NodePtr> sharedFactors;
     sharedFactors.reserve(factors.size() + 1);
 
     if (commonCoeff != 1) {
@@ -382,7 +382,7 @@ NodePtr Utilities::fromUnivariate(const UnivariatePolynomial &in)
     const NodePtr zero = NodeFactory::Zero();
     const NodePtr one = NodeFactory::One();
 
-    std::vector<NodePtr> nodesToAdd;
+    vector<NodePtr> nodesToAdd;
     nodesToAdd.reserve(in.terms.size());
 
     for(const auto& term: in.terms)
@@ -520,7 +520,7 @@ std::optional<Utilities::UnivariatePolynomial> Utilities::tryConvertToUnivariate
         return toUnivariate(in, in);
 
     std::unordered_set<NodePtr> seenBases;
-    std::vector<UnivariatePolynomial> valids;
+    vector<UnivariatePolynomial> valids;
 
     static auto isSymbol = [](NodePtr a){return SoftCasting::toSymbol(a) != nullptr;};
 
@@ -639,10 +639,10 @@ std::optional<Utilities::UnivariatePolynomial> Utilities::factorByGrouping(const
 
     factorsLeft = {};
 
-    std::vector<NodePtr> window;
+    vector<NodePtr> window;
     window.reserve(sliceSize);
 
-    std::vector<NodePtr> gcdTerms;
+    vector<NodePtr> gcdTerms;
     gcdTerms.reserve(n / sliceSize);
 
     NodePtr commonSlice = nullptr;
@@ -655,7 +655,7 @@ std::optional<Utilities::UnivariatePolynomial> Utilities::factorByGrouping(const
             window.push_back(fromMonomial(a.base, a.terms[j]));
         }
 
-        std::vector<NodePtr> factorsAfterGCD;
+        vector<NodePtr> factorsAfterGCD;
         NodePtr gcd = symbolicGcd(window, factorsAfterGCD);
         if (!gcd) gcd = NodeFactory::One();
 
@@ -798,11 +798,11 @@ std::optional<Utilities::UnivariatePolynomial> Utilities::polyGCD(UnivariatePoly
 
         // clear fractional denominators to prevent expression swelling
         if (!isZero(b)) {
-            std::vector<NodePtr> bCoeffs;
+            vector<NodePtr> bCoeffs;
             bCoeffs.reserve(b.terms.size());
             for (const auto &t : b.terms) bCoeffs.push_back(t.coeff);
 
-            std::vector<NodePtr> cleanCoeffs;
+            vector<NodePtr> cleanCoeffs;
             if (auto g = Utilities::symbolicGcd(bCoeffs, cleanCoeffs); g && g != NodeFactory::One()) {
                 for (size_t i = 0; i < b.terms.size(); ++i)
                     b.terms[i].coeff = cleanCoeffs[i];
@@ -812,13 +812,13 @@ std::optional<Utilities::UnivariatePolynomial> Utilities::polyGCD(UnivariatePoly
 
 
 
-    std::vector<NodePtr> coeffs;
+    vector<NodePtr> coeffs;
     coeffs.reserve(a.terms.size());
     for (const auto &term : a.terms) {
         coeffs.push_back(term.coeff);
     }
 
-    std::vector<NodePtr> simplestCoeffs;
+    vector<NodePtr> simplestCoeffs;
     NodePtr gcd = Utilities::symbolicGcd(coeffs, simplestCoeffs);
 
     if (gcd && gcd != NodeFactory::One()) {
@@ -841,12 +841,12 @@ std::optional<NodePtr> Utilities::coeffGCD(const UnivariatePolynomial &a, Univar
     }
 
     // collect all coeffs and run simple symbolic gcd first
-    std::vector<NodePtr> coeffs;
+    vector<NodePtr> coeffs;
     coeffs.reserve(a.terms.size());
     for (const auto &term : a.terms)
         coeffs.push_back(term.coeff);
 
-    std::vector<NodePtr> dividedCoeffs;
+    vector<NodePtr> dividedCoeffs;
     NodePtr rawGcd = Utilities::symbolicGcd(coeffs, dividedCoeffs);
 
     // find a shared variable in the coeffs
@@ -931,7 +931,7 @@ std::optional<NodePtr> Utilities::coeffGCD(const UnivariatePolynomial &a, Univar
 
 
 // uses Yun's algorithm
-std::vector<Utilities::RepeatedFactor> Utilities::factorOutRepeated(
+vector<Utilities::RepeatedFactor> Utilities::factorOutRepeated(
     const UnivariatePolynomial &in, UnivariatePolynomial &outputAfterDividing)
 {
     if (in.terms.empty() || in.terms[0].degree <= 1) {
@@ -967,7 +967,7 @@ std::vector<Utilities::RepeatedFactor> Utilities::factorOutRepeated(
     UnivariatePolynomial w = std::move(noDuplicates->first);
     UnivariatePolynomial g = std::move(*gcd);
 
-    std::vector<RepeatedFactor> results;
+    vector<RepeatedFactor> results;
     InfInt multiplicity = 1;
 
     auto isConstant = [](const UnivariatePolynomial &p) {
@@ -1037,7 +1037,7 @@ NodePtr Utilities::constructASTFromPolyDiv(const std::pair<UnivariatePolynomial,
     return OperatorNode::simplify(NodeFactory::makeOperator("+", {quotient, NodeFactory::makeOperator("/", {remainder,dividingTree})}));
 }
 
-std::optional<Utilities::UnivariatePolynomial> Utilities::reduceByDegreeGcd(const UnivariatePolynomial &poly)
+std::optional<Utilities::UnivariatePolynomial> Utilities::reduceByDegreeGcd(const UnivariatePolynomial &poly, InfInt targetDegree)
 {
     if (!poly.base || poly.terms.size() < 2)
         return std::nullopt;
@@ -1051,6 +1051,17 @@ std::optional<Utilities::UnivariatePolynomial> Utilities::reduceByDegreeGcd(cons
             return std::nullopt; // Cannot compress degrees further
     }
 
+    if (targetDegree > 0) // cuttoff negatives
+    {
+        if (poly.terms[0].degree % targetDegree != 0)
+            return std::nullopt;
+        InfInt subPower = poly.terms[0].degree / targetDegree;
+        if (degreeGcd % subPower != 0)
+            return std::nullopt;
+        degreeGcd = subPower;
+    }
+
+    
     // substitute only if the gcd is non trivial and the polynomial's degree after subbing is not linear or constant
     if (degreeGcd <= 1 || poly.terms[0].degree / degreeGcd < 2)
         return std::nullopt;
@@ -1111,7 +1122,7 @@ NodePtr Utilities::quadraticFormula(const UnivariatePolynomial &quadratic, Confi
     auto diffA = OperatorNode::canonicalize(NodeFactory::makeOperator("-",{quadratic.base,firstBranch}));
     auto diffB = OperatorNode::canonicalize(NodeFactory::makeOperator("-",{quadratic.base,secondBranch}));
 
-    std::vector<NodePtr> factors;
+    vector<NodePtr> factors;
     if(a == NodeFactory::One())
         factors = {diffA, diffB};
     else

@@ -21,7 +21,7 @@ enum class OpProperty
 class SyntaxRule
 {
 protected:
-    std::vector<OpProperty> properties;
+    vector<OpProperty> properties;
 public:
 
     enum class Format
@@ -36,18 +36,21 @@ public:
     enum class SortingFormat
     {
         ASCEND,
-        DESCEND
+        DESCEND,
+        LEX_PRESERVING_DESCEND
     };
 
     SyntaxRule(){};
-    SyntaxRule(const std::vector<OpProperty>& properties){this->properties=properties;}
+    SyntaxRule(const vector<OpProperty>& properties){this->properties=properties;}
     SyntaxRule( const SyntaxRule& other): properties(other.properties){}
 
     bool hasProperty(const OpProperty& property) const;
     void addProperty(const OpProperty& property);
     void removeProperty(const OpProperty& property);
    
-    virtual std::string toString(const std::vector<NodePtr>& args) const = 0;
+    virtual std::string toString(const vector<NodePtr>& args) const = 0;
+    virtual std::string toLaTeX(const vector<NodePtr>& args, const LaTeXSettings& settings) const;
+
     virtual std::string getName() const = 0;
     virtual Format getFormat() const = 0;
     virtual size_t getPrecedence() const = 0;
@@ -68,7 +71,7 @@ class OpDefinition : public SyntaxRule
 public:
 
     OpDefinition(){}
-    OpDefinition(const std::vector<OpProperty>& properties):SyntaxRule(properties){}
+    OpDefinition(const vector<OpProperty>& properties):SyntaxRule(properties){}
     OpDefinition(const OpDefinition& other):SyntaxRule(other){}
         
     virtual std::shared_ptr<OpDefinition> clone() const = 0;
@@ -90,7 +93,7 @@ public:
     virtual NodePtr factorize(OpPtr opNode, Config::FactoringSettings settings) const {return opNode;}
 
     // Approximation rules that don't have to preserve precision.
-    virtual InfFloat approximate(const std::vector<InfFloat>& operands) const = 0;
+    virtual InfFloat approximate(const vector<InfFloat>& operands) const = 0;
 
     // builds the inverse of the inputted operator, if possible.
     // If the OpPtr is not invertible, it returns a nullptr.
@@ -98,7 +101,7 @@ public:
     virtual OpPtr buildInverseOf(OpPtr opToInvert) const {return nullptr;} // default implementation returns nullptr, meaning the operator is not invertible
 
 
-    static std::vector<NodePtr> reduceToSymbols(const OpPtr& op);
+    static vector<NodePtr> reduceToSymbols(const OpPtr& op);
 
     virtual std::string getRuleType() const override {return "Operator";}
 
@@ -109,10 +112,10 @@ class SyntaxFluff : public SyntaxRule // Represents the simplification rule of a
 public:
 
     SyntaxFluff(){};
-    SyntaxFluff(const std::vector<OpProperty>& properties):SyntaxRule(properties){}
+    SyntaxFluff(const vector<OpProperty>& properties):SyntaxRule(properties){}
     SyntaxFluff( const SyntaxFluff& other): SyntaxRule(other){}
 
-    virtual OpPtr clean(const std::vector<NodePtr>& args) = 0; // builds an Operator by applying its transformation to the arguments
+    virtual OpPtr clean(const vector<NodePtr>& args) = 0; // builds an Operator by applying its transformation to the arguments
 
     virtual std::string getRuleType() const override {return "Fluff";}
 };

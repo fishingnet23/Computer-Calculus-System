@@ -23,7 +23,7 @@ NodePtr NumericLimit::localCollapseStructure(OpPtr opNode) const
     return opNode;
 }
 
-InfFloat NumericLimit::approximate(const std::vector<InfFloat> &operands) const
+InfFloat NumericLimit::approximate(const vector<InfFloat> &operands) const
 {
     auto newVal = operands[0];
     for(const auto& val:operands)
@@ -31,7 +31,7 @@ InfFloat NumericLimit::approximate(const std::vector<InfFloat> &operands) const
     return newVal;
 }
 
-std::string NumericLimit::toString(const std::vector<NodePtr> &args) const
+std::string NumericLimit::toString(const vector<NodePtr> &args) const
 {
     if(args.size() < 2)
         throw std::runtime_error("Malformed " + getName() + "! Can't build a string!");
@@ -44,13 +44,26 @@ std::string NumericLimit::toString(const std::vector<NodePtr> &args) const
     return str + ")";
 }
 
+std::string NumericLimit::toLaTeX(const vector<NodePtr> &args, const LaTeXSettings &settings) const
+{
+    if(args.size() < 2)
+        throw std::runtime_error("Malformed " + getName() + "! Can't build a string!");
+    std::string str =  "\\operatorname{"+getName() +"}"+ "\\left(" + args[0]->toLaTeX(settings);
+
+    for(size_t i=1;i<args.size();i++)
+    {
+        str+= "," + args[i]->toLaTeX(settings);
+    }
+    return str + "\\right)";
+}
+
 NodePtr NumericLimit::simplify(OpPtr opNode) const
 {
-    return opNode->shared_from_this();
+    return opNode;
 }
 
 NodePtr NumericLimit::expand(OpPtr opNode) const
 {
-    return opNode->shared_from_this();
+    return opNode;
 }
 }

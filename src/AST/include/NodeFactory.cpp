@@ -32,20 +32,20 @@ NumberPtr NodeFactory::makeNumber(const InfFloat &val) {
     }
 
     try {
-        InfFloat rounded = mp::round(val);
-        if (mp::abs(val - rounded) < Config::EPSILON) {
-            return makeNumber(InfRational(rounded.convert_to<mp::cpp_int>(), 1));
-        }
+        // InfFloat rounded = round(val);
+        // if (abs(val - rounded) < Config::EPSILON) {
+        //     return makeNumber(InfRational(rounded.convert_to<InfInt>(), 1));
+        // }
 
         int exp;
-        InfFloat mantissa = mp::frexp(val, &exp);
+        InfFloat mantissa = frexp(val, &exp);
 
   
         const int precision_bits = FLOAT_PRECISION; 
-        mp::cpp_int scale_factor = mp::pow(mp::cpp_int(10), precision_bits);
+        InfInt scale_factor = pow(InfInt(10), precision_bits);
         
-        mp::cpp_int num = (mantissa * InfFloat(scale_factor)).convert_to<mp::cpp_int>();
-        mp::cpp_int den = scale_factor;
+        InfInt num = (mantissa * InfFloat(scale_factor)).convert_to<InfInt>();
+        InfInt den = scale_factor;
 
         if (exp > 0) {
             num <<= exp;
@@ -92,7 +92,7 @@ NumberPtr NodeFactory::makeNumberFromLiteral(const std::string &literal)
     auto foundConst = constMap.find(literal);
     if(foundConst != constMap.end())
     {
-        RegistryKey key(RegistryKey::NodeType::ConcreteScalar,literal);
+        RegistryKey key(RegistryKey::NodeType::SymbolicConstant,literal);
         auto [it, inserted] = getMap().try_emplace(key, std::weak_ptr<const Node>{});
         
         if (!inserted) {
@@ -145,7 +145,7 @@ VariablePtr NodeFactory::makeVariable(const std::string &name)
 
     return newNode;
 }
-OpPtr NodeFactory::makeOperator(const std::string &name, const std::vector<NodePtr> &children)
+OpPtr NodeFactory::makeOperator(const std::string &name, const vector<NodePtr> &children)
 {
     auto opDef = OpRegistry::getRule(name);
     if (!opDef) {
@@ -183,7 +183,7 @@ NodePtr NodeFactory::substitute(NodePtr treeRoot, const Environment& replacement
     }
 
     const auto& args = treeToTraverse->getArguments();
-    std::vector<NodePtr> newArgs;
+    vector<NodePtr> newArgs;
     newArgs.reserve(args.size());
 
     for (size_t i = 0; i < args.size(); i++)
@@ -211,12 +211,12 @@ NodePtr NodeFactory::substitute(NodePtr treeRoot, const Environment& replacement
     return NodeFactory::getWithArguments(treeToTraverse, newArgs);
 }
 
-OpPtr NodeFactory::getWithArguments(const OperatorNode *op, const std::vector<NodePtr> &children)
+OpPtr NodeFactory::getWithArguments(const OperatorNode *op, const vector<NodePtr> &children)
 {
     return NodeFactory::makeOperator(op->getName(), children);
 }
 
-OpPtr NodeFactory::getWithArguments(OpPtr op, const std::vector<NodePtr> &children)
+OpPtr NodeFactory::getWithArguments(OpPtr op, const vector<NodePtr> &children)
 {
     return getWithArguments(op.get(), children);
 }

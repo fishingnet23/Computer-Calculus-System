@@ -152,7 +152,7 @@ namespace AST
             return 9999; //fallback
     }
 
-    int compareRaw(NodePtr a, NodePtr b)
+    static int compareRaw(NodePtr a, NodePtr b, bool reverseAlphabet)
     {
         if (a == b) return 0;
 
@@ -165,14 +165,14 @@ namespace AST
             return SoftCasting::toNumber(a)->compare(SoftCasting::toNumber(b));
 
         if (a->type() == NodeType::Variable || a->type() == NodeType::SymbolicConstant)
-            return a->asSymbol()->getName().compare(b->asSymbol()->getName());
+            return a->asSymbol()->getName().compare(b->asSymbol()->getName()) * (reverseAlphabet? -1:1);
 
         if (a->type() == NodeType::Operator)
         {
             const auto* opA = a->asSymbol()->asOperator();
             const auto* opB = b->asSymbol()->asOperator();
 
-            int comp = opA->getName().compare(opB->getName());
+            int comp = opA->getName().compare(opB->getName()) * (reverseAlphabet? -1:1);
             if (comp != 0) return comp;
 
             if(opA->getArguments().size() != opB->getArguments().size())
@@ -181,7 +181,7 @@ namespace AST
             size_t minSize = opA->getArguments().size();
             for (size_t i = 0; i < minSize; i++)
             {
-                comp = Node::compare(opA->getArgument(i), opB->getArgument(i));
+                comp = Node::compare(opA->getArgument(i), opB->getArgument(i),reverseAlphabet);
                 if (comp != 0) return comp;
             }
             return static_cast<int>(opA->getArguments().size()) - static_cast<int>(opB->getArguments().size());
@@ -189,9 +189,8 @@ namespace AST
         return 0;
     }
 
-
     // returns a negative number if a<b, 0 if a=b, positive if a>b (In the structural sense, not nesecarily numerically)
-   int Node::compare(NodePtr a, NodePtr b)
+    int Node::compare(NodePtr a, NodePtr b,bool reverseAlphabet)
     {
         if (a == b) return 0; // don't waste time
 
@@ -212,17 +211,17 @@ namespace AST
             int comp = polyA.degree->compare(polyB.degree);
             if (comp != 0) return comp;
 
-            comp = polyA.node->asSymbol()->getName().compare(polyB.node->asSymbol()->getName());
+            comp = polyA.node->asSymbol()->getName().compare(polyB.node->asSymbol()->getName()) * (reverseAlphabet? -1:1);
             if (comp != 0) return comp;
 
             comp = polyA.coeff->compare(polyB.coeff);
             if (comp != 0) return comp;
             // tie breaker total ordering
-            return compareRaw(a, b);
+            return compareRaw(a, b,reverseAlphabet);
         }
 
         // operator case, fallback to compareRaw
-        int comp = compareRaw(polyA.node, polyB.node);
+        int comp = compareRaw(polyA.node, polyB.node,reverseAlphabet);
         if (comp != 0) return comp;
 
         comp = polyA.degree->compare(polyB.degree);
@@ -231,17 +230,10 @@ namespace AST
         comp = polyA.coeff->compare(polyB.coeff);
         if (comp != 0) return comp;
 
-        return compareRaw(a, b);
+        return compareRaw(a, b,reverseAlphabet);
     }
 
-    bool Node::canonicalLess(NodePtr a, NodePtr b)
-    {
-        return compare(a,b) < 0; // will return false in the case of equal, to maintain strict ordering
-    }
-    bool Node::canonicalMore(NodePtr a, NodePtr b)
-    {
-        return compare(a,b) > 0; // will return false in the case of equal, to maintain strict ordering
-    }
+
 
     size_t Node::nodeDepth(NodePtr a)
     {
@@ -314,7 +306,7 @@ namespace AST
     }
 
 
-    Environment::Environment(const std::vector<std::string> &tokens)
+    Environment::Environment(const vector<std::string> &tokens)
     {
         std::map<NodePtr, NodePtr> mapping;
 
@@ -426,13 +418,13 @@ namespace AST
         this->map = mapping;
     }
 
-    OperatorNode::OperatorNode(const std::vector<NodePtr> &args, const std::shared_ptr<const OpDefinition> &op) 
+    OperatorNode::OperatorNode(const vector<NodePtr> &args, const std::shared_ptr<const OpDefinition> &op) 
         : Symbol(op ? op->getName() : "OP"), op(op),arguments(args){} 
  
  
     NodePtr OperatorNode::remakeWithArgsFromInterval(size_t start, size_t end) const
     {
-        std::vector<NodePtr> args;
+        vector<NodePtr> args;
         args.reserve(end-start);
 
         for(size_t i = start;i<end;i++)
@@ -444,7 +436,7 @@ namespace AST
 
     NodePtr OperatorNode::remakeWithoutArgument(size_t elementIndex) const
     {
-        std::vector<NodePtr> args;
+        vector<NodePtr> args;
         args.reserve(arguments.size() - 1);
 
         for(int i=0;i<arguments.size();i++)
@@ -460,7 +452,7 @@ namespace AST
     OperatorNode::OperatorNode(const OperatorNode& other) 
         : Symbol(other), op(other.op) ,arguments(other.arguments){}
     
-    void OperatorNode::collectDescendants(std::vector<NodePtr>* out, std::unordered_set<NodePtr>& visited, bool(*predicate)(NodePtr)) const
+    void OperatorNode::collectDescendants(vector<NodePtr>* out, std::unordered_set<NodePtr>& visited, bool(*predicate)(NodePtr)) const
     {
         for (const auto& arg : arguments)
         {
@@ -476,9 +468,9 @@ namespace AST
     }
 
 
-    std::vector<NodePtr> OperatorNode::getDescendants(bool(*predicate)(NodePtr)) const
+    vector<NodePtr> OperatorNode::getDescendants(bool(*predicate)(NodePtr)) const
     {
-        std::vector<NodePtr> descendants;
+        vector<NodePtr> descendants;
         std::unordered_set<NodePtr> visited;
         
         collectDescendants(&descendants, visited,predicate);
@@ -535,7 +527,7 @@ namespace AST
         if (Config::DEBUG_MODE) std::cout << "Pre unification: " << opToSimplify->getPostFix() << std::endl;
         // unify children (during expansion/simplification, they may become disorderly again despite the bottom up approach)
 
-        std::vector<NodePtr> unifiedArgs;
+        vector<NodePtr> unifiedArgs;
         unifiedArgs.reserve(opToSimplify->getArguments().size());
         for(auto& arg : opToSimplify->getArguments())
             if(auto innerOp = SoftCasting::toOperator(arg))
@@ -551,7 +543,7 @@ namespace AST
 
         if(associative)
         {
-            std::vector<NodePtr> flattenedArgs = {};
+            vector<NodePtr> flattenedArgs = {};
             flattenedArgs.reserve(unifiedArgs.size() * 2);
             for(const auto& arg : unifiedArgs)
             {
@@ -573,9 +565,11 @@ namespace AST
         if(commutative)
         {
             auto format = opToSimplify->getDefinition()->getSortingFormat();
-            std::vector<NodePtr> sortedArgs = opToSimplify->getArguments(); // non reference
+            vector<NodePtr> sortedArgs = opToSimplify->getArguments(); // non reference
             if(format == SyntaxRule::SortingFormat::ASCEND)
                 std::sort(sortedArgs.begin(), sortedArgs.end(), canonicalLess);
+            else if(format == SyntaxRule::SortingFormat::LEX_PRESERVING_DESCEND)
+                std::sort(sortedArgs.begin(), sortedArgs.end(), canonicalMoreReverseAlphabet);
             else
                 std::sort(sortedArgs.begin(), sortedArgs.end(), canonicalMore);
             opToSimplify = NodeFactory::getWithArguments(opToSimplify,sortedArgs);
@@ -605,7 +599,7 @@ namespace AST
         if(!opToSimplify)
             return cleaned;
 
-        std::vector<NodePtr> simplifiedArgs;
+        vector<NodePtr> simplifiedArgs;
         simplifiedArgs.reserve(opToSimplify->getArguments().size());
 
         for(auto& arg : opToSimplify->getArguments())
@@ -632,10 +626,10 @@ namespace AST
         if(!opToSimplify)
             return final;
     
-       opToSimplify = unify(opToSimplify); // final unification
+        final = localSimplify(unify(opToSimplify)); // final unification
 
         if (Config::DEBUG_MODE) std::cout << "Post simplification: " << final->getPostFix() << std::endl;
-        return opToSimplify;
+        return final;
     }
 
 
@@ -654,7 +648,7 @@ namespace AST
         if(!opToExpand)
             return cleaned;
 
-        std::vector<NodePtr> simplifiedArgs;
+        vector<NodePtr> simplifiedArgs;
         simplifiedArgs.reserve(opToExpand->getArguments().size());
 
         for(auto& arg : opToExpand->getArguments())
@@ -681,7 +675,7 @@ namespace AST
         if(!opToExpand)
             return final;
 
-       opToExpand = unify(opToExpand); // final unification
+        final = localSimplify(unify(opToExpand)); // final unification
 
         if (Config::DEBUG_MODE) std::cout << "Post expansion: " << final->getPostFix() << std::endl;
         return opToExpand;
@@ -701,7 +695,7 @@ namespace AST
     {
         opToFactorize = unify(opToFactorize);
 
-        std::vector<NodePtr> factorizedArgs;
+        vector<NodePtr> factorizedArgs;
         factorizedArgs.reserve(opToFactorize->getArguments().size());
 
         for(auto& arg : opToFactorize->getArguments())
@@ -726,7 +720,7 @@ namespace AST
 
     InfFloat OperatorNode::approximate(OpPtr opToApproximate)
     {
-        std::vector<InfFloat> approximateArgs; // they will be NumberPtrs
+        vector<InfFloat> approximateArgs; // they will be NumberPtrs
         approximateArgs.reserve(opToApproximate->getArguments().size());
         for(auto& arg : opToApproximate->getArguments())
         {
@@ -749,10 +743,48 @@ namespace AST
         return op->toString(arguments);
     }
 
+    const std::string OperatorNode::toLaTeX(const LaTeXSettings &settings) const
+    {
+        return op->toLaTeX(arguments,settings);
+    }
+
     bool OperatorNode::sameOperator(const NodePtr other) const
     {
         auto sym = SoftCasting::toSymbol(other);
         return sym && getName() == sym->getName();
     }
+
+    const std::string Symbol::toLaTeX(const LaTeXSettings &settings) const
+    {
+        if (name.size() <= 1)
+            return name;
+
+        std::stringstream ss(name);
+        std::string token;
+        vector<std::string> split;
+        while (std::getline(ss, token, '_'))
+        {
+            if (!token.empty())
+                split.push_back(token);
+        }
+
+        if (split.empty())
+            return "";
+
+        auto formatPart = [](const std::string& part) -> std::string {
+            return (part.size() == 1) ? part : "\\textrm{" + part + "}";
+        };
+
+        std::string res = formatPart(split[0]);
+
+        for (size_t i = 1; i < split.size(); ++i)
+        {
+            res += "_{" + formatPart(split[i]);
+        }
+        res += std::string(split.size() - 1, '}');
+
+        return res;
+    }
+
 
 };

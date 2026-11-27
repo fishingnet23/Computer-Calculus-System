@@ -26,7 +26,7 @@ namespace AST
             };
 
             NodePtr base; // one singular base
-            std::vector<MonomialData> terms; // data for each term in the addition
+            vector<MonomialData> terms; // data for each term in the addition
 
             bool operator ==(const UnivariatePolynomial& other)const{ return base == other.base && terms == other.terms;}
             bool operator !=(const UnivariatePolynomial& other)const{ return !(*this == other);}
@@ -41,7 +41,7 @@ namespace AST
             }   
         };
         
-        static void primeFactorize(InfInt n, std::vector<InfInt>& out);
+        static void primeFactorize(InfInt n, vector<InfInt>& out);
         static void simplifyRoot(unsigned long long rootSize,const InfInt& inRadicand, InfInt& outCoeff, InfInt& outRadicand);
 
         static std::unordered_map<NodePtr,NodePtr> extractFactors(const NodePtr& node);
@@ -52,7 +52,7 @@ namespace AST
         // prime example: 5x^2 - 5x = 5x(x-1) so the function returns 5x and outputs the factored arguments
         // specifically the greatest factor
         // defaults to returning a NodePtr to the multiplicative identity 1 if there is no gcd better than 1
-        static NodePtr symbolicGcd(const std::vector<NodePtr>& arguments, std::vector<NodePtr>& factorsLeft);
+        static NodePtr symbolicGcd(const vector<NodePtr>& arguments, vector<NodePtr>& factorsLeft);
 
         static NodePtr fromMonomial(const NodePtr& base, const UnivariatePolynomial::MonomialData& data);
         static NodePtr fromUnivariate(const UnivariatePolynomial& in);
@@ -83,7 +83,7 @@ namespace AST
         // performs an algorithm called the "euclidean algorithm"
         static std::optional<UnivariatePolynomial> polyGCD(UnivariatePolynomial a, UnivariatePolynomial b);
 
-        static std::optional<NodePtr> Utilities::coeffGCD(const UnivariatePolynomial &a, UnivariatePolynomial &reduced);
+        static std::optional<NodePtr> coeffGCD(const UnivariatePolynomial &a, UnivariatePolynomial &reduced);
 
         struct RepeatedFactor {
             UnivariatePolynomial poly;
@@ -93,10 +93,12 @@ namespace AST
         // finds repeated factors in a polynomial by leveraging the fact that the derivative of a polynomial lowers all degrees by one
         // if a factor is present within the gcd with the derivative, that means it has multiplicity of at least 2
         // this function is for removing those factors, it returns the repeated factors (with multiplicty baked into the struct)
-        static std::vector<RepeatedFactor> factorOutRepeated(const UnivariatePolynomial& in, UnivariatePolynomial& outputAfterDividing);
+        static vector<RepeatedFactor> factorOutRepeated(const UnivariatePolynomial& in, UnivariatePolynomial& outputAfterDividing);
 
         // takes the gcd of the degrees and substitutes such that something like x^4-5x^2+6 -> u^2-5u+6 where u=x^2
-        static std::optional<UnivariatePolynomial> reduceByDegreeGcd(const UnivariatePolynomial &poly);
+        // prefers to substitute such that the degree after reduction is the targetDegree, if not possible, just uses gcd
+        // target degree must be positive
+        static std::optional<UnivariatePolynomial> reduceByDegreeGcd(const UnivariatePolynomial &poly, InfInt targetDegree = -1); // -1 for default
 
         // passing in a non quadratic polynomial simply returns nullptr, so be careful
         // returns the factored form of the quadratic after computing both roots
