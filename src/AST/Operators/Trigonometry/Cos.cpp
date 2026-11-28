@@ -6,23 +6,28 @@
 namespace AST
 {
 Cos::Cos():
-    OpDefinition(std::vector<OpProperty>{OpProperty::RIGHT_ASSOCIATIVE}){}
+    OpDefinition(vector<OpProperty>{OpProperty::RIGHT_ASSOCIATIVE}){}
 
 NodePtr Cos::localCollapseStructure(OpPtr opNode) const
 {
     return opNode;
 }
 
-InfFloat Cos::approximate(const std::vector<InfFloat>& operands) const
+InfFloat Cos::approximate(const vector<InfFloat>& operands) const
 {
     if(operands.size()<1)
         return 0;
-    return mp::cos(operands[0]);
+    return cos(operands[0]);
 }
 
-std::string Cos::toString(const std::vector<NodePtr> &args) const
+std::string Cos::toString(const vector<NodePtr> &args) const
 {
     return getName() + "(" + args[0]->toString() + ")";
+}
+
+std::string Cos::toLaTeX(const vector<NodePtr> &args, const LaTeXSettings &settings) const
+{
+    return "\\"+getName() + "\\left(" + args[0]->toLaTeX(settings) + "\\right)";
 }
 
 NodePtr Cos::simplify(OpPtr opNode) const
@@ -109,11 +114,11 @@ NodePtr Cos::simplify(OpPtr opNode) const
             {
                 auto positiveCoeff = NodeFactory::makeNumber(-numeric->getValue());
                 
-                std::vector<NodePtr> remainingArgs = childOp->getArguments();
+                vector<NodePtr> remainingArgs = childOp->getArguments();
                 remainingArgs[0] = positiveCoeff;
                 
                 auto newInternalMul = OperatorNode::simplify(NodeFactory::makeOperator("*", remainingArgs));
-                opNode = NodeFactory::getWithArguments(opNode,std::vector<NodePtr>{newInternalMul});
+                opNode = NodeFactory::getWithArguments(opNode,vector<NodePtr>{newInternalMul});
             }
     }
     return opNode;
@@ -121,6 +126,6 @@ NodePtr Cos::simplify(OpPtr opNode) const
 
 NodePtr Cos::expand(OpPtr opNode) const
 {
-    return opNode->shared_from_this();
+    return opNode;
 }
 }

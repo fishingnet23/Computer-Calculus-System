@@ -9,8 +9,8 @@ Equation::Equation(const std::string& equationStr)
     if (equalPos == tokens.end()) {
         throw std::runtime_error("Equation must contain an '=' sign.");
     }
-    std::vector<Token> lhsTokens(tokens.begin(), equalPos);
-    std::vector<Token> rhsTokens(equalPos + 1, tokens.end());
+    vector<Token> lhsTokens(tokens.begin(), equalPos);
+    vector<Token> rhsTokens(equalPos + 1, tokens.end());
     lhs = AlgebraExpression(lhsTokens);
     rhs = AlgebraExpression(rhsTokens);
 }
@@ -33,12 +33,12 @@ void Equation::isolateVariable(const std::string& variableName)
     isolateSubTree(variableSubtree);
 }
 
-void Equation::applyOperationToBothSides(const std::string& operation, const std::vector<NodePtr>& otherArgs, size_t treeNewIndex)
+void Equation::applyOperationToBothSides(const std::string& operation, const vector<NodePtr>& otherArgs, size_t treeNewIndex)
 {
 
     // mutatble copies of the otherArgs for each side
-    std::vector<NodePtr> lhsArgs = otherArgs;
-    std::vector<NodePtr> rhsArgs = otherArgs;
+    vector<NodePtr> lhsArgs = otherArgs;
+    vector<NodePtr> rhsArgs = otherArgs;
 
     // insert the current side of the equation into the specified index of the arguments for both sides
     lhsArgs.insert(lhsArgs.begin() + treeNewIndex, lhs.getRoot());

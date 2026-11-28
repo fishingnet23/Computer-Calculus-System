@@ -1,6 +1,8 @@
 #pragma once
-#include <memory>
+#include <vector>
+#include <string>
 #include <iostream>
+#include <chrono>
 
 struct TestResult
 {
@@ -9,33 +11,35 @@ struct TestResult
     std::string expectedString;
 };
 
+struct TestMetric
+{
+    TestResult res;
+    size_t testNumber;
+    std::string rawInput;
+    std::string rawExpectedOutput;
+    std::string description;
+    std::chrono::duration<double,std::milli> timeTaken;
+};
+
 class Test
 {
-    size_t totalTests;
-    size_t successfulTests;
+    std::vector<TestMetric> tests;
+
     bool showDescription;
+    bool showTime = true;
+
+    std::string formatTestData(const TestMetric& res, bool shorten = false) const;
+
+    static std::ostream* out;
 
 public:
-    Test():totalTests(0),successfulTests(0),showDescription(false){};
+    virtual ~Test() = default;
+    
+    Test():showDescription(false){tests.reserve(20);}
 
     virtual TestResult performTest(const std::string& input, const std::string& expected) const = 0;
 
-    void test(const std::string& input, const std::string& expected, const std::string& description)
-    {
-        totalTests++;
-        TestResult res = performTest(input,expected);
-
-            std::cout << totalTests<<". [" << (res.success? "P":"FAIL")  << "] TEST: [ " << input << " -> " << expected << " ] Result: [" << res.resultString << "], Expected: [" << res.expectedString << "]";
-            
-            if(showDescription)
-                std::cout << ", Description: " << description << std::endl;
-            else
-                std::cout << std::endl;
-            
-        if(res.success)
-            successfulTests++;
-
-    }
+    void test(const std::string& input, const std::string& expected, const std::string& description);
 
     virtual std::string getName() const = 0;
 
@@ -43,10 +47,17 @@ public:
     inline void showDescriptions(){showDescription = true;}
     inline bool toggleDescriptions(){showDescription = !showDescription; return showDescription;}
 
+    const std::vector<TestMetric>& getMetrics() const {return tests;}
+    std::vector<TestMetric> getMetrics(bool (*predicate)(const TestMetric&)) const;
 
+    size_t getSuccessfulTestCount() const;
 
-    void printStatus()
-    {
-        std::cout << "'" << getName() << "' success: " << successfulTests << " / " << totalTests << " (" << 100 * successfulTests/(totalTests<=0? 1:totalTests) << "%)" << std::endl;
-    }
+    // default to 1ms
+    virtual std::chrono::duration<double,std::milli> maximumExpectedTime() const {return std::chrono::duration<double,std::milli>(5.0);};
+
+    static void setOStream(std::ostream& stream) {out = &stream;}
+    
+    void printStatus()const;
+    void printAnalytics()const;
+
 };

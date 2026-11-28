@@ -1,0 +1,6 @@
+[submodule "third_party/multiprecision"]
+	path = third_party/multiprecision
+	url = https://github.com/boostorg/multiprecision.git
+[submodule "third_party/emsdk"]
+	path = third_party/emsdk
+	url = https://github.com/emscripten-core/emsdk.git

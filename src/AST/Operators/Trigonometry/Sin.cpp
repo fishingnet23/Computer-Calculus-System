@@ -5,7 +5,7 @@ namespace AST
 {
 
 Sin::Sin():
-    OpDefinition(std::vector<OpProperty>{OpProperty::RIGHT_ASSOCIATIVE}){}
+    OpDefinition(vector<OpProperty>{OpProperty::RIGHT_ASSOCIATIVE}){}
 
 NodePtr Sin::localCollapseStructure(OpPtr opNode) const
 {
@@ -13,16 +13,21 @@ NodePtr Sin::localCollapseStructure(OpPtr opNode) const
     return opNode;
 }
 
-InfFloat Sin::approximate(const std::vector<InfFloat>& operands) const
+InfFloat Sin::approximate(const vector<InfFloat>& operands) const
 {
     if(operands.size()<1)
         return 0;
-    return mp::sin(operands[0]);
+    return sin(operands[0]);
 }
 
-std::string Sin::toString(const std::vector<NodePtr> &args) const
+std::string Sin::toString(const vector<NodePtr> &args) const
 {
     return getName() + "(" + args[0]->toString() + ")";
+}
+
+std::string Sin::toLaTeX(const vector<NodePtr> &args, const LaTeXSettings &settings) const
+{
+    return "\\"+getName() + "\\left(" + args[0]->toLaTeX(settings) + "\\right)";
 }
 
 NodePtr Sin::simplify(OpPtr opNode) const
@@ -109,11 +114,11 @@ NodePtr Sin::simplify(OpPtr opNode) const
             {
                 auto positiveCoeff = NodeFactory::makeNumber(-numeric->getValue());
                 
-                std::vector<NodePtr> remainingArgs = childOp->getArguments();
+                vector<NodePtr> remainingArgs = childOp->getArguments();
                 remainingArgs[0] = positiveCoeff;
                 
                 auto newInternalMul = OperatorNode::simplify(NodeFactory::makeOperator("*", remainingArgs));
-                opNode = NodeFactory::getWithArguments(opNode,std::vector<NodePtr>{newInternalMul});
+                opNode = NodeFactory::getWithArguments(opNode,vector<NodePtr>{newInternalMul});
                 auto neg1 = NodeFactory::makeNumber(-1);
                 return NodeFactory::makeOperator("*", {neg1, opNode});
             }
@@ -123,6 +128,6 @@ NodePtr Sin::simplify(OpPtr opNode) const
 
 NodePtr Sin::expand(OpPtr opNode) const
 {
-    return opNode->shared_from_this();
+    return opNode;
 }
 }

@@ -6,10 +6,10 @@ namespace AST
 {
     Add::Add():OpDefinition({OpProperty::COMMUTATIVE,OpProperty::TRUE_ASSOCIATIVE}){}
 
-    InfFloat Add::approximate(const std::vector<InfFloat>& values) const
+    InfFloat Add::approximate(const vector<InfFloat>& values) const
     {
         
-        InfFloat f(0);
+        InfFloat f("0");
 
         for (const auto& arg : values) {
             f+=arg;
@@ -90,7 +90,7 @@ namespace AST
         map.clear(); // clear the outdated map
 
         // rebuild the simplified arguments using the cached information
-        std::vector<NodePtr> reconstructed;
+        vector<NodePtr> reconstructed;
         reconstructed.reserve(oldArgs.size());
 
         // if the constant will actually matter, insert it first
@@ -119,14 +119,14 @@ namespace AST
     }
     NodePtr Add::expand(OpPtr opNode) const
     {
-        return opNode->shared_from_this();
+        return opNode;
     }
 
     NodePtr Add::localCollapseStructure(OpPtr opNode) const
     {
         auto& oldArgs = opNode->getArguments();
 
-        std::vector<NodePtr> newArgs;
+        vector<NodePtr> newArgs;
         newArgs.reserve(oldArgs.size());
         InfRational constant(0);
         for(const auto& node: oldArgs)
@@ -152,7 +152,7 @@ namespace AST
         opNode = NodeFactory::getWithArguments(opNode,newArgs);
         return opNode;
     }
-    std::string Add::toString(const std::vector<NodePtr> &args) const
+    std::string Add::toString(const vector<NodePtr> &args) const
     {
         std::string str = "";
         if(args.size() == 0)
@@ -171,15 +171,34 @@ namespace AST
         return str;
     }
 
+    std::string Add::toLaTeX(const vector<NodePtr> &args, const LaTeXSettings &settings) const
+    {
+        std::string str = "";
+        if(args.size() == 0)
+            return str;
+        str += args[0]->toLaTeX(settings);
+
+        for(size_t i = 1;i<args.size();i++)
+        {
+            auto inner = args[i]->toLaTeX(settings);
+            if(inner.size() > 0 && inner[0] == '-')
+                str += inner;
+            else
+                str+="+" + inner;
+        }
+
+        return str;
+    }
+
     NodePtr Add::factorize(OpPtr opNode, Config::FactoringSettings settings) const
     {
         const auto& arguments = opNode->getArguments();
 
        
-        std::vector<NodePtr> finalFactors;
+        vector<NodePtr> finalFactors;
 
         // extract gcd and store factors left after division by the gcd
-        std::vector<NodePtr> factorsLeft;
+        vector<NodePtr> factorsLeft;
         NodePtr gcd = Utilities::symbolicGcd(arguments, factorsLeft); 
         
         // defaults if gcd is 1
@@ -281,8 +300,8 @@ namespace AST
                 mostComplexPolynomialView = *res;
 
        
-        if (mostComplexPolynomialView.terms[0].degree > 2) {
-            if (auto reduced = Utilities::reduceByDegreeGcd(mostComplexPolynomialView)) {
+        if (!mostComplexPolynomialView.terms.empty() && mostComplexPolynomialView.terms[0].degree > 2) {
+            if (auto reduced = Utilities::reduceByDegreeGcd(mostComplexPolynomialView,2)) {
                 mostComplexPolynomialView = std::move(*reduced);
             }
         }
@@ -302,7 +321,7 @@ namespace AST
             return nullptr; // not the same operator
 
         auto& args = opToInvert->getArguments();
-        std::vector<NodePtr> newArgs;
+        vector<NodePtr> newArgs;
         newArgs.reserve(args.size());
 
         // The addition operator is invertible by negating all of its arguments, 

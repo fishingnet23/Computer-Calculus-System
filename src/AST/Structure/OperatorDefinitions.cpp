@@ -19,6 +19,45 @@ void SyntaxRule::addProperty(const OpProperty& property)
     }
 void SyntaxRule::removeProperty(const OpProperty& property) {properties.erase(std::remove(properties.begin(), properties.end(), property), properties.end());}
 
+std::string SyntaxRule::toLaTeX(const vector<NodePtr> &args, const LaTeXSettings &settings) const
+{
+    auto format = getFormat();
+    auto serializedName = VariableNode(getName()).toLaTeX(settings);
+
+
+    if(format == Format::INFIX)
+    {
+        if(args.size()<2)
+            return "";
+        std::string res = "\\left(" +args[0]->toLaTeX(settings);
+        for(size_t i=1;i<args.size();i++)
+            res += "\\right) " + serializedName + " \\left(" + args[i]->toLaTeX(settings);
+        return res + "\\right)";
+    }
+    else if(format == Format::PREFIX)
+    {
+        if(args.size()!=1)
+            return "";
+        return serializedName + "\\left("+ args[0]->toLaTeX(settings)+"\\right)";
+    }
+    else if(format == Format::POSTFIX)
+    {
+        if(args.size() != 1)
+            return "";
+        return "\\left(" + args[0]->toLaTeX(settings) + "\\right)" + serializedName+" ";
+    }
+    else if(format == Format::EXPLICIT_FUNCTION)
+    {
+        if(args.size()<1)
+            return "";
+        std::string res = serializedName + "\\left("+ args[0]->toLaTeX(settings);
+        for(size_t i=1;i<args.size();i++)
+            res += ", " + args[i]->toLaTeX(settings);
+        return res + "\\right)";
+    }
+    return "";
+}
+
 SymbolDataAccumulator::SymbolData *SymbolDataAccumulator::getSymbol(const std::string &symbolName)
 {
     auto it = map.find(symbolName);
@@ -54,10 +93,10 @@ void SymbolDataAccumulator::set(const std::string &symbolName, InfRational coeff
     data->coeff=coeff;
     data->degree = degree;
 }
-std::vector<NodePtr> OpDefinition::reduceToSymbols(const OpPtr &op)
+vector<NodePtr> OpDefinition::reduceToSymbols(const OpPtr &op)
 {
-    const std::vector<NodePtr>& originalArgs = op->getArguments();
-    std::vector<NodePtr> args;
+    const vector<NodePtr>& originalArgs = op->getArguments();
+    vector<NodePtr> args;
     args.reserve(originalArgs.size());
     for(size_t i=0;i<originalArgs.size();i++)
     {

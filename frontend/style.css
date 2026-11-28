@@ -1,0 +1,35 @@
+body {
+  max-width: 100%;          
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  background-color: black;
+  color: white;
+}
+
+
+.math_latex {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 1rem 0;
+}
+
+.math_latex .katex {
+  white-space: normal;
+  word-wrap: break-word;
+}
+
+.math_latex .katex-html {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.5rem;
+}
+
+.math_latex .katex-display {
+  margin: 0.5em 0;
+  text-align: center;
+}
+
+.math_latex .katex-display > .katex {
+  white-space: normal;
+}

@@ -27,7 +27,7 @@ Token Tokenizer::extractIdentifier()
     std::string token = "";
     while (pos < src.length() && ((src[pos] >= 'a' && src[pos] <= 'z') ||
         (src[pos] >= 'A' && src[pos] <= 'Z') ||
-        src[pos] == '_'))
+        src[pos] == '_') || ((src[pos] >= '0' && src[pos] <= '9')))
     {
 
         token += src[pos];
@@ -109,10 +109,10 @@ Token Tokenizer::next()
     return extractUnknown();
 }
 
-std::vector<Token> Tokenizer::tokenize()
+vector<Token> Tokenizer::tokenize()
 {
     pos = 0;
-    std::vector<Token> res;
+    vector<Token> res;
     while (pos < src.length())
     {
         Token nxt = next();
@@ -152,6 +152,7 @@ std::vector<Token> Tokenizer::tokenize()
                 res[i+1].type == TokenType::VARIABLE ||
                 res[i+1].type == TokenType::L_BRACKET||
                 (res[i+1].type == TokenType::OPERATION && res[i+1].format == OpDefinition::Format::PREFIX || res[i+1].format == OpDefinition::Format::EXPLICIT_FUNCTION) ||
+                res[i+1].type == TokenType::NUMBER||
                 res[i+1].value == "-")) // ensure chains of - are caught, as ordinary subtraction doesn't count as a prefix
             {
                 // if the previous token is a literal or identifier, keep it binary subtraction
@@ -161,17 +162,21 @@ std::vector<Token> Tokenizer::tokenize()
                 }
                 res[i] = Token(TokenType::OPERATION, "unary-", OpDefinition::Format::PREFIX); // change the token to a unary minus operator                
             }
-            // insert the negative directly into the literal
-            else if(i+1 < res.size() && res[i+1].type == TokenType::NUMBER && res[i+1].value.size() > 0 && res[i+1].value[0] != '-')
-            {
-                if(i>0 && (res[i-1].type == TokenType::NUMBER || res[i-1].type == TokenType::VARIABLE || res[i-1].type == TokenType::R_BRACKET))
-                    continue;
 
-                res[i+1].value = "-" + res[i+1].value; // insert minus
-                res.erase(res.begin() + i); // erase current token
-                i--; // force next iteration to repeat this i value, to not skip a token
-                continue;
-            }
+            // deprecated the logic to insert negatives directly, since it violated order of operations in many cases like -2^x,
+            // instead, make it a unary minus
+
+            // // insert the negative directly into the literal
+            // else if(i+1 < res.size() && res[i+1].type == TokenType::NUMBER && res[i+1].value.size() > 0 && res[i+1].value[0] != '-')
+            // {
+            //     if(i>0 && (res[i-1].type == TokenType::NUMBER || res[i-1].type == TokenType::VARIABLE || res[i-1].type == TokenType::R_BRACKET))
+            //         continue;
+
+            //     res[i+1].value = "-" + res[i+1].value; // insert minus
+            //     res.erase(res.begin() + i); // erase current token
+            //     i--; // force next iteration to repeat this i value, to not skip a token
+            //     continue;
+            // }
         }
     }
     if(Config::DEBUG_MODE)

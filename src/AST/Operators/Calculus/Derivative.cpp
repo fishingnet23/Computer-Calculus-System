@@ -16,7 +16,9 @@ static void retrieveArguments(const OpPtr& derivative ,OpPtr& outFunction, Varia
 
 }
 
-Derivative::Derivative():OpDefinition({OpProperty::RIGHT_ASSOCIATIVE, OpProperty::FUNCTIONAL_MAPPING}){}
+Derivative::Derivative():mode(DiffMode::IMPLICIT),OpDefinition({OpProperty::RIGHT_ASSOCIATIVE, OpProperty::FUNCTIONAL_MAPPING}){}
+
+Derivative::Derivative(DiffMode mode):mode(mode),OpDefinition({OpProperty::RIGHT_ASSOCIATIVE, OpProperty::FUNCTIONAL_MAPPING}){}
 
 NodePtr AST::Derivative::simplify(OpPtr opNode) const
 {
@@ -44,11 +46,11 @@ NodePtr AST::Derivative::expand(OpPtr opNode) const
     if(function->getName() == "+") // first property of linearity, d/dx(u+w) = d/dx(x) + d/dx(y)
     {
         auto& innerArgs = function->getArguments();
-        std::vector<NodePtr> newArgs;
+        vector<NodePtr> newArgs;
         newArgs.reserve(innerArgs.size());
         for(const auto& arg:innerArgs)
         {
-            newArgs.push_back(NodeFactory::makeOperator("derivative",std::vector<NodePtr>{arg,withRespectTo})); 
+            newArgs.push_back(NodeFactory::makeOperator(getName(),vector<NodePtr>{arg,withRespectTo})); 
         }
         function = NodeFactory::getWithArguments(function,newArgs);
         return OperatorNode::expand(function); // keep expanding
@@ -68,16 +70,16 @@ NodePtr AST::Derivative::expand(OpPtr opNode) const
             {
             exp, 
             NodeFactory::makeOperator("^",{base,exponentMinusOne}),
-            NodeFactory::makeOperator("derivative",{base,withRespectTo})
+            NodeFactory::makeOperator(getName(),{base,withRespectTo})
             });
         
         auto exponentiationRule = NodeFactory::makeOperator("*", { // d/dx(n^v) = n^v * ln(n) * d/dx(v), the exponentiation rule where n is a constant and v is a function of x
             function,
             NodeFactory::makeOperator("ln", {base}),
-            NodeFactory::makeOperator("derivative",{exp,withRespectTo}) 
+            NodeFactory::makeOperator(getName(),{exp,withRespectTo}) 
         });
 
-        auto combined = NodeFactory::makeOperator("+",std::vector<NodePtr>{powerRule,exponentiationRule});
+        auto combined = NodeFactory::makeOperator("+",vector<NodePtr>{powerRule,exponentiationRule});
         return OperatorNode::expand(combined); // keep expanding
     }
     else if(function->getName() == "*") 
@@ -86,7 +88,7 @@ NodePtr AST::Derivative::expand(OpPtr opNode) const
     // d/dx(u*v*w...) = d/dx(u)*v*w + u*d/dx(v)*w + u*v*d/dx(u) ...
     {
         auto& innerArgs = function->getArguments();
-        std::vector<NodePtr> termsToAdd;
+        vector<NodePtr> termsToAdd;
         termsToAdd.reserve(innerArgs.size());
 
 
@@ -95,7 +97,7 @@ NodePtr AST::Derivative::expand(OpPtr opNode) const
             auto newArgs = function->getArguments(); // not the original function's args, a temp copy of the vector itself
 
             auto i_thTerm = function->getArgument(i);
-            newArgs[i] = NodeFactory::makeOperator("derivative", {i_thTerm,withRespectTo});
+            newArgs[i] = NodeFactory::makeOperator(getName(), {i_thTerm,withRespectTo});
             auto newMulOp = NodeFactory::getWithArguments(function,newArgs); // don't overrite the old function reference
             termsToAdd.push_back(newMulOp);
         }
@@ -128,21 +130,34 @@ NodePtr AST::Derivative::expand(OpPtr opNode) const
         }
     }
 
-    if(function->getName() == "log") // d/dx(log(x,b)) = 1/(xlnx)
+    if(function->getName() == "log") // d/dx(log(x,u)) = d/dx(ln(x)/ln(u))
     {
         innerArgument = function->getArgument(0);
         auto baseNode = function->getArgument(1); 
         
-        auto lnBase = NodeFactory::makeOperator("ln", {baseNode}); 
-        auto oneOverLnBase = NodeFactory::makeOperator("^", {lnBase, NodeFactory::makeNumber(-1)});
-        auto innerInverse = NodeFactory::makeOperator("^", {innerArgument, NodeFactory::makeNumber(-1)});
-        
-        outerDerivative = NodeFactory::makeOperator("*", {oneOverLnBase, innerInverse});
+        if(baseNode == NodeFactory::makeNumberFromLiteral("e"))
+        {
+            // base case, d/dx(ln(x)) = 1/x
+            outerDerivative = NodeFactory::makeOperator("^", {innerArgument, NodeFactory::makeNumber(-1)});
+        }
+        else
+        {
+            // change of base, log(x,u) = ln(x)/ln(u)
+            auto lnArg = NodeFactory::makeOperator("ln", {innerArgument});
+            auto lnBaseInv = NodeFactory::makeOperator("^", {
+                NodeFactory::makeOperator("ln", {baseNode}),
+                NodeFactory::makeNumber(-1)
+            });
+
+            auto rewritten = NodeFactory::makeOperator("*", {lnArg, lnBaseInv});
+            auto newDeriv = NodeFactory::makeOperator(getName(), {rewritten, withRespectTo});
+            return OperatorNode::expand(newDeriv); // branch out from regular chain rule since this step is just a rewrite
+        }
     }
 
     if(outerDerivative && innerArgument) // automatic chain rule when applicable
     {
-        auto innerDerivative = NodeFactory::makeOperator("derivative", {innerArgument, withRespectTo});
+        auto innerDerivative = NodeFactory::makeOperator(getName(), {innerArgument, withRespectTo});
 
         // f'(u) * d/dx(u)
         auto fullChainRuleTree = NodeFactory::makeOperator("*", {outerDerivative, innerDerivative});
@@ -168,21 +183,24 @@ NodePtr AST::Derivative::localCollapseStructure(OpPtr opNode) const
     if(!withRespectTo)
         throw std::runtime_error("Malformed differentiation! Cannot differentiate to a non variable! (Does not support differentiating with respect to functions)");
     auto constant = SoftCasting::toNumber(function);
-    auto dummySymbol = SoftCasting::toSymbol(function);
-
-    if( constant || (dummySymbol && dummySymbol->getName() == "i")) // i is a hidden constant
-        return NodeFactory::makeNumber(0); // d/dx(c) = 0, for all c which are complex numbers
+    
+    // d/dx(c) = 0, for all c which are complex numbers
+    if( constant || function->type() == NodeType::RawSymbol)
+        return NodeFactory::Zero();
     
     if(auto variable = SoftCasting::toVariable(function)) // d/dx(x) = 1, for all x
     {
         if(variable == withRespectTo)
-            return NodeFactory::makeNumber(1);
+            return NodeFactory::One();
+        // ∂/∂x(u) = 0, for all atomic variables u
+        else if(mode == DiffMode::PARTIAL)
+            return NodeFactory::Zero();
     }
 
     return opNode;
 }
 
-std::string AST::Derivative::toString(const std::vector<NodePtr> &args) const
+std::string AST::Derivative::toString(const vector<NodePtr> &args) const
 {
     if(args.size() != 2)
         throw std::runtime_error("Malformed differentiation! ");
@@ -190,20 +208,23 @@ std::string AST::Derivative::toString(const std::vector<NodePtr> &args) const
     return getName() + "(" + args[0]->toString()+","+args[1]->toString()+")";   
 }
 
-OpPtr AST::Derivative::buildInverseOf(OpPtr opToInvert) const
+std::string Derivative::toLaTeX(const vector<NodePtr> &args, const LaTeXSettings &settings) const
 {
-    if(opToInvert->getDefinition()->getName() != getName())
-        return nullptr; // not the same operator
+    auto opFunc = SoftCasting::toOperator(args[0]);
+    auto opRespectTo = SoftCasting::toOperator(args[1]);
 
-    auto& args = opToInvert->getArguments();
-    if(args.size() != 2)
-        return nullptr; // malformed derivative
+    auto funcLatex = args[0]->toLaTeX(settings);
+    auto respectLatex = args[1]->toLaTeX(settings);
 
-    auto function = args[0];
-    auto withRespectTo = args[1];
 
-    // the inverse of a derivative is an integral, return a nullptr for now
-    return nullptr;
-
+    if(opFunc && opRespectTo)
+        return "\\frac{d}{d\\left(" + respectLatex + "\\right)}\\left("+funcLatex + "\\right)";
+    else if(opFunc)
+        return "\\frac{d}{d " + respectLatex + "}\\left("+funcLatex + "\\right)";
+    else if(opRespectTo)
+        return "\\frac{d}{d\\left(" + respectLatex + "\\right)}{"+funcLatex+"}";
+    else
+        return "\\frac{d"+funcLatex+"}{d " + respectLatex + "}";
+    
 }
 }
