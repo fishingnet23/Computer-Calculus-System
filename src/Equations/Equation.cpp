@@ -1,19 +1,6 @@
 #include "../../include/Equation.hpp"
 namespace AST
 {   
-Equation::Equation(const std::string& equationStr)
-{
-    Tokenizer t(equationStr);
-    auto tokens = t.tokenize();
-    auto equalPos = std::find_if(tokens.begin(), tokens.end(), [](const Token& t) { return t.type == TokenType::RELATION && t.value == "="; });
-    if (equalPos == tokens.end()) {
-        throw std::runtime_error("Equation must contain an '=' sign.");
-    }
-    vector<Token> lhsTokens(tokens.begin(), equalPos);
-    vector<Token> rhsTokens(equalPos + 1, tokens.end());
-    lhs = AlgebraExpression(lhsTokens);
-    rhs = AlgebraExpression(rhsTokens);
-}
 
 void Equation::isolateVariable(const std::string& variableName)
 {
@@ -45,12 +32,12 @@ void Equation::applyOperationToBothSides(const std::string& operation, const vec
     rhsArgs.insert(rhsArgs.begin() + treeNewIndex, rhs.getRoot());
 
     // create new operator nodes for both sides with the updated arguments
-    NodePtr newLHS = NodeFactory::makeOperator(operation, lhsArgs);
-    NodePtr newRHS = NodeFactory::makeOperator(operation, rhsArgs);
+    NodePtr newLHS = context.nodeFactory.makeOperator(operation, lhsArgs);
+    NodePtr newRHS = context.nodeFactory.makeOperator(operation, rhsArgs);
 
     // update the equation with the new sides
-    lhs.setRoot(newLHS);
-    rhs.setRoot(newRHS);
+    lhs.setRoot(newLHS,context);
+    rhs.setRoot(newRHS,context);
 }
 
 void Equation::isolateSubTree(NodePtr subtreeRoot)

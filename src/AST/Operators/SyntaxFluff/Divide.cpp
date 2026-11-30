@@ -2,15 +2,15 @@
 #include "Divide.hpp"
 namespace AST
 {
-OpPtr AST::Divide::clean(const vector<NodePtr> &args)
+OpPtr AST::Divide::clean(const vector<NodePtr> &args, NodeFactory& factory) const
 {
     // a/b = a*b^-1
     if(args.size()!=2)
         throw std::runtime_error("Malformed division!");
         
-    auto neg1 = NodeFactory::makeNumber(-1);
-    auto innerMul = NodeFactory::makeOperator("^",{args[1],neg1});
-    return NodeFactory::makeOperator("*",{args[0],innerMul});
+    auto neg1 = NodeFactory::NegOne();
+    auto innerMul = factory.makeOperator("^",{args[1],neg1});
+    return factory.makeOperator("*",{args[0],innerMul});
 }
 std::string Divide::toLaTeX(const vector<NodePtr> &args, const LaTeXSettings &settings) const
 {

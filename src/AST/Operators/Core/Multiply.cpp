@@ -5,7 +5,7 @@ namespace AST
 {
     Multiply::Multiply():OpDefinition({OpProperty::COMMUTATIVE,OpProperty::TRUE_ASSOCIATIVE}){}
 
-    InfFloat Multiply::approximate(const vector<InfFloat>& values) const
+    InfFloat Multiply::approximate(const vector<InfFloat>& values, const NodeContext& context) const
     {
         
         InfFloat f(1);
@@ -15,7 +15,7 @@ namespace AST
         }
         return f;
     }
-    NodePtr Multiply::simplify(OpPtr opNode) const
+    NodePtr Multiply::simplify(OpPtr opNode, const NodeContext& context) const
     {
         auto& oldArgs = opNode->getArguments();
 
@@ -28,10 +28,10 @@ namespace AST
         {
             if(auto rational = SoftCasting::toRational(arg)) {
                 if(rational->getFraction() == ABSORBING_ELEMENT)
-                    return NodeFactory::makeNumber(ABSORBING_ELEMENT);
+                    return context.nodeFactory.makeNumber(ABSORBING_ELEMENT);
             }
 
-            NodePtr degree = NodeFactory::makeNumber(1);
+            NodePtr degree = context.nodeFactory.makeNumber(1);
             NodePtr nodeToInsert = arg;
 
             // look for exponents
@@ -60,8 +60,8 @@ namespace AST
                 if(absDenominator > absNumerator)
                 {
                     frac = InfRational(denominator(frac),numerator(frac));
-                    degree = NodeFactory::makeOperator("unary-",{degree});
-                    nodeToInsert = NodeFactory::makeNumber(frac);
+                    degree = context.nodeFactory.makeOperator("unary-",{degree});
+                    nodeToInsert = context.nodeFactory.makeNumber(frac);
                 }
 
                 // if(degree == 1 && map.find(nodeToInsert) == map.end()) 
@@ -75,7 +75,7 @@ namespace AST
             if(degreeMap.find(nodeToInsert) == degreeMap.end())
                 degreeMap[nodeToInsert] = degree;
             else
-                degreeMap[nodeToInsert] = NodeFactory::makeOperator("+",{degreeMap[nodeToInsert], degree}); // delegate to addition 
+                degreeMap[nodeToInsert] = context.nodeFactory.makeOperator("+",{degreeMap[nodeToInsert], degree}); // delegate to addition 
         }
 
         // simplify the map
@@ -85,7 +85,7 @@ namespace AST
         {
             if(OpPtr degreeAddition = SoftCasting::toOperator(degree))
             {
-                degree = OperatorNode::simplify(degreeAddition); // combine like exponents using addition directly
+                degree = OperatorNode::simplify(degreeAddition,context); // combine like exponents using addition directly
             }
             RationalPtr degreeRat = SoftCasting::toRational(degree);
             if(degreeRat && degreeRat->getFraction() == 0) { 
@@ -115,20 +115,50 @@ namespace AST
         reconstructed.reserve(oldArgs.size());
 
         if(constant != IDENTITY_ELEMENT)
-            reconstructed.push_back(NodeFactory::makeNumber(constant));
+            reconstructed.push_back(context.nodeFactory.makeNumber(constant));
         
         for(auto& [node, degree] : simplifiedMap)
         {
-            if(RationalPtr degreeRat = SoftCasting::toRational(degree); degreeRat && degreeRat->getFraction() == 1)
+            RationalPtr degreeRat = SoftCasting::toRational(degree); 
+
+            if(degreeRat && degreeRat->getFraction() == 1)
+            {
                 reconstructed.push_back(node);
+                continue;
+            }
+            // if there is multiplicity in the degree, split it out
+            // it may not be as compact, but its more cannonical and exposes more simple structure
+            // x^((a*b+c)/a) -> x^b*x^(c/a) (example: 5^(3/2) = 5^((2+1)/2) = 5*5^(1/2))
+            else if(degreeRat && abs(degreeRat->getNumerator())>degreeRat->getDenominator())
+            {
+                InfInt rem = degreeRat->getNumerator()%degreeRat->getDenominator();
+                InfInt multiplicity = degreeRat->getNumerator()/degreeRat->getDenominator(); // integer division
+
+                NodePtr factor1;
+                if (multiplicity == 1)
+                    factor1 = node;
+                else 
+                    factor1 = context.nodeFactory.makeOperator("^", {node,context.nodeFactory.makeNumber(multiplicity)});
+
+                reconstructed.push_back(factor1);
+                if (rem != 0)
+                {
+                    auto factor2 = context.nodeFactory.makeOperator("^", {
+                        node,
+                        context.nodeFactory.makeNumber(InfRational(rem, degreeRat->getDenominator()))
+                    });
+
+                    reconstructed.push_back(factor2);
+                }                
+            }
             else
-                reconstructed.push_back(NodeFactory::makeOperator("^", {node, degree}));
+                reconstructed.push_back(context.nodeFactory.makeOperator("^", {node, degree}));
         }        
 
-        opNode = NodeFactory::getWithArguments(opNode, reconstructed); 
-        return localCollapseStructure(opNode); 
+        opNode = context.nodeFactory.getWithArguments(opNode, reconstructed); 
+        return localCollapseStructure(opNode,context); 
     }
-    NodePtr Multiply::expand(OpPtr opNode) const
+    NodePtr Multiply::expand(OpPtr opNode, const NodeContext& context) const
     {
 
         // a(b+c) = a*b+a*c
@@ -170,7 +200,7 @@ namespace AST
             }
             else
             {
-                auto rawGroupNode = NodeFactory::makeOperator("*", termGroup);
+                auto rawGroupNode = context.nodeFactory.makeOperator("*", termGroup);
                 sumArguments.push_back(rawGroupNode);
             }
         }
@@ -180,11 +210,11 @@ namespace AST
             return sumArguments[0];
         }
 
-        return NodeFactory::makeOperator("+", sumArguments);
+        return context.nodeFactory.makeOperator("+", sumArguments);
     }
 
 
-    NodePtr Multiply::localCollapseStructure(OpPtr opNode) const
+    NodePtr Multiply::localCollapseStructure(OpPtr opNode, const NodeContext& context) const
     {
 
         auto& oldArgs = opNode->getArguments();
@@ -198,7 +228,7 @@ namespace AST
             if(const auto& number = SoftCasting::toRational(node))
             {
                 if(number->getFraction() == 0)
-                    return NodeFactory::makeNumber(0);
+                    return context.nodeFactory.makeNumber(0);
                 if(number->getFraction() == 1)
                     continue;
                 constantProduct *= number->getFraction();
@@ -209,19 +239,21 @@ namespace AST
         }
 
         if (newArgs.empty())
-            return NodeFactory::makeNumber(constantProduct);
+            return context.nodeFactory.makeNumber(constantProduct);
         if(constantProduct != 1)
-            newArgs.insert(newArgs.begin(), NodeFactory::makeNumber(constantProduct));
+            newArgs.insert(newArgs.begin(), context.nodeFactory.makeNumber(constantProduct));
         if(newArgs.size() == 1)
             return newArgs[0]; // collapse to child
 
-        opNode = NodeFactory::getWithArguments(opNode,newArgs);
+        opNode = context.nodeFactory.getWithArguments(opNode,newArgs);
         return opNode;
     }
     std::string Multiply::toString(const vector<NodePtr> &args) const
     {
         if (args.empty()) 
             return "";
+
+        NodeFactory temp(8 * 1024);
 
         // seperate divisions so that the print can be prety
         vector<NodePtr> numeratorList;
@@ -234,10 +266,10 @@ namespace AST
             if(currRat)
             {
                 if(currRat->getNumerator() != 1)
-                    numeratorList.push_back(NodeFactory::makeNumber(currRat->getNumerator()));
+                    numeratorList.push_back(temp.makeNumber(currRat->getNumerator()));
 
                 if(currRat->getDenominator() != 1)
-                    denominatorList.push_back(NodeFactory::makeNumber(currRat->getDenominator()));
+                    denominatorList.push_back(temp.makeNumber(currRat->getDenominator()));
 
                 continue;
             }
@@ -256,7 +288,7 @@ namespace AST
                 if(ratExp->getFraction() == -1)
                     denominatorList.push_back(currOp->getArgument(0));
                 else
-                    denominatorList.push_back(NodeFactory::makeOperator("^",{currOp->getArgument(0), NodeFactory::makeNumber(-ratExp->getFraction())}));
+                    denominatorList.push_back(temp.makeOperator("^",{currOp->getArgument(0), temp.makeNumber(-ratExp->getFraction())}));
             else if(opExp && opExp->getName() == getName()) // the exponent is a multipliction node
             {
                 auto ratCoeff = SoftCasting::toRational(opExp->getArgument(0));
@@ -264,13 +296,13 @@ namespace AST
                 {
                     if(ratCoeff->getFraction() == -1)
                     {
-                        denominatorList.push_back(NodeFactory::makeOperator("^",{currOp->getArgument(0), opExp->remakeWithoutArgument(0)}));
+                        denominatorList.push_back(temp.makeOperator("^",{currOp->getArgument(0), opExp->remakeWithoutArgument(0,{temp})}));
                         continue;
                     }
 
                     vector<NodePtr> newArgs = opExp->getArguments(); // get a copy
-                    newArgs[0] = NodeFactory::makeNumber(-ratCoeff->getFraction()); // insert the negation in position 0
-                    denominatorList.push_back(NodeFactory::makeOperator("^",{currOp->getArgument(0), NodeFactory::makeOperator("*",newArgs)}));
+                    newArgs[0] = temp.makeNumber(-ratCoeff->getFraction()); // insert the negation in position 0
+                    denominatorList.push_back(temp.makeOperator("^",{currOp->getArgument(0), temp.makeOperator("*",newArgs)}));
                 }
                 else
                     numeratorList.push_back(arg);
@@ -311,7 +343,7 @@ namespace AST
             auto prevRat = SoftCasting::toRational(list[i - 1]);
             bool prevIsNegOne = prevRat && prevRat->getFraction() == -1;
 
-            if (prevNumber && (currVar || list[i]->type() == NodeType::SymbolicConstant || list[i]->type() == NodeType::RawSymbol) )
+            if (prevNumber && (currVar || list[i]->type() == NodeType::SymbolicConstant) )
             {
                 return currStr;
             }
@@ -372,6 +404,8 @@ namespace AST
         if (args.empty())
             return "";
 
+        NodeFactory temp(8 * 1024);
+
         vector<NodePtr> numeratorList;
         vector<NodePtr> denominatorList;
 
@@ -381,10 +415,10 @@ namespace AST
             if (auto currRat = SoftCasting::toRational(arg))
             {
                 if (currRat->getNumerator() != 1)
-                    numeratorList.push_back(NodeFactory::makeNumber(currRat->getNumerator()));
+                    numeratorList.push_back(temp.makeNumber(currRat->getNumerator()));
 
                 if (currRat->getDenominator() != 1)
-                    denominatorList.push_back(NodeFactory::makeNumber(currRat->getDenominator()));
+                    denominatorList.push_back(temp.makeNumber(currRat->getDenominator()));
 
                 continue;
             }
@@ -404,7 +438,7 @@ namespace AST
                 if (ratExp->getFraction() == -1)
                     denominatorList.push_back(currOp->getArgument(0));
                 else
-                    denominatorList.push_back(NodeFactory::makeOperator("^", {currOp->getArgument(0), NodeFactory::makeNumber(-ratExp->getFraction())}));
+                    denominatorList.push_back(temp.makeOperator("^", {currOp->getArgument(0), temp.makeNumber(-ratExp->getFraction())}));
             }
             else if (opExp && opExp->getName() == getName()) // exponent is a multiplication node
             {
@@ -413,13 +447,13 @@ namespace AST
                 {
                     if (ratCoeff->getFraction() == -1)
                     {
-                        denominatorList.push_back(NodeFactory::makeOperator("^", {currOp->getArgument(0), opExp->remakeWithoutArgument(0)}));
+                        denominatorList.push_back(temp.makeOperator("^", {currOp->getArgument(0), opExp->remakeWithoutArgument(0,{temp})}));
                         continue;
                     }
 
                     vector<NodePtr> newArgs = opExp->getArguments();
-                    newArgs[0] = NodeFactory::makeNumber(-ratCoeff->getFraction());
-                    denominatorList.push_back(NodeFactory::makeOperator("^", {currOp->getArgument(0), NodeFactory::makeOperator("*", newArgs)}));
+                    newArgs[0] = temp.makeNumber(-ratCoeff->getFraction());
+                    denominatorList.push_back(temp.makeOperator("^", {currOp->getArgument(0), temp.makeOperator("*", newArgs)}));
                 }
                 else
                 {
@@ -479,7 +513,7 @@ namespace AST
                 auto prevRat = SoftCasting::toRational(list[i - 1]);
                 bool prevIsNegOne = prevRat && prevRat->getFraction() == -1;
 
-                if (prevNumber && (currVar || list[i]->type() == NodeType::SymbolicConstant || list[i]->type() == NodeType::RawSymbol) )
+                if (prevNumber && (currVar || list[i]->type() == NodeType::SymbolicConstant) )
                 {
                     result += currStr;
                 }
@@ -536,7 +570,7 @@ namespace AST
     }
 
 
-    OpPtr Multiply::buildInverseOf(OpPtr opToInvert) const
+    OpPtr Multiply::buildInverseOf(OpPtr opToInvert, const NodeContext& context) const
     {
         if(opToInvert->getDefinition()->getName() != getName())
             return nullptr; // not the same operator
@@ -547,10 +581,10 @@ namespace AST
 
         for(const auto& arg: args)
         {
-            newArgs.push_back(NodeFactory::makeOperator("^",{arg,NodeFactory::makeNumber(-1)})); // a^(-1) = 1/a
+            newArgs.push_back(context.nodeFactory.makeOperator("^",{arg,context.nodeFactory.makeNumber(-1)})); // a^(-1) = 1/a
         }
 
-        return NodeFactory::makeOperator("*",newArgs);
+        return context.nodeFactory.makeOperator("*",newArgs);
 
     }
 

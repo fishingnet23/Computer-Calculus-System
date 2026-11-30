@@ -1,14 +1,15 @@
 #pragma once
-#include "../Test.hpp"
+#include "../ASTTest.hpp"
 #include "../../include/AlgebraSyntaxTree.hpp"
 
 
-class ExpansionTest : public Test
+class ExpansionTest : public ASTTest
 {
+    
     virtual TestResult performTest(const std::string& input, const std::string& expected) const override
     {
-        AST::AlgebraExpression t1(input);
-        AST::AlgebraExpression t2(expected);
+        AST::AlgebraExpression t1(input,context);
+        AST::AlgebraExpression t2(expected,context);
 
         t1.expand();
         // normalize t2, it's reliant on the thing we are testing, but the key is that the two expressions represent the same thing.
@@ -19,4 +20,6 @@ class ExpansionTest : public Test
     }
 public:
     virtual std::string getName() const override {return "Expansion Test";}
+    ExpansionTest(const AST::NodeContext& context):ASTTest(context){}
+
 };

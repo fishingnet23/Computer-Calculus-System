@@ -10,7 +10,7 @@ AST::Parser::Parser(const std::string &src)
     Tokenizer tok(src);
     tokens = tok.tokenize();
 }
-void Parser::finalizeOperator(vector<NodePtr>& output, vector<Parser::opStackData>& operators)
+void Parser::finalizeOperator(vector<NodePtr>& output, vector<Parser::opStackData>& operators,const NodeContext& context)
 {
     auto& last = operators.back();
     auto syntaxRule = OpRegistry::getRule(last.token.value);
@@ -34,7 +34,7 @@ void Parser::finalizeOperator(vector<NodePtr>& output, vector<Parser::opStackDat
     }
 
     
-    OpPtr op = NodeFactory::makeOperator(last.token.value, arguments);
+    OpPtr op = context.nodeFactory.makeOperator(last.token.value, arguments);
     output.push_back(op);
     operators.pop_back();
 
@@ -42,7 +42,7 @@ void Parser::finalizeOperator(vector<NodePtr>& output, vector<Parser::opStackDat
 
 
 
-vector<NodePtr> Parser::parseTokens() const
+vector<NodePtr> Parser::parseTokens(const NodeContext& context) const
 {
     vector<NodePtr> output;
     vector<opStackData> operators;
@@ -52,14 +52,14 @@ vector<NodePtr> Parser::parseTokens() const
     {
         if(token.type == TokenType::NUMBER)
         {
-            output.push_back(NodeFactory::makeNumberFromLiteral(token.value));
+            output.push_back(context.nodeFactory.makeNumberFromLiteral(token.value));
         }    
         else if(token.type == TokenType::VARIABLE)
         {
-            if(Config::isConstant(token.value))
-                output.push_back(NodeFactory::makeNumberFromLiteral(token.value));
+            if(context.nodeFactory.getConstant(token.value))
+                output.push_back(context.nodeFactory.makeNumberFromLiteral(token.value));
             else
-                output.push_back(NodeFactory::makeVariable(token.value));
+                output.push_back(context.nodeFactory.makeVariable(token.value));
         }
         else if(token.type == TokenType::L_BRACKET)
         {
@@ -70,7 +70,7 @@ vector<NodePtr> Parser::parseTokens() const
             // Pop all operators in this slice back down to the enclosing left bracket
             while(!operators.empty() && operators.back().token.type != TokenType::L_BRACKET)
             {
-                finalizeOperator(output, operators);
+                finalizeOperator(output, operators,context);
             }
             
             if(operators.empty())
@@ -89,7 +89,7 @@ vector<NodePtr> Parser::parseTokens() const
         {
             while(!operators.empty() && operators.back().token.type != TokenType::L_BRACKET)
             {
-                finalizeOperator(output,operators);
+                finalizeOperator(output,operators,context);
             }
             if(operators.empty())
                 throw std::runtime_error("Missmatched brackets!");
@@ -99,7 +99,7 @@ vector<NodePtr> Parser::parseTokens() const
             // this is to force f(x)^2 = (f(x))^2 and not f(x^2), which is actually desireable when f is "-", as in -(x)^2 = -(x^2), a prefix operator
             if (!operators.empty() && operators.back().token.format == OpDefinition::Format::EXPLICIT_FUNCTION)
             {
-                finalizeOperator(output, operators);
+                finalizeOperator(output, operators,context);
             }
         }
         else if(token.type == TokenType::OPERATION)
@@ -130,7 +130,7 @@ vector<NodePtr> Parser::parseTokens() const
                         break;
                     else
                     {
-                        finalizeOperator(output, operators);
+                        finalizeOperator(output, operators,context);
                         continue;
                     }
                 }
@@ -145,7 +145,7 @@ vector<NodePtr> Parser::parseTokens() const
                 else if(topOp.token.format == OpDefinition::Format::EXPLICIT_FUNCTION) 
                 // if the explicit function is visible, it means there were no brackets, which means it must bind now
                 {
-                    finalizeOperator(output, operators);
+                    finalizeOperator(output, operators,context);
                     continue;
                 }
                 // if a prefix finds an infix already on the stack, it always comes first.
@@ -155,7 +155,7 @@ vector<NodePtr> Parser::parseTokens() const
                     break;
                 }
 
-                finalizeOperator(output, operators);
+                finalizeOperator(output, operators,context);
             }
             
             operators.push_back({token, incomingPrecedence,1});
@@ -168,14 +168,14 @@ vector<NodePtr> Parser::parseTokens() const
     if(operators.back().token.type == TokenType::L_BRACKET)
         throw std::runtime_error("Mismatched brackets!");
         
-    finalizeOperator(output, operators);
+    finalizeOperator(output, operators,context);
     }
 
     return output;
 }
-NodePtr Parser::buildAST() const
+NodePtr Parser::buildAST(const NodeContext& context) const
 {
-    vector<NodePtr> finalAST = parseTokens();
+    vector<NodePtr> finalAST = parseTokens(context);
 
     if(finalAST.size() != 1)
         throw std::runtime_error("Malformed Syntax Tree! Operations and arguments were entered too many, too little or wrongly. Ensure correct math syntax!");

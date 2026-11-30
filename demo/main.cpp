@@ -10,13 +10,13 @@
 // sin(x) / cos(x) -x ^ 0 * sin(x) / cos(x)
 // x - -2x^2 - (3x^2 - -x)
 
-AST::AlgebraExpression promptUserForExpression()
+AST::AlgebraExpression promptUserForExpression(const AST::NodeContext& context)
 {
     std::cout<<"Enter a math expression in calculator language (example: 5x^2 + cos(x) + 5) : "<<std::endl;
     std::string expression;
     std::getline(std::cin, expression);
     std::cout <<"raw input: " << expression<<std::endl;
-    AST::AlgebraExpression tree;
+    AST::AlgebraExpression tree(context);
     try
     {   
         tree.buildFrom(expression);
@@ -26,7 +26,7 @@ AST::AlgebraExpression promptUserForExpression()
     catch(const std::exception& e)
     {
         std::cout << "Error when building AST from text: " << e.what() << std::endl;
-        return AST::AlgebraExpression("0"); // default
+        return AST::AlgebraExpression("0",context); // default
     }
 
     return tree;
@@ -47,6 +47,10 @@ void factorize(AST::AlgebraExpression& tree)
     tree.factorize({true,false});
 
     std::cout << "FACTORED: " << tree.toString() << std::endl;
+    std::cout << "FACTORED PREFIX: " << tree.prefixNotation() << std::endl;
+    std::cout << "FACTORED POSTFIX: " << tree.postfixNotation() << std::endl;
+    std::cout << "FACTORED LATEX: " << tree.toLaTeX() << std::endl;
+
 }
 
 void cannonicalize(AST::AlgebraExpression& tree)
@@ -60,7 +64,7 @@ void cannonicalize(AST::AlgebraExpression& tree)
 
 void keepEvaluating(const AST::AlgebraExpression& tree)
 {    
-    std::cout << "Expression to evaluate: " << tree.toString() << std::endl;
+    std::cout << "Expression to evaluate: " << tree.toLaTeX() << std::endl;
     std::cout << "Enter variables and values separated by '=' and ';' (or 'exit' to quit): " << std::endl;
     
     do
@@ -88,7 +92,7 @@ void keepEvaluating(const AST::AlgebraExpression& tree)
         }
         try
         {
-            AST::Environment env(tokens);
+            AST::Environment env(tokens,tree.getContext());
             auto subbed = tree.substituteEnvironment(env);
             std::cout << tree.toString() << "=> " << subbed.toString() << std::endl;
             std::cout << "Floating Point: " << subbed.approximate().str() << std::endl;
@@ -129,8 +133,15 @@ int main()
         std::cout << "BUILD: DEBUG (no optimizations)\n";
     #endif
 
+    AST::NodeFactory factory; // demo wide NodeFactory
 
-    AST::AlgebraExpression tree;
+    AST::NodeContext context
+    {
+        factory
+    };
+
+
+    AST::AlgebraExpression tree(context);
     do
     {
         int option = promptForOption();
@@ -138,7 +149,8 @@ int main()
             break;
         else if(option == 1)
         {
-            tree = promptUserForExpression();
+            auto res = promptUserForExpression(context);
+            tree.setRoot(res.getRoot(),res.getContext());
             std::cout <<"FINAL OUTPUT IN POSTFIX: " <<tree.postfixNotation() << std::endl;
             std::cout <<"FINAL OUTPUT IN PREFIX: " <<tree.prefixNotation() << std::endl;
             std::cout <<"FINAL OUTPUT IN LATEX: " << tree.toLaTeX() << std::endl;

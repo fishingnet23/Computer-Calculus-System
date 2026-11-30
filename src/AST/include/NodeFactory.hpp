@@ -6,6 +6,9 @@
 #include <string>
 #include <unordered_map>
 #include <functional>
+#include <memory_resource>
+#include <type_traits>
+#include <new>
 
 namespace AST
 {
@@ -13,94 +16,201 @@ namespace AST
 class NodeFactory
 {
 public:
+    template <typename T>
     struct RegistryKey
     {
-        using NodeType = AST::NodeType;
         NodeType type;
-        std::variant<std::monostate, InfRational, std::string> value;
-        vector<NodePtr> args;
-        std::size_t cached_hash; 
+        std::size_t cached_hash;
+        T value;
+        vector<NodePtr> arguments;
 
         // Operator constructor
-        RegistryKey(const std::string& opName, vector<NodePtr> arguments)
-            : type(NodeType::Operator), value(opName), args(std::move(arguments)) {
+        RegistryKey(const std::string& opName, const vector<NodePtr>& arguments) : type(NodeType::Operator), value(opName),arguments(arguments)
+        {
             computeHash();
         }
 
         // Variable constructor
-        RegistryKey(NodeType nodeType, const std::string& name)
-            : type(nodeType), value(name), args({}) {
+        RegistryKey(NodeType nodeType, const T& val) : type(nodeType), value(val),arguments({})
+        {
             computeHash();
         }
 
         // Unified Scalar constructor
+        template <typename U = T,std::enable_if_t<std::is_constructible_v<U, const InfRational&>, int> = 0>
         RegistryKey(const InfRational& scalarVal)
-            : type(NodeType::ConcreteScalar), value(scalarVal), args({}) {
+            : type(NodeType::ConcreteScalar), value(scalarVal), arguments({})
+        {
             computeHash();
         }
         
         bool operator==(const RegistryKey& other) const {
-            // Pure pointer comparisons are now 100% safe because the factory 
-            // guarantees global uniqueness down to the leaf nodes.
-            if (type != other.type || args != other.args) return false;
-            return value == other.value; 
+            return type == other.type
+                && value == other.value
+                && arguments == other.arguments;
         }
-
-
 
     private:
         void computeHash() {
             std::size_t h = std::hash<int>{}(static_cast<int>(type));
-            
-            std::visit([&h](const auto& val) {
-                using T = std::decay_t<decltype(val)>;
-                if constexpr (std::is_same_v<T, std::monostate>) {
-                    return;
-                } else if constexpr (std::is_same_v<T, std::string>) {
-                    h ^= std::hash<std::string>{}(val) + 0x9e3779b97f4a7c15 + (h << 6) + (h >> 2);
-                } else if constexpr (std::is_same_v<T, InfRational>) {
 
-                    h ^= std::hash<InfRational>{}(val) + 0x9e3779b97f4a7c15 + (h << 6) + (h >> 2);
-                }
-            }, value);
+            h ^= std::hash<T>{}(value) + 0x9e3779b97f4a7c15 + (h << 6) + (h >> 2);
 
-            for (const auto& arg : args) {
-                h ^= std::hash<const void*>{}(arg.get()) + 0x9e3779b97f4a7c15 + (h << 6) + (h >> 2);
-            }
+            for (const auto& arg : arguments)
+                h ^= std::hash<const void*>{}(arg) + 0x9e3779b97f4a7c15 + (h << 6) + (h >> 2);
 
             cached_hash = h;
         }
 
     };
 
+    template <typename T>
     struct RegistryHashFunction {
-        std::size_t operator()(const RegistryKey& key) const { return key.cached_hash; }
+        std::size_t operator()(const RegistryKey<T>& key) const { return key.cached_hash; }
     };
 
-public:
-    static auto& getMap() {
-        static std::unordered_map<RegistryKey, WeakNodePtr, RegistryHashFunction> instance;
-        return instance;
+private:
+
+    std::vector<std::byte> buffer;
+    std::pmr::monotonic_buffer_resource astArena;
+
+    std::pmr::polymorphic_allocator<std::byte> alloc_{&astArena};
+
+    std::pmr::unordered_map<RegistryKey<std::string>, OpPtr,RegistryHashFunction<std::string>> unifiedOpMap;
+    std::pmr::unordered_map<RegistryKey<std::string>, OpPtr,RegistryHashFunction<std::string>> opMap;
+    std::pmr::unordered_map<RegistryKey<std::string>, SymbolPtr,RegistryHashFunction<std::string>> symbolMap;
+    std::pmr::unordered_map<RegistryKey<InfRational>, RationalPtr,RegistryHashFunction<InfRational>> numberMap; 
+
+    std::vector<std::function<void()>> destructors;
+    // helper to manage the monotonic buffer resource
+    template <typename T, typename... Args>
+    T* createInArena(Args&&... args)
+    {
+        std::pmr::polymorphic_allocator<T> alloc{&astArena};
+        T* mem = alloc.allocate(1);
+        alloc.construct(mem, std::forward<Args>(args)...);
+
+        destructors.emplace_back([mem]() {
+            mem->~T();
+        });
+
+        return mem;
     }
 
+    void markUnified(OpPtr op);
+    
+    friend class OperatorNode;
+public:
+    NodeFactory(const NodeFactory&) = delete;
+    ~NodeFactory(){clear();}
+
+    static const std::pmr::unordered_map<RegistryKey<std::string>,std::unique_ptr<NumberNode>,RegistryHashFunction<std::string>>* getSymbolicConstants();
+    static const std::pmr::unordered_map<RegistryKey<InfRational>,std::unique_ptr<NumberNode>,RegistryHashFunction<InfRational>>* getNumericConstants();
+
+    explicit NodeFactory(std::size_t bufferSize = 1024 * 1024) // 1 MiB
+        : buffer(bufferSize),
+          astArena(buffer.data(), buffer.size()),
+          alloc_(&astArena),
+          unifiedOpMap(&astArena),
+          opMap(&astArena),
+          symbolMap(&astArena),
+          numberMap(&astArena)
+    {}
+
+    void clear()
+    {
+        // destroy containers while their memory resource is still alive
+        // decltype inspects the type of the passed in object, the ~ is to call the destructor on that type
+        // this is used to call the destructors of the containers manually
+        using UnifiedOpMap = decltype(unifiedOpMap);
+        using OpMap = decltype(opMap);
+        using SymbolMap = decltype(symbolMap);
+        using NumberMap = decltype(numberMap);
+
+        unifiedOpMap.~UnifiedOpMap();
+        opMap.~OpMap();
+        symbolMap.~SymbolMap();
+        numberMap.~NumberMap();
+
+        // call all the destructors
+        for (auto it = destructors.rbegin(); it != destructors.rend(); ++it)
+            (*it)();
+
+        destructors.clear();
+
+        // now it is safe to release the arena
+        astArena.release();
+
+        // reconstruct containers using the same resource
+        new (&unifiedOpMap) decltype(unifiedOpMap)(&astArena);
+        new (&opMap) decltype(opMap)(&astArena);
+        new (&symbolMap) decltype(symbolMap)(&astArena);
+        new (&numberMap) decltype(numberMap)(&astArena);
+    }
+    
+    // copy a node and its descendants into this factory if it came from another
+    // if it belongs to this factory, just do nothing and return the input
+    // if it's nullptr, do nothing and return nullptr
+    NodePtr copyFrom(const NodeFactory& other,NodePtr originalRoot);
+    // returns nullptr if the string is not there!
+    static NumberPtr getConstant(const std::string& key)
+    {
+        RegistryKey<std::string> rKey(NodeType::SymbolicConstant,key);
+        return getConstant(rKey);
+    };
+
+    static NumberPtr getConstant(const InfRational& key)
+    {
+        RegistryKey<InfRational> rKey(key);
+        return getConstant(rKey);
+    };
+
+
+    static NumberPtr getConstant(const RegistryKey<std::string>& key)
+    {
+        auto constants = getSymbolicConstants();
+        auto it = constants->find(key);
+        if(it == constants->end())
+            return nullptr;
+    
+        return it->second.get();
+    };
+
+    static NumberPtr getConstant(const RegistryKey<InfRational>& key)
+    {
+        auto constants = getNumericConstants();
+        
+        auto it = constants->find(key);
+        if(it == constants->end())
+            return nullptr;
+    
+        return it->second.get();
+    };
+
     // Unified entry points
-    static NumberPtr makeNumber(double val);
-    static NumberPtr makeNumber(const InfFloat& val);
-    static NumberPtr makeNumber(const InfRational& fraction);
-    static NumberPtr makeNumber(long long num, long long den);
-    static NumberPtr makeNumberFromLiteral(const std::string& literal);
+    RationalPtr makeNumber(double val);
+    RationalPtr makeNumber(const InfFloat& val);
+    RationalPtr makeNumber(const InfRational& fraction);
+    RationalPtr makeNumber(long long num, long long den);
+    NumberPtr makeNumberFromLiteral(const std::string& literal);
 
+    VariablePtr makeVariable(const std::string& name);
+    OpPtr makeOperator(const std::string& name, const vector<NodePtr>& children);
+    OpPtr getWithArguments(const OpPtr& op, const vector<NodePtr>& children);
 
-    static VariablePtr makeVariable(const std::string& name);
-    static OpPtr makeOperator(const std::string& name, const vector<NodePtr>& children);
-    static OpPtr getWithArguments(const OperatorNode *op, const vector<NodePtr> &children);
-    static OpPtr getWithArguments(OpPtr op, const vector<NodePtr>& children);
+    NodePtr substitute(NodePtr treeRoot,const NodeContext& templateContext, const Environment&replacementMap);
+    
+    
+    
+    bool isUnified(OpPtr op) const;
 
-    static NodePtr substitute(NodePtr treeRoot, const Environment&replacementMap);
+    static NumberPtr One(){return getConstant(InfRational(1));}
+    static NumberPtr Zero(){return getConstant(InfRational(0));}
+    static NumberPtr NegOne(){return getConstant(InfRational(-1));}
 
-    static NumberPtr One(){return NodeFactory::makeNumber(1);}
-    static NumberPtr Zero(){return NodeFactory::makeNumber(0);}
-
+    inline bool operator == (const NodeFactory& other) const noexcept{return this == &other;}
+    inline bool operator != (const NodeFactory& other) const noexcept{return this != &other;}
+    
 };
     
 }

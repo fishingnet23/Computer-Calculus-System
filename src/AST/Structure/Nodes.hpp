@@ -5,11 +5,12 @@
 #include <sstream>
 #include <iomanip>
 #include <map>
-#include <cmath>
+#include <set>
 #include <vector>
 #include <memory>
 #include <algorithm>
 #include <numeric>
+#include <optional>
 
 namespace AST
 {
@@ -28,17 +29,23 @@ class SymbolicConstant;
 class OperatorNode;
 class OpDefinition;
 
-using NodePtr = std::shared_ptr<const Node>;
+using NodePtr = const Node*;
 
-using NumberPtr = std::shared_ptr<const NumberNode>;
-using RationalPtr = std::shared_ptr<const RationalNode>;
+using NumberPtr = const NumberNode*;
+using RationalPtr = const RationalNode*;
 
-using SymbolPtr = std::shared_ptr<const Symbol>;
-using VariablePtr = std::shared_ptr<const VariableNode>;
+using SymbolPtr = const Symbol*;
+using VariablePtr = const VariableNode*;
 
-using OpPtr = std::shared_ptr<const OperatorNode>;
+using OpPtr = const OperatorNode*;
 
-using WeakNodePtr = std::weak_ptr<const Node>;
+
+class NodeFactory;
+
+struct NodeContext
+{
+    NodeFactory& nodeFactory;
+};
 
 
 enum class NodeType
@@ -46,49 +53,37 @@ enum class NodeType
     ConcreteScalar,
     SymbolicConstant,
     Variable,
-    RawSymbol,
     Operator
 };
 
 struct Environment
 {
     std::map<NodePtr, NodePtr> map; 
+    const NodeContext& context;
 
     // precondition: strings must be split such that:
     // the expression to substitute is on the left, and the value it will be substituted for is on the right
     // example: {"x","5","y","5x^2"} would yield a mapping of x=5 and y = 5x^2.
-    explicit Environment(const vector<std::string>& tokens);
-    explicit Environment(const std::map<NodePtr, NodePtr>& mapping);
-    explicit Environment(const std::map<std::string, NodePtr>& mapping);
+    explicit Environment(const vector<std::string>& tokens, const NodeContext& context);
+    explicit Environment(const std::map<NodePtr, NodePtr>& mapping,const NodeContext& context);
+    explicit Environment(const std::map<std::string, NodePtr>& mapping,const NodeContext& context);
 
-    Environment(){};
+    Environment(const NodeContext& context):context(context){}
 
     NodePtr operator[](const NodePtr& node) const {return lookup(node); }
-    NodePtr operator[](const std::string& str) const {return lookup(str); }
 
-    NodePtr lookup(const NodePtr& node) const
-    {
-        auto it = map.find(node);
-        return it != map.end() ? it->second : nullptr;    
-    }
+    NodePtr lookup(const NodePtr& node) const;
     NodePtr lookup(const std::string& str) const;
 
-    void setMap(const std::map<NodePtr,NodePtr>& mapping);
+    void setMap(const std::map<NodePtr,NodePtr>& mapping,const NodeContext& context);
 
 };
-// stateless
+// only gets to know context, has no state of its own
 class Node
 {
 public:
     
     struct Polynomial
-    {
-        NodePtr node;
-        NumberPtr degree;
-        NumberPtr coeff;
-    };
-
-    struct ConstPolynomial
     {
         NodePtr node;
         NumberPtr degree;
@@ -114,12 +109,12 @@ public:
     // helper method to check if a node is a child of another node
     // only relevant for certain types of nodes like OperatorNodes, this is a hook
     // all nodes "own" themselves by default
-    virtual bool owns(const NodePtr other) const {return this == other.get();}
+    virtual bool owns(const NodePtr other) const {return this == other;}
     // By default, only raw variables are substituteable
     virtual bool isSubstitutable() const {return type() == NodeType::Variable;}
-    static ConstPolynomial extractMetadata(NodePtr node);
-
+    
     static int nodeRank(NodePtr node);
+    static Polynomial extractMetadata(NodePtr node);
     static int compare(NodePtr a,NodePtr b,bool reverseAlphabet = false);
     static bool canonicalLess(NodePtr a,NodePtr b){return compare(a,b,false) < 0;}
     static bool canonicalMore(NodePtr a,NodePtr b){return compare(a,b,false) > 0;}
@@ -147,14 +142,18 @@ public:
     virtual SymbolicConstant* asSymbolicConstant(){return nullptr;}
     virtual const SymbolicConstant* asSymbolicConstant() const {return nullptr;}
         
-    virtual InfFloat getValue()const = 0;
+    virtual std::optional<InfFloat> getValue() const = 0;
 
     virtual int compare(const NumberPtr& other) const {
         auto val1 = getValue();
         auto val2 = other->getValue();
         
+        if(!val1 || !val2) // fallback to string comp
+            return toString().compare(other->toString());
+
         if (val1 < val2) return -1;
         if (val1 > val2) return 1;
+
         return 0;
     }
 
@@ -163,7 +162,6 @@ public:
     virtual const std::string getPreFix() const override {return toString();}
     virtual const std::string toLaTeX(const LaTeXSettings& settings) const override {return toString();}
 
-    virtual explicit operator InfFloat() const {return getValue();};
 };
 
 class RationalNode: public NumberNode
@@ -271,7 +269,7 @@ public:
 
     const InfRational& getFraction() const {return fraction;}
 
-    virtual InfFloat getValue() const override { return fraction.convert_to<InfFloat>();}
+    virtual std::optional<InfFloat> getValue() const override { return fraction.convert_to<InfFloat>();}
 
     virtual NodeType type() const override {return NodeType::ConcreteScalar;}
 
@@ -294,8 +292,7 @@ public:
     explicit Symbol(const std::string& name):name(name){}
     explicit Symbol(const Symbol& other):name(other.name){}
     ~Symbol() = default;
-    const std::string& 
-    getName() const{return name;}
+    const std::string& getName() const{return name;}
 
     void setName(const std::string& name){this->name = name;}
 
@@ -303,6 +300,7 @@ public:
     virtual const std::string getPreFix() const override {return toString();}
     virtual const std::string toLaTeX(const LaTeXSettings& settings) const override;
 
+    virtual bool isConstant() const = 0;
 
     virtual VariableNode* asVariable(){return nullptr;}
     virtual const VariableNode* asVariable()const{return nullptr;}
@@ -328,39 +326,29 @@ public:
 
     virtual NodeType type() const override {return NodeType::Variable;}
 
-
+    virtual bool isConstant() const override {return false;}
 };
 
-// useless symbols that can't actually be substituted for, like the imaginary identity, i
-class DummySymbol: public VariableNode
+class SymbolicConstant : public VariableNode, public NumberNode
 {
-public:
-    DummySymbol():VariableNode(){}
-    explicit DummySymbol(const std::string&name):VariableNode(name){}
-    DummySymbol(const DummySymbol& other):VariableNode(other){}
-
-    virtual NodeType type() const override {return NodeType::RawSymbol;}
-    virtual bool isSubstitutable() const override{ return false;}
-};
-
-
-class SymbolicConstant : public Symbol, public NumberNode
-{
-    InfFloat val;
+    std::optional<InfFloat> val;
 public:
     ~SymbolicConstant() = default;
-    SymbolicConstant():val(0){}
-    explicit SymbolicConstant(const std::string& name,const InfFloat& val):Symbol(name),val(val){}
+    SymbolicConstant(){}
+    explicit SymbolicConstant(const std::string& name,const InfFloat& val):VariableNode(name),val(val){}
+    explicit SymbolicConstant(const std::string& name):VariableNode(name),val(std::nullopt){}
 
-    InfFloat getValue()const override{return val;}
+    std::optional<InfFloat> getValue()const override{return val;}
 
-    const InfFloat& getFloat() const {return val;}
+    const std::optional<InfFloat>& getFloat() const {return val;}
 
     virtual const std::string toString() const override {return name;}
     virtual const std::string getPostFix() const override {return "("+name+",SymbolicConstant)";}
     virtual const std::string getPreFix() const override {return "SymbolicConstant("+name+")";}
     virtual const std::string toLaTeX(const LaTeXSettings& settings) const override {return toString();}
     virtual NodeType type() const override {return NodeType::SymbolicConstant;}
+
+    virtual bool isConstant() const override {return true;}
 
     virtual Symbol* asSymbol() override {return this;}
     virtual const Symbol* asSymbol() const override {return this;}
@@ -374,16 +362,19 @@ public:
 class OperatorNode : public Symbol
 {
 private:
-    std::shared_ptr<const OpDefinition> op;
-    vector<NodePtr> arguments;
-    void collectDescendants(vector<NodePtr>* out, std::unordered_set<NodePtr>& visited, bool(*predicate)(NodePtr) = nullptr) const;
+    bool constant; // whether or not it has a descendant that is purely symbolic, like a variable that represents an unknown
+    const OpDefinition* op; // pointer to the definition of what the operator does
+    vector<NodePtr> arguments; // list of the arguments of this operator
+    void collectDescendants(vector<NodePtr>* out, std::set<NodePtr>& visited, bool(*predicate)(NodePtr) = nullptr) const;
 public:
-    OperatorNode(const vector<NodePtr>& args,const std::shared_ptr<const OpDefinition>& op);
+    OperatorNode(const vector<NodePtr>& args, const OpDefinition* op);
     OperatorNode(const OperatorNode& other);
+
+    virtual bool isConstant() const override {return constant;}
 
     const vector<NodePtr>& getArguments() const {return arguments;}
     vector<NodePtr> getDescendants(bool(*predicate)(NodePtr) = nullptr) const;
-    std::unordered_set<NodePtr> getDescendantsAsSet(bool(*predicate)(NodePtr) = nullptr) const;
+    std::set<NodePtr> getDescendantsAsSet(bool(*predicate)(NodePtr) = nullptr) const;
 
     NodePtr getArgument(size_t index)
     {
@@ -399,11 +390,11 @@ public:
         return arguments[index];
     }
 
-    NodePtr remakeWithArgsFromInterval(size_t start, size_t end) const;
-    NodePtr remakeWithoutArgument(size_t element) const;
+    NodePtr remakeWithArgsFromInterval(size_t start, size_t end,const NodeContext& context) const;
+    NodePtr remakeWithoutArgument(size_t element,const NodeContext& context) const;
     vector<NodePtr>& getArguments(){return arguments;}
 
-    const std::shared_ptr<const OpDefinition>& getDefinition() const {return op;}
+    const OpDefinition* getDefinition() const {return op;}
     void acquireArguments(const vector<NodePtr>& args)
     {
         this->arguments = std::move(args);
@@ -465,18 +456,18 @@ public:
     virtual bool owns(const NodePtr other) const override;
     virtual bool isSubstitutable() const override;
 
-    static OpPtr unify(OpPtr opToSimplify);
-    static NodePtr simplify(OpPtr opToSimplify);
-    static NodePtr localSimplify(OpPtr opToSimplify);
-    static NodePtr expand(OpPtr opToExpand);
-    static NodePtr canonicalize(OpPtr opToSimplify);
-    static NodePtr factorize(OpPtr opToFactorize){return factorize(opToFactorize,Config::FactoringSettings());}
-    static NodePtr factorize(OpPtr opToFactorize, Config::FactoringSettings settings);
+    static OpPtr unify(OpPtr opToSimplify,const NodeContext& context);
+    static NodePtr simplify(OpPtr opToSimplify,const NodeContext& context);
+    static NodePtr localSimplify(OpPtr opToSimplify,const NodeContext& context);
+    static NodePtr expand(OpPtr opToExpand,const NodeContext& context);
+    static NodePtr canonicalize(OpPtr opToSimplify,const NodeContext& context);
+    static NodePtr factorize(OpPtr opToFactorize,const NodeContext& context){return factorize(opToFactorize,context,Config::FactoringSettings());}
+    static NodePtr factorize(OpPtr opToFactorize,const NodeContext& context, Config::FactoringSettings settings);
 
     // Preconditions: opToApproximate must not contain any unsubstituted variables
     // It can only accept an operator with constant approximatables inside.
     // Will substitute 0 if it encounters a variable node.
-    static InfFloat approximate(OpPtr opToApproximate);
+    static InfFloat approximate(OpPtr opToApproximate,const NodeContext& context);
 };
 
 

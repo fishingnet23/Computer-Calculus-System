@@ -1,0 +1,546 @@
+2026-11-28_23-28-40
+AUTOMATIC TESTING SUITE 
+1. [P] [ x+0 -> x ] | Time taken: 0.080300ms | Description: Right additive identity
+2. [P] [ 0+x -> x ] | Time taken: 0.002900ms | Description: Left additive identity
+3. [P] [ x+(-x) -> 0 ] | Time taken: 0.047400ms | Description: Additive inverse
+4. [P] [ (-x)+x -> 0 ] | Time taken: 0.021000ms | Description: Additive inverse
+5. [P] [ 2+3 -> 5 ] | Time taken: 0.011100ms | Description: Constant addition
+6. [P] [ 2+3+4 -> 9 ] | Time taken: 0.023700ms | Description: N-ary constant addition
+7. [P] [ x+2+3 -> x+5 ] | Time taken: 0.027100ms | Description: Constant collection
+8. [P] [ 2x+3x -> 5x ] | Time taken: 0.102000ms | Description: Like term collection
+9. [P] [ 2x+3x+5x -> 10x ] | Time taken: 0.151900ms | Description: Multiple like terms
+10. [P] [ x+x -> 2x ] | Time taken: 0.020400ms | Description: Variable addition
+11. [P] [ x+x+x -> 3x ] | Time taken: 0.021100ms | Description: N-ary variable addition
+12. [P] [ x+y -> x+y ] | Time taken: 0.017700ms | Description: Variable addition
+13. [P] [ y+x -> x+y ] | Time taken: 0.023800ms | Description: Addition commutativity
+14. [P] [ (x+y)+z -> x+y+z ] | Time taken: 0.054300ms | Description: Addition associativity
+15. [P] [ x+(y+z) -> x+y+z ] | Time taken: 0.049800ms | Description: Addition flattening
+16. [P] [ 2x+3y+4x -> 6x+3y ] | Time taken: 0.147300ms | Description: Multiple variable collection
+17. [P] [ a+b+a+b -> 2a+2b ] | Time taken: 0.075800ms | Description: Multiple like term collection
+18. [P] [ 3x+2y+5x+7y -> 8x+9y ] | Time taken: 0.195100ms | Description: Multiple variable collection
+19. [P] [ 0x+5y -> 5y ] | Time taken: 0.031300ms | Description: Zero coefficient elimination
+20. [P] [ -x+x+y -> y ] | Time taken: 0.025300ms | Description: Inverse cancellation
+21. [P] [ (-2x)+5x -> 3x ] | Time taken: 0.100900ms | Description: Negative coefficient addition
+22. [P] [ 2(x)+3(x) -> 5x ] | Time taken: 0.085800ms | Description: Parenthesized like terms
+23. [P] [ x-0 -> x ] | Time taken: 0.013800ms | Description: Right subtraction identity
+24. [P] [ 0-x -> -x ] | Time taken: 0.021100ms | Description: Subtraction from zero
+25. [P] [ x-x -> 0 ] | Time taken: 0.019500ms | Description: Self subtraction
+26. [P] [ x-(-x) -> 2x ] | Time taken: 0.022800ms | Description: Subtracting negative variable
+27. [P] [ (-x)-x -> -2x ] | Time taken: 0.054400ms | Description: Negative variable subtraction
+28. [P] [ 5-3 -> 2 ] | Time taken: 0.055200ms | Description: Constant subtraction
+29. [P] [ 3-5 -> -2 ] | Time taken: 0.036700ms | Description: Negative constant subtraction
+30. [P] [ x+5-3 -> x+2 ] | Time taken: 0.041900ms | Description: Constant collection through subtraction
+31. [P] [ 10-x-5 -> 5-x ] | Result: [-x+5] | Time taken: 0.099100ms | Description: Multiple subtraction
+32. [P] [ 5x-2x -> 3x ] | Time taken: 0.102000ms | Description: Like term subtraction
+33. [P] [ 2x-5x -> -3x ] | Time taken: 0.116200ms | Description: Negative like term subtraction
+34. [P] [ x-x+x -> x ] | Time taken: 0.023300ms | Description: Partial cancellation
+35. [P] [ 3x-2x-x -> 0 ] | Time taken: 0.121900ms | Description: Complete cancellation
+36. [P] [ 5x-2y-3x -> 2x-2y ] | Time taken: 0.452000ms | Description: Multiple variable subtraction
+37. [P] [ (x-y)-z -> x-y-z ] | Time taken: 0.152600ms | Description: Left associative subtraction
+38. [P] [ x-(y-z) -> x-y+z ] | Time taken: 0.123900ms | Description: Right grouped subtraction
+39. [P] [ x-(y+z) -> x-y-z ] | Time taken: 0.152600ms | Description: Subtraction distribution
+40. [P] [ (x+y)-z -> x+y-z ] | Time taken: 0.101900ms | Description: Subtraction of sum
+41. [P] [ (x-y)-(z-w) -> x-y-z+w ] | Result: [w+x-y-z] | Time taken: 0.212500ms | Description: Nested subtraction
+42. [P] [ 2x-(x+3) -> x-3 ] | Time taken: 0.125300ms | Description: Subtraction of polynomial
+43. [P] [ (x+2)-(x-2) -> 4 ] | Time taken: 0.096200ms | Description: Polynomial cancellation
+44. [P] [ 3x+2-(x+5) -> 2x-3 ] | Time taken: 0.163500ms | Description: Mixed polynomial subtraction
+45. [P] [ -0 -> 0 ] | Time taken: 0.007700ms | Description: Negation of zero
+46. [P] [ -1 -> -1 ] | Time taken: 0.004600ms | Description: Negation of one
+47. [P] [ --x -> x ] | Time taken: 0.003000ms | Description: Double negation
+48. [P] [ ---x -> -x ] | Time taken: 0.028200ms | Description: Triple negation
+49. [P] [ ----x -> x ] | Time taken: 0.007000ms | Description: Quadruple negation
+50. [P] [ -(-(-x)) -> -x ] | Time taken: 0.023400ms | Description: Nested negation
+51. [P] [ -(x+y) -> -x-y ] | Time taken: 0.082400ms | Description: Negation distribution over addition
+52. [P] [ -(x-y) -> -x+y ] | Time taken: 0.065100ms | Description: Negation distribution over subtraction
+53. [P] [ -(-x+y) -> x-y ] | Time taken: 0.065200ms | Description: Negation of mixed expression
+54. [P] [ -(x+y+z) -> -x-y-z ] | Time taken: 0.167000ms | Description: N-ary negation distribution
+55. [P] [ -2x -> -2x ] | Time taken: 0.082600ms | Description: Negative coefficient
+56. [P] [ -(-2x) -> 2x ] | Time taken: 0.047400ms | Description: Double negative coefficient
+57. [P] [ -(-3x+2y) -> 3x-2y ] | Time taken: 0.210300ms | Description: Negation of multiple terms
+58. [P] [ -(2x-5y) -> -2x+5y ] | Time taken: 0.194400ms | Description: Negation of polynomial
+59. [P] [ (-x)*(-y) -> x*y ] | Time taken: 0.033500ms | Description: Two negative factors
+60. [P] [ (-x)*y -> -x*y ] | Time taken: 0.044400ms | Description: Single negative factor
+61. [P] [ -(x*y) -> -x*y ] | Time taken: 0.043700ms | Description: Negation of product
+62. [P] [ -2*(-3x) -> 6x ] | Time taken: 0.058500ms | Description: Negative coefficient multiplication
+63. [P] [ x*0 -> 0 ] | Time taken: 0.002800ms | Description: Right zero annihilation
+64. [P] [ 0*x -> 0 ] | Time taken: 0.001900ms | Description: Left zero annihilation
+65. [P] [ x*1 -> x ] | Time taken: 0.002800ms | Description: Right multiplicative identity
+66. [P] [ 1*x -> x ] | Time taken: 0.001600ms | Description: Left multiplicative identity
+67. [P] [ x*(-1) -> -x ] | Time taken: 0.025700ms | Description: Multiplication by negative one
+68. [P] [ (-1)*x -> -x ] | Time taken: 0.025200ms | Description: Negative one multiplication
+69. [P] [ 2*3 -> 6 ] | Time taken: 0.012100ms | Description: Constant multiplication
+70. [P] [ 2*3*4 -> 24 ] | Time taken: 0.032800ms | Description: N-ary constant multiplication
+71. [P] [ 2*x*3 -> 6x ] | Time taken: 0.032200ms | Description: Constant collection
+72. [P] [ 2*3*x*y -> 6x*y ] | Time taken: 0.075200ms | Description: Multiple constant collection
+73. [P] [ x*x -> x^2 ] | Time taken: 0.021600ms | Description: Self multiplication
+74. [P] [ x*x*x -> x^3 ] | Time taken: 0.011300ms | Description: Repeated variable multiplication
+75. [P] [ x*y -> x y ] | Result: [x*y] | Time taken: 0.020500ms | Description: Variable multiplication
+76. [P] [ y*x -> x y ] | Result: [x*y] | Time taken: 0.028100ms | Description: Multiplication commutativity
+77. [P] [ (x*y)*z -> x y z ] | Result: [x*y*z] | Time taken: 0.059500ms | Description: Multiplication associativity
+78. [P] [ x*(y*z) -> x y z ] | Result: [x*y*z] | Time taken: 0.058700ms | Description: Multiplication flattening
+79. [P] [ x^2*x^3 -> x^5 ] | Time taken: 0.067000ms | Description: Same base exponent addition
+80. [P] [ x^a*x^b -> x^(a+b) ] | Time taken: 0.060400ms | Description: Symbolic exponent addition
+81. [P] [ x^2*x -> x^3 ] | Time taken: 0.039200ms | Description: Exponent one combination
+82. [P] [ x^0*x^5 -> x^5 ] | Time taken: 0.017600ms | Description: Degree zero combination
+83. [P] [ x^-2*x^5 -> x^3 ] | Time taken: 0.071900ms | Description: Negative exponent combination
+84. [P] [ 2x*3x -> 6x^2 ] | Time taken: 0.043200ms | Description: Coefficient and degree multiplication
+85. [P] [ 2x^2*3x^3 -> 6x^5 ] | Time taken: 0.074600ms | Description: Coefficient and degree propagation
+86. [P] [ (-2x)*3x -> -6x^2 ] | Time taken: 0.076700ms | Description: Negative coefficient propagation
+87. [P] [ (-2x)*(-3x) -> 6x^2 ] | Time taken: 0.082600ms | Description: Double negative coefficient propagation
+88. [P] [ x*(y+z) -> x y+x z ] | Result: [x*y+x*z] | Time taken: 0.120400ms | Description: Right distributive property
+89. [P] [ (x+y)*z -> x z+y z ] | Result: [x*z+y*z] | Time taken: 0.126600ms | Description: Left distributive property
+90. [P] [ 2*(x+y) -> 2x+2y ] | Time taken: 0.085100ms | Description: Scalar distribution
+91. [P] [ (x+1)*2 -> 2x+2 ] | Time taken: 0.059600ms | Description: Right scalar distribution
+92. [P] [ (x+y)*(a+b) -> x*a+x*b+y*a+y*b ] | Result: [a*x+b*x+a*y+b*y] | Time taken: 0.359200ms | Description: Binomial distribution
+93. [P] [ (x+1)*(x+2) -> x^2+3x+2 ] | Time taken: 0.248000ms | Description: Polynomial multiplication
+94. [P] [ (x+y)^2 -> x^2+2x*y+y^2 ] | Result: [x^2+y^2+2x*y] | Time taken: 0.644200ms | Description: Binomial square expansion
+95. [P] [ (x+y)*(x-y) -> x^2-y^2 ] | Time taken: 0.259800ms | Description: Difference of squares
+96. [P] [ 0/x -> 0 ] | Time taken: 0.002900ms | Description: Zero numerator
+97. [P] [ x/1 -> x ] | Time taken: 0.004000ms | Description: Division by one
+98. [P] [ x/x -> 1 ] | Time taken: 0.012600ms | Description: Self division
+99. [P] [ 0/5 -> 0 ] | Time taken: 0.011300ms | Description: Zero divided by constant
+100. [P] [ 5/1 -> 5 ] | Time taken: 0.009600ms | Description: Constant division identity
+101. [P] [ 6/2 -> 3 ] | Time taken: 0.021900ms | Description: Constant division
+102. [P] [ 10/2 -> 5 ] | Time taken: 0.014300ms | Description: Integer division
+103. [P] [ 2/4 -> 1/2 ] | Time taken: 0.027400ms | Description: Fractional constant division
+104. [P] [ (-x)/y -> -(x/y) ] | Result: [-x/y] | Time taken: 0.053900ms | Description: Negative numerator
+105. [P] [ x/(-y) -> -(x/y) ] | Result: [-x/y] | Time taken: 0.063500ms | Description: Negative denominator
+106. [P] [ (-x)/(-y) -> x/y ] | Time taken: 0.061800ms | Description: Double negative division
+107. [P] [ (-6)/2 -> -3 ] | Time taken: 0.042800ms | Description: Negative constant numerator
+108. [P] [ 6/(-2) -> -3 ] | Time taken: 0.035100ms | Description: Negative constant denominator
+109. [P] [ 1/(1/x) -> x ] | Time taken: 0.008600ms | Description: Reciprocal of reciprocal
+110. [P] [ x*(1/x) -> 1 ] | Time taken: 0.013300ms | Description: Multiplication by reciprocal
+111. [P] [ (1/x)*x -> 1 ] | Time taken: 0.012700ms | Description: Reciprocal multiplication
+112. [P] [ x^-1 -> 1/x ] | Time taken: 0.010100ms | Description: Negative exponent to reciprocal
+113. [P] [ 1/x^-1 -> x ] | Time taken: 0.009600ms | Description: Reciprocal of negative exponent
+114. [P] [ x^5/x^2 -> x^3 ] | Time taken: 0.057400ms | Description: Same base exponent subtraction
+115. [P] [ x^2/x^5 -> x^-3 ] | Result: [1/x^3] | Time taken: 0.070600ms | Description: Negative resulting exponent
+116. [P] [ x^a/x^b -> x^(a-b) ] | Time taken: 0.110200ms | Description: Symbolic exponent subtraction
+117. [P] [ (x^2*y)/x -> x*y ] | Time taken: 0.068600ms | Description: Partial factor cancellation
+118. [P] [ (x*y)/x -> y ] | Time taken: 0.017400ms | Description: Numerator factor cancellation
+119. [P] [ (x*y)/(x*z) -> y/z ] | Time taken: 0.074200ms | Description: Multiple factor cancellation
+120. [P] [ (x/y)/z -> x/(y*z) ] | Time taken: 0.091700ms | Description: Left associative division
+121. [P] [ x/(y/z) -> x*z/y ] | Result: [(x*z)/y] | Time taken: 0.098200ms | Description: Right grouped division
+122. [P] [ x/(y*y) -> x/y^2 ] | Time taken: 0.136600ms | Description: Repeated denominator factor
+123. [P] [ (x/y)*(y/z) -> x/z ] | Time taken: 0.058400ms | Description: Cross multiplication cancellation
+124. [P] [ 6x/3 -> 2x ] | Time taken: 0.035100ms | Description: Coefficient division
+125. [P] [ 6x/2x -> 3 ] | Time taken: 0.031300ms | Description: Coefficient and variable cancellation
+126. [P] [ 4x^3/2x -> 2x^2 ] | Time taken: 0.058100ms | Description: Coefficient and degree division
+127. [P] [ 2x^2/4x^5 -> 1/(2x^3) ] | Time taken: 0.170200ms | Description: Negative degree and coefficient propagation
+128. [P] [ x^0 -> 1 ] | Time taken: 0.001600ms | Description: Zero exponent
+129. [P] [ x^1 -> x ] | Time taken: 0.001200ms | Description: First power identity
+130. [P] [ 1^x -> 1 ] | Time taken: 0.001800ms | Description: Base one
+131. [P] [ 0^x -> 0 ] | Time taken: 0.001800ms | Description: Base zero
+132. [P] [ 2^0 -> 1 ] | Time taken: 0.001800ms | Description: Constant zero exponent
+133. [P] [ 2^1 -> 2 ] | Time taken: 0.001600ms | Description: Constant first power
+134. [P] [ 2^3 -> 8 ] | Time taken: 0.001900ms | Description: Constant exponentiation
+135. [P] [ x^-1 -> 1/x ] | Time taken: 0.009600ms | Description: Negative first exponent
+136. [P] [ x^-2 -> 1/x^2 ] | Time taken: 0.030500ms | Description: Negative exponent
+137. [P] [ x^-3 -> 1/x^3 ] | Time taken: 0.029900ms | Description: Negative exponent conversion
+138. [P] [ (x^2)^-1 -> 1/x^2 ] | Time taken: 0.031800ms | Description: Negative power of power
+139. [P] [ x^2*x^3 -> x^5 ] | Time taken: 0.067100ms | Description: Multiplication of equal bases
+140. [P] [ x^5/x^2 -> x^3 ] | Time taken: 0.056400ms | Description: Division of equal bases
+141. [P] [ (x^2)^3 -> x^6 ] | Time taken: 0.016800ms | Description: Power of a power
+142. [P] [ (x^a)^b -> x^(a*b) ] | Time taken: 0.040200ms | Description: Symbolic power of power
+143. [P] [ x^(a+b) -> x^a*x^b ] | Result: [x^(a+b)] | Time taken: 0.057000ms | Description: Power of sum distribution
+144. [P] [ x^(a-b) -> x^a/x^b ] | Result: [x^(a-b)] | Time taken: 0.108600ms | Description: Power of difference distribution
+145. [P] [ (x*y)^2 -> x^2*y^2 ] | Time taken: 0.167500ms | Description: Power of product
+146. [P] [ (x*y)^3 -> x^3*y^3 ] | Time taken: 0.163500ms | Description: Cubic power of product
+147. [P] [ (2x)^2 -> 4x^2 ] | Time taken: 0.040500ms | Description: Coefficient exponentiation
+148. [P] [ (3x)^3 -> 27x^3 ] | Time taken: 0.043100ms | Description: Coefficient cubic exponentiation
+149. [P] [ (2x*y)^2 -> 4x^2y^2 ] | Result: [4x^2*y^2] | Time taken: 0.193800ms | Description: Multiple coefficient and degree propagation
+150. [P] [ (x+1)^2 -> x^2+2x+1 ] | Time taken: 0.269000ms | Description: Binomial square
+151. [P] [ (x+2)^2 -> x^2+4x+4 ] | Time taken: 0.275200ms | Description: Binomial square with coefficients
+152. [P] [ (x+1)^3 -> x^3+3x^2+3x+1 ] | Time taken: 0.814000ms | Description: Binomial cube
+153. [P] [ (x-1)^2 -> x^2-2x+1 ] | Time taken: 0.298500ms | Description: Negative binomial square
+154. [P] [ (x-1)^3 -> x^3-3x^2+3x-1 ] | Time taken: 0.796200ms | Description: Negative binomial cube
+155. [P] [ ((x+1)^2)^2 -> x^4+4x^3+6x^2+4x+1 ] | Time taken: 1.328400ms | Description: Nested polynomial powers
+156. [P] [ (x^2+1)^2 -> x^4+2x^2+1 ] | Time taken: 0.446600ms | Description: Power of polynomial
+157. [P] [ 5*1/5*33^(1/2)*33^(1/3) -> 33^(5/6) ] | Result: [root(33^5,6)] | Time taken: 0.231300ms | Description: Rational normalization
+158. [P] [ 10^(1/5)*10^(1/5)*(1/10)^(-1/5)*10^(1/5)*(1/10)^(-1/5) -> 10 ] | Time taken: 0.403200ms | Description: Nth root in rational form normalization
+159. [P] [ ln(1) -> 0 ] | Time taken: 0.005700ms | Description: Natural logarithm of one
+160. [P] [ ln(e) -> 1 ] | Time taken: 0.002400ms | Description: Natural logarithm of e
+161. [P] [ log(1,2) -> 0 ] | Time taken: 0.002200ms | Description: Logarithm of one
+162. [P] [ log(2,2) -> 1 ] | Time taken: 0.001800ms | Description: Logarithm of base
+163. [P] [ log(3,3) -> 1 ] | Time taken: 0.001800ms | Description: Logarithm of base
+164. [P] [ log(2^x,2) -> x ] | Time taken: 0.002800ms | Description: Logarithm and exponent inverse
+165. [P] [ log(3^x,3) -> x ] | Time taken: 0.002200ms | Description: Logarithm and exponent inverse
+166. [P] [ 2^log(x,2) -> x ] | Time taken: 0.008400ms | Description: Exponent and logarithm inverse
+167. [P] [ 3^log(x,3) -> x ] | Time taken: 0.005300ms | Description: Exponent and logarithm inverse
+168. [P] [ ln(exp(x)) -> x ] | Time taken: 0.002800ms | Description: Natural logarithm inverse
+169. [P] [ exp(ln(x)) -> x ] | Time taken: 0.004200ms | Description: Natural exponential inverse
+170. [P] [ log(x^2,2) -> 2*log(x,2) ] | Result: [2log(x,2)] | Time taken: 0.030500ms | Description: Logarithm power rule
+171. [P] [ log(x^3,2) -> 3*log(x,2) ] | Result: [3log(x,2)] | Time taken: 0.028000ms | Description: Logarithm cubic power rule
+172. [P] [ log(2^x,3) -> x*log(2,3) ] | Time taken: 0.062800ms | Description: Symbolic exponent extraction
+173. [P] [ log(3^x,2) -> x*log(3,2) ] | Time taken: 0.062400ms | Description: Symbolic exponent extraction
+174. [P] [ log(x^6,x^2) -> 3 ] | Time taken: 0.019900ms | Description: Base shifting logarithm
+175. [P] [ log(x^12,x^4) -> 3 ] | Time taken: 0.019500ms | Description: Base shifting logarithm
+176. [P] [ log(x,x^3) -> 1/3 ] | Time taken: 0.021300ms | Description: Base shifting logarithm
+177. [P] [ ln(x^2) -> 2*ln(x) ] | Result: [2ln(x)] | Time taken: 0.027900ms | Description: Natural logarithm power rule
+178. [P] [ log(x*y,2) -> log(x,2)+log(y,2) ] | Time taken: 0.044900ms | Description: Logarithm product rule
+179. [P] [ log(x/y,2) -> log(x,2)-log(y,2) ] | Time taken: 0.090700ms | Description: Logarithm quotient rule
+180. [P] [ ln(x*y) -> ln(x)+ln(y) ] | Time taken: 0.041800ms | Description: Natural logarithm product rule
+181. [P] [ ln(x/y) -> ln(x)-ln(y) ] | Time taken: 0.086600ms | Description: Natural logarithm quotient rule
+182. [P] [ (x+2)^log(5,x+2) -> 5 ] | Time taken: 0.036500ms | Description: Nested logarithm and exponent inverse
+183. [P] [ (x+2)^log(5x,x+2) -> 5x ] | Time taken: 0.067000ms | Description: Nested expression logarithm inverse
+184. [P] [ log((x+1)^2, x+1) -> 2 ] | Time taken: 0.004300ms | Description: Nested logarithm simplification
+185. [P] [ sqrt(0) -> 0 ] | Time taken: 0.025500ms | Description: Square root of zero
+186. [P] [ sqrt(1) -> 1 ] | Time taken: 0.002200ms | Description: Square root of one
+187. [P] [ sqrt(4) -> 2 ] | Time taken: 0.002400ms | Description: Square root of perfect square
+188. [P] [ sqrt(9) -> 3 ] | Time taken: 0.002200ms | Description: Square root of perfect square
+189. [P] [ sqrt(16) -> 4 ] | Time taken: 0.002500ms | Description: Square root of perfect square
+190. [P] [ sqrt(25) -> 5 ] | Time taken: 0.002200ms | Description: Square root of perfect square
+191. [P] [ sqrt(x) -> x^(1/2) ] | Result: [sqrt(x)] | Time taken: 0.036600ms | Description: Square root to fractional exponent
+192. [P] [ sqrt(x^2) -> x ] | Time taken: 0.021800ms | Description: Square root of squared variable
+193. [P] [ sqrt(x^4) -> x^2 ] | Time taken: 0.024900ms | Description: Square root of fourth power
+194. [P] [ sqrt(x^6) -> x^3 ] | Time taken: 0.024400ms | Description: Square root of sixth power
+195. [P] [ sqrt(sqrt(x)) -> x^(1/4) ] | Result: [root(x,4)] | Time taken: 0.025500ms | Description: Nested square roots
+196. [P] [ sqrt(x^2*y^2) -> x*y ] | Time taken: 0.194800ms | Description: Square root of product of squares
+197. [P] [ sqrt(x)*sqrt(x) -> x ] | Time taken: 0.010600ms | Description: Square root multiplication
+198. [P] [ sqrt(4x^2) -> 2x ] | Time taken: 0.058600ms | Description: Coefficient and degree propagation
+199. [P] [ sqrt(9x^4) -> 3x^2 ] | Time taken: 0.064700ms | Description: Square root of coefficient and degree
+200. [P] [ sqrt(16x^6) -> 4x^3 ] | Time taken: 0.063500ms | Description: Square root of higher degree
+201. [P] [ sqrt(x)^2 -> x ] | Time taken: 0.035700ms | Description: Square root squared
+202. [P] [ sqrt(x^2)^2 -> x^2 ] | Time taken: 0.082900ms | Description: Nested square root and power
+203. [P] [ 500*2*e*e*pi/2 -> 500e^2*pi ] | Result: [500pi*e^2] | Time taken: 0.170800ms | Description: Treat constants as variables and collect coeffecients
+204. [P] [ (x+e)^2 -> x^2 + 2e*x + e^2 ] | Result: [x^2+2e*x+e^2] | Time taken: 0.318500ms | Description: Polynomial expansion with e
+205. [P] [ sqrt(-1)sqrt(-1) -> -1 ] | Time taken: 0.030400ms | Description: complex root bypass, infamous i^2 = -1
+206. [P] [ sqrt(-1)sqrt(-1)sqrt(-1)sqrt(-1) -> 1 ] | Time taken: 0.045500ms | Description: complex root bypass ,i^4 = 1
+207. [P] [ sqrt(-5) -> sqrt(5)*i ] | Time taken: 0.052700ms | Description: Applying definition of i
+208. [P] [ sqrt(-25) -> 5*i ] | Result: [5i] | Time taken: 0.037800ms | Description: Applying definition of i
+209. [P] [ sqrt(-125) -> 5^(3/2)*i ] | Result: [sqrt(5^3)*i] | Time taken: 0.098500ms | Description: Applying definition of i
+210. [P] [ sqrt(-16) -> 4i ] | Time taken: 0.035900ms | Description: Applying definition of i
+211. [P] [ (5i)^3 -> -125i ] | Time taken: 0.061600ms | Description: Applying definition of i
+212. [P] [ (a+b*i)(c+d*i) -> a*c - b*d + a*d*i + b*c*i ] | Result: [a*c-b*d+a*d*i+b*c*i] | Time taken: 0.605400ms | Description: Complex number multiplication definition
+213. [P] [ (a+b*i)(a-b*i) -> a^2 + b^2 ] | Result: [a^2+b^2] | Time taken: 0.374200ms | Description: Multiplying complex number by its conjugate
+214. [P] [ (a+b*i)^2 -> a^2 + 2*a*b*i -b^2 ] | Result: [a^2-b^2+2a*b*i] | Time taken: 0.836200ms | Description: squaring a complex number
+215. [P] [ sin(0) -> 0 ] | Time taken: 0.010200ms | Description: Sine of zero
+216. [P] [ sin(-x) -> -sin(x) ] | Time taken: 0.032300ms | Description: Sine odd symmetry
+217. [P] [ sin(-(-x)) -> sin(x) ] | Time taken: 0.007800ms | Description: Nested negative argument
+218. [P] [ sin(x) -> sin(x) ] | Time taken: 0.002600ms | Description: Sine preservation
+219. [P] [ sin(0) -> 0 ] | Time taken: 0.004100ms | Description: Constant sine evaluation
+220. [P] [ sin(pi/2) -> 1 ] | Time taken: 0.019100ms | Description: Sine of pi over two
+221. [P] [ sin(pi) -> 0 ] | Time taken: 0.002200ms | Description: Sine of pi
+222. [P] [ sin(3*pi/2) -> -1 ] | Time taken: 0.033700ms | Description: Sine of three pi over two
+223. [P] [ sin(-cos(x)) -> -sin(cos(x)) ] | Time taken: 0.039300ms | Description: Negated nested cosine
+224. [P] [ sin(cos(-x)) -> sin(cos(x)) ] | Time taken: 0.020900ms | Description: Nested even function
+225. [P] [ sin(sin(-x)) -> -sin(sin(x)) ] | Time taken: 0.040800ms | Description: Nested odd functions
+226. [P] [ sin(x)^1 -> sin(x) ] | Time taken: 0.004300ms | Description: Sine first power
+227. [P] [ sin(x)^0 -> 1 ] | Time taken: 0.002300ms | Description: Sine zero power
+228. [P] [ 2*sin(x) -> 2sin(x) ] | Time taken: 0.019700ms | Description: Sine coefficient
+229. [P] [ sin(x)*sin(x) -> sin(x)^2 ] | Result: [-cos(x)^2+1] | Time taken: 0.099300ms | Description: Sine self multiplication
+230. [P] [ cos(0) -> 1 ] | Time taken: 0.004800ms | Description: Cosine of zero
+231. [P] [ cos(-x) -> cos(x) ] | Time taken: 0.014100ms | Description: Cosine even symmetry
+232. [P] [ cos(-(-x)) -> cos(x) ] | Time taken: 0.007200ms | Description: Nested negative argument
+233. [P] [ cos(x) -> cos(x) ] | Time taken: 0.002500ms | Description: Cosine preservation
+234. [P] [ cos(0) -> 1 ] | Time taken: 0.004100ms | Description: Constant cosine evaluation
+235. [P] [ cos(pi/2) -> 0 ] | Time taken: 0.015300ms | Description: Cosine of pi over two
+236. [P] [ cos(pi) -> -1 ] | Time taken: 0.004400ms | Description: Cosine of pi
+237. [P] [ cos(2*pi) -> 1 ] | Time taken: 0.011800ms | Description: Cosine of two pi
+238. [P] [ cos(-sin(x)) -> cos(sin(x)) ] | Time taken: 0.020100ms | Description: Even symmetry of nested sine
+239. [P] [ cos(cos(-x)) -> cos(cos(x)) ] | Time taken: 0.020100ms | Description: Nested even functions
+240. [P] [ cos(sin(-x)) -> cos(sin(x)) ] | Time taken: 0.022800ms | Description: Nested odd function
+241. [P] [ cos(x)^1 -> cos(x) ] | Time taken: 0.004200ms | Description: Cosine first power
+242. [P] [ cos(x)^0 -> 1 ] | Time taken: 0.002000ms | Description: Cosine zero power
+243. [P] [ cos(x)*cos(x) -> cos(x)^2 ] | Time taken: 0.016000ms | Description: Cosine self multiplication
+244. [P] [ sin(x)^2 -> 1-cos(x)^2 ] | Result: [-cos(x)^2+1] | Time taken: 0.084200ms | Description: Basis change
+245. [P] [ 1-sin(x)^2 -> cos(x)^2 ] | Time taken: 0.070500ms | Description: Basis change
+246. [P] [ sin(x)^2+cos(x)^2 -> 1 ] | Time taken: 0.028300ms | Description: Pythagoras
+247. [P] [ derivative(0,x) -> 0 ] | Time taken: 0.003800ms | Description: Derivative of zero
+248. [P] [ derivative(1,x) -> 0 ] | Time taken: 0.001900ms | Description: Derivative of one
+249. [P] [ derivative(5,x) -> 0 ] | Time taken: 0.001700ms | Description: Derivative of constant
+250. [P] [ derivative(213123,t) -> 0 ] | Time taken: 0.002400ms | Description: Derivative of constant
+251. [P] [ derivative(pi,x) -> 0 ] | Time taken: 0.001800ms | Description: Derivative of constant symbol
+252. [P] [ derivative(x,x) -> 1 ] | Time taken: 0.001700ms | Description: Derivative of variable
+253. [P] [ derivative(y,x) -> derivative(y,x) ] | Time taken: 0.005800ms | Description: Derivative of independent variable
+254. [P] [ derivative(x,y) -> derivative(x,y) ] | Time taken: 0.004000ms | Description: Derivative with respect to another variable
+255. [P] [ derivative(x,x) -> 1 ] | Time taken: 0.001600ms | Description: Matching differentiation variable
+256. [P] [ derivative(x^2,x) -> 2x ] | Time taken: 0.056300ms | Description: Power rule
+257. [P] [ derivative(x^3,x) -> 3x^2 ] | Time taken: 0.061800ms | Description: Cubic power rule
+258. [P] [ derivative(x^4,x) -> 4x^3 ] | Time taken: 0.059700ms | Description: Fourth power rule
+259. [P] [ derivative(x^10,x) -> 10x^9 ] | Time taken: 0.060500ms | Description: Higher power rule
+260. [P] [ derivative(x^-1,x) -> -1/x^2 ] | Time taken: 0.073400ms | Description: Negative power rule
+261. [P] [ derivative(x^-2,x) -> -2/x^3 ] | Time taken: 0.115500ms | Description: Negative exponent rule
+262. [P] [ derivative(2x,x) -> 2 ] | Time taken: 0.026400ms | Description: Coefficient differentiation
+263. [P] [ derivative(5x,x) -> 5 ] | Time taken: 0.025100ms | Description: Scalar multiplication rule
+264. [P] [ derivative(3x^2,x) -> 6x ] | Time taken: 0.075300ms | Description: Coefficient power rule
+265. [P] [ derivative(7x^3,x) -> 21x^2 ] | Time taken: 0.082300ms | Description: Higher coefficient power rule
+266. [P] [ derivative(-2x^2,x) -> -4x ] | Time taken: 0.141800ms | Description: Negative coefficient differentiation
+267. [P] [ derivative(x+y,x) -> 1+derivative(y,x) ] | Result: [derivative(y,x)+1] | Time taken: 0.037600ms | Description: Sum rule
+268. [P] [ derivative(x^2+y^2,x) -> 2x+2y*derivative(y,x) ] | Result: [2y*derivative(y,x)+2x] | Time taken: 0.244200ms | Description: Sum of powers
+269. [P] [ derivative(x^2+3x+7,x) -> 2x+3 ] | Time taken: 0.162000ms | Description: Polynomial differentiation
+270. [P] [ derivative(x^4+3x^2+7,x) -> 4x^3+6x ] | Time taken: 0.344600ms | Description: Polynomial sum differentiation
+271. [P] [ derivative(5x+2y+3z,x) -> 5+2derivative(y,x)+3derivative(z,x) ] | Result: [2derivative(y,x)+3derivative(z,x)+5] | Time taken: 0.241100ms | Description: N-ary sum differentiation
+272. [P] [ derivative(x-y,x) -> 1-derivative(y,x) ] | Result: [-derivative(y,x)+1] | Time taken: 0.096300ms | Description: Difference rule
+273. [P] [ derivative(x^2-y^2,x) -> 2x-2y*derivative(y,x) ] | Result: [-2y*derivative(y,x)+2x] | Time taken: 0.291200ms | Description: Difference of powers
+274. [P] [ derivative(5x-3,x) -> 5 ] | Time taken: 0.068300ms | Description: Constant subtraction
+275. [P] [ derivative(x^3-2x^2+x,x) -> 3x^2-4x+1 ] | Time taken: 0.478600ms | Description: Polynomial difference differentiation
+276. [P] [ derivative(-x,x) -> -1 ] | Time taken: 0.019200ms | Description: Negation differentiation
+277. [P] [ derivative(-x^2,x) -> -2x ] | Time taken: 0.091600ms | Description: Negative power differentiation
+278. [P] [ derivative(-(x+y),x) -> -1-derivative(y,x) ] | Result: [-derivative(y,x)-1] | Time taken: 0.129000ms | Description: Negated sum differentiation
+279. [P] [ derivative(-5x^3,x) -> -15x^2 ] | Time taken: 0.131200ms | Description: Negative coefficient power rule
+280. [P] [ derivative(x*y,x) -> x*derivative(y,x)+y ] | Time taken: 0.061500ms | Description: Product rule
+281. [P] [ derivative(x*y,z) -> x*derivative(y,z)+y*derivative(x,z) ] | Result: [y*derivative(x,z)+x*derivative(y,z)] | Time taken: 0.137100ms | Description: Implicit product rule
+282. [P] [ derivative(x*x,x) -> 2x ] | Time taken: 0.029000ms | Description: Self product rule
+283. [P] [ derivative(x*x^2,x) -> 3x^2 ] | Time taken: 0.136800ms | Description: Product of powers
+284. [P] [ derivative(2*x,x) -> 2 ] | Time taken: 0.024900ms | Description: Constant product rule
+285. [P] [ derivative(5*x^2,x) -> 10x ] | Time taken: 0.074100ms | Description: Constant coefficient product rule
+286. [P] [ derivative(3*x*y,x) -> 3x*derivative(y,x)+3y ] | Time taken: 0.147000ms | Description: Coefficient product rule
+287. [P] [ derivative(x*y*z,x) -> x*y*derivative(z,x)+x*z*derivative(y,x)+y*z ] | Result: [x*z*derivative(y,x)+x*y*derivative(z,x)+y*z] | Time taken: 0.306000ms | Description: Three factor product rule
+288. [P] [ derivative(x*y*z,t) -> x*y*derivative(z,t)+x*z*derivative(y,t)+y*z*derivative(x,t) ] | Result: [y*z*derivative(x,t)+x*z*derivative(y,t)+x*y*derivative(z,t)] | Time taken: 0.340300ms | Description: Three variable implicit product rule
+289. [P] [ derivative((x+1)*(x+2),x) -> 2x+3 ] | Time taken: 0.160100ms | Description: Product rule with binomials
+290. [P] [ derivative(x*(x^2+1),x) -> 3x^2+1 ] | Time taken: 0.232500ms | Description: Product rule with polynomial
+291. [P] [ derivative((x^2+1)*(x^2-1),x) -> 4x^3 ] | Time taken: 0.446900ms | Description: Product rule with two polynomials
+292. [P] [ derivative(x/y,x) -> (y-x*derivative(y,x))/y^2 ] | Result: [(-x*derivative(y,x))/y^2+1/y] | Time taken: 0.325400ms | Description: Quotient rule
+293. [P] [ derivative(x/y,z) -> (y*derivative(x,z)-x*derivative(y,z))/y^2 ] | Result: [derivative(x,z)/y+(-x*derivative(y,z))/y^2] | Time taken: 0.393000ms | Description: Implicit quotient rule
+294. [P] [ derivative(x/2,x) -> 1/2 ] | Time taken: 0.044300ms | Description: Constant denominator
+295. [P] [ derivative(x^2/2,x) -> x ] | Time taken: 0.059800ms | Description: Polynomial divided by constant
+296. [P] [ derivative(5x/3,x) -> 5/3 ] | Time taken: 0.086700ms | Description: Coefficient divided by constant
+297. [P] [ derivative(1/x,x) -> -1/x^2 ] | Time taken: 0.061900ms | Description: Reciprocal rule
+298. [P] [ derivative(1/x^2,x) -> -2/x^3 ] | Time taken: 0.154900ms | Description: Reciprocal power rule
+299. [P] [ derivative(1/(x+1),x) -> -1/(x+1)^2 ] | Time taken: 0.125600ms | Description: Reciprocal of sum
+300. [P] [ derivative(1/(x^2+1),x) -> -2x/(x^2+1)^2 ] | Time taken: 0.197700ms | Description: Reciprocal of polynomial
+301. [P] [ derivative(x/(x+1),x) -> (x+1)^-1 - x*(x+1)^-2 ] | Result: [1/(x+1)-x/(x+1)^2] | Time taken: 0.380600ms | Description: Quotient derivative
+302. [P] [ derivative((x+1)/(x-1),x) -> (x-1)^-1 - (x+1)*(x-1)^-2 ] | Result: [1/(x-1)-x/(x-1)^2-1/(x-1)^2] | Time taken: 0.849000ms | Description: Quotient of linear polynomials
+303. [P] [ derivative(x^2,x) -> 2x ] | Time taken: 0.061200ms | Description: Power rule
+304. [P] [ derivative(x^3,x) -> 3x^2 ] | Time taken: 0.060500ms | Description: Cubic power rule
+305. [P] [ derivative(x^5,x) -> 5x^4 ] | Time taken: 0.059400ms | Description: Higher power rule
+306. [P] [ derivative(x^0,x) -> 0 ] | Time taken: 0.003400ms | Description: Zero exponent differentiation
+307. [P] [ derivative(x^1,x) -> 1 ] | Time taken: 0.002900ms | Description: First exponent differentiation
+308. [P] [ derivative(x^-1,x) -> -1/x^2 ] | Time taken: 0.064600ms | Description: Negative exponent differentiation
+309. [P] [ derivative(x^-3,x) -> -3/x^4 ] | Time taken: 0.123600ms | Description: Negative cubic exponent differentiation
+310. [P] [ derivative(x^(1/2),x) -> 1/(2*sqrt(x)) ] | Result: [1/(2sqrt(x))] | Time taken: 0.130900ms | Description: Fractional exponent differentiation
+311. [P] [ derivative(x^(1/3),x) -> 1/3*x^(-2/3) ] | Result: [1/(3root(x^2,3))] | Time taken: 0.178500ms | Description: Fractional exponent differentiation
+312. [P] [ derivative(2x^3,x) -> 6x^2 ] | Time taken: 0.112200ms | Description: Coefficient power differentiation
+313. [P] [ derivative(5x^5,x) -> 25x^4 ] | Time taken: 0.077800ms | Description: Higher coefficient power differentiation
+314. [P] [ derivative(2^x,x) -> 2^x*ln(2) ] | Time taken: 0.111800ms | Description: Constant base variable exponent
+315. [P] [ derivative(x^x,x) -> x^x*(ln(x)+1) ] | Result: [x^x+x^x*ln(x)] | Time taken: 0.121600ms | Description: Variable base and exponent
+316. [P] [ derivative(x^y,x) -> y*x^(y-1)+x^y*ln(x)*derivative(y,x) ] | Result: [y*x^(y-1)+x^y*derivative(y,x)*ln(x)] | Time taken: 0.230300ms | Description: Variable base constant exponent implicit differentiation
+317. [P] [ derivative(x^y,z) -> y*x^(y-1)*derivative(x,z)+x^y*ln(x)*derivative(y,z) ] | Result: [y*x^(y-1)*derivative(x,z)+x^y*derivative(y,z)*ln(x)] | Time taken: 0.288000ms | Description: General power rule
+318. [P] [ derivative(x^x,x) -> x*x^(x-1)+x^x*ln(x) ] | Result: [x^x+x^x*ln(x)] | Time taken: 0.155600ms | Description: General power rule expansion
+319. [P] [ derivative(ln(x),x) -> 1/x ] | Time taken: 0.015600ms | Description: Natural logarithm derivative
+320. [P] [ derivative(ln(x^2),x) -> 2/x ] | Time taken: 0.051800ms | Description: Natural logarithm of power
+321. [P] [ derivative(ln(5x),x) -> 1/x ] | Time taken: 0.047300ms | Description: Natural logarithm of coefficient product
+322. [P] [ derivative(ln(x+1),x) -> 1/(x+1) ] | Time taken: 0.057600ms | Description: Natural logarithm chain rule
+323. [P] [ derivative(ln(x^2+1),x) -> 2x/(x^2+1) ] | Result: [(2x)/(x^2+1)] | Time taken: 0.145600ms | Description: Natural logarithm of polynomial
+324. [P] [ derivative(log(x,2),x) -> 1/(x*ln(2)) ] | Time taken: 0.219300ms | Description: Logarithm derivative
+325. [P] [ derivative(log(x,10),x) -> 1/(x*ln(10)) ] | Time taken: 0.233000ms | Description: Common logarithm derivative
+326. [P] [ derivative(log(x,a),x) -> (a*ln(a)-x*ln(x)*derivative(a,x))/(a*x*(ln(a))^2) ] | Result: [1/(x*ln(a))+(-derivative(a,x)*ln(x))/(a*ln(a)^2)] | Time taken: 0.667500ms | Description: Symbolic base logarithm derivative using implicit differentiation and produce rule
+327. [P] [ p_derivative(log(x,a),x) -> 1/x(ln(a)) ] | Result: [1/(x*ln(a))] | Time taken: 0.125400ms | Description: Symbolic base logarithm partial derivative (treat a as a constant) producing the textbook derivative
+328. [P] [ derivative(log(x^2,2),x) -> 2/(x*ln(2)) ] | Time taken: 0.258500ms | Description: Logarithm of power differentiation
+329. [P] [ derivative(log(x+1,2),x) -> 1/(x+1)*1/ln(2) ] | Result: [1/((x+1)*ln(2))] | Time taken: 0.287500ms | Description: Logarithm chain rule
+330. [P] [ derivative(sqrt(x),x) -> 1/(2*sqrt(x)) ] | Result: [1/(2sqrt(x))] | Time taken: 0.111900ms | Description: Square root derivative
+331. [P] [ derivative(sqrt(x^2),x) -> x/sqrt(x^2) ] | Result: [1] | Time taken: 0.226300ms | Description: Square root chain rule
+332. [P] [ derivative(sqrt(x^3),x) -> 3x^2/(2*sqrt(x^3)) ] | Result: [(3sqrt(x))/2] | Time taken: 0.270600ms | Description: Square root of power
+333. [P] [ derivative(sqrt(x+1),x) -> 1/(2*sqrt(x+1)) ] | Result: [1/(2sqrt(x+1))] | Time taken: 0.221500ms | Description: Square root of sum
+334. [P] [ derivative(sqrt(2x),x) -> 1/sqrt(2x) ] | Result: [1/(sqrt(2)*sqrt(x))] | Time taken: 0.206000ms | Description: Square root coefficient chain rule
+335. [P] [ derivative(sqrt(x^2+1),x) -> x/sqrt(x^2+1) ] | Time taken: 0.205100ms | Description: Square root of polynomial
+336. [P] [ derivative(sqrt(x^4+1),x) -> 2x^3/sqrt(x^4+1) ] | Result: [(2x^3)/sqrt(x^4+1)] | Time taken: 0.221200ms | Description: Higher degree square root
+337. [P] [ derivative(sin(x),x) -> cos(x) ] | Time taken: 0.011200ms | Description: Sine derivative
+338. [P] [ derivative(sin(2x),x) -> 2cos(2x) ] | Time taken: 0.097800ms | Description: Sine chain rule
+339. [P] [ derivative(sin(x^2),x) -> 2x*cos(x^2) ] | Time taken: 0.095700ms | Description: Sine of power
+340. [P] [ derivative(sin(x^3),x) -> 3x^2*cos(x^3) ] | Time taken: 0.097900ms | Description: Sine of cubic
+341. [P] [ derivative(sin(x+1),x) -> cos(x+1) ] | Time taken: 0.045600ms | Description: Sine of sum
+342. [P] [ derivative(sin(-x),x) -> -cos(x) ] | Time taken: 0.065000ms | Description: Sine negative argument differentiation
+343. [P] [ derivative(cos(x),x) -> -sin(x) ] | Time taken: 0.033800ms | Description: Cosine derivative
+344. [P] [ derivative(cos(2x),x) -> -2sin(2x) ] | Time taken: 0.135600ms | Description: Cosine chain rule
+345. [P] [ derivative(cos(x^2),x) -> -2x*sin(x^2) ] | Time taken: 0.114300ms | Description: Cosine of power
+346. [P] [ derivative(cos(x^3),x) -> -3x^2*sin(x^3) ] | Time taken: 0.120900ms | Description: Cosine of cubic
+347. [P] [ derivative(cos(x+1),x) -> -sin(x+1) ] | Time taken: 0.076500ms | Description: Cosine of sum
+348. [P] [ derivative(cos(-x),x) -> -sin(x) ] | Time taken: 0.058600ms | Description: Cosine negative argument differentiation
+349. [P] [ derivative(sin(cos(x)),x) -> -sin(x)*cos(cos(x)) ] | Result: [-cos(cos(x))*sin(x)] | Time taken: 0.105100ms | Description: Nested sine and cosine
+350. [P] [ derivative(cos(sin(x)),x) -> -cos(x)*sin(sin(x)) ] | Time taken: 0.065800ms | Description: Nested cosine and sine
+351. [P] [ derivative(sin(sin(x)),x) -> cos(x)*cos(sin(x)) ] | Time taken: 0.046300ms | Description: Nested sine
+352. [P] [ derivative(cos(cos(x)),x) -> sin(x)*sin(cos(x)) ] | Time taken: 0.078700ms | Description: Nested cosine
+353. [P] [ derivative(sin(x^2),x) -> 2x*cos(x^2) ] | Time taken: 0.139700ms | Description: Polynomial sine chain rule
+354. [P] [ derivative(cos(x^2),x) -> -2x*sin(x^2) ] | Time taken: 0.116900ms | Description: Polynomial cosine chain rule
+355. [P] [ derivative(sin(x^3+2x),x) -> (3x^2+2)*cos(x^3+2x) ] | Result: [3x^2*cos(x^3+2x)+2cos(x^3+2x)] | Time taken: 1.620800ms | Description: Complex sine chain rule
+356. [P] [ derivative(cos(x^3+2x),x) -> -(3x^2+2)*sin(x^3+2x) ] | Result: [-2sin(x^3+2x)-3x^2*sin(x^3+2x)] | Time taken: 1.693000ms | Description: Complex cosine chain rule
+357. [P] [ derivative(sin(cos(x^2)),x) -> -2x*sin(x^2)*cos(cos(x^2)) ] | Result: [-2x*cos(cos(x^2))*sin(x^2)] | Time taken: 0.180400ms | Description: Three-level chain rule
+358. [P] [ derivative(cos(sin(x^2)),x) -> -2x*cos(x^2)*sin(sin(x^2)) ] | Time taken: 0.204500ms | Description: Three-level chain rule
+359. [P] [ derivative(sin(cos(sin(x))),x) -> -cos(x)*cos(cos(sin(x)))*sin(sin(x)) ] | Time taken: 0.141100ms | Description: Deeply nested chain rule
+360. [P] [ derivative(ln(x^2+1),x) -> 2x/(x^2+1) ] | Result: [(2x)/(x^2+1)] | Time taken: 0.153200ms | Description: Logarithm chain rule
+361. [P] [ derivative(sin(ln(x)),x) -> cos(ln(x))/x ] | Time taken: 0.058000ms | Description: Logarithm inside sine
+362. [P] [ derivative(cos(ln(x)),x) -> -sin(ln(x))/x ] | Time taken: 0.066200ms | Description: Logarithm inside cosine
+363. [P] [ derivative(ln(sin(x)),x) -> cos(x)/sin(x) ] | Time taken: 0.051400ms | Description: Sine inside logarithm
+364. [P] [ derivative(derivative(x^2,x),x) -> 2 ] | Time taken: 0.055100ms | Description: Second derivative of quadratic
+365. [P] [ derivative(derivative(x^3,x),x) -> 6x ] | Time taken: 0.100900ms | Description: Second derivative of cubic
+366. [P] [ derivative(derivative(x^4,x),x) -> 12x^2 ] | Time taken: 0.108000ms | Description: Second derivative of quartic
+367. [P] [ derivative(derivative(sin(x),x),x) -> -sin(x) ] | Time taken: 0.036500ms | Description: Second derivative of sine
+368. [P] [ derivative(derivative(cos(x),x),x) -> -cos(x) ] | Time taken: 0.048500ms | Description: Second derivative of cosine
+369. [P] [ derivative(derivative(derivative(x^3,x),x),x) -> 6 ] | Time taken: 0.102100ms | Description: Third derivative of cubic
+370. [P] [ derivative(derivative(derivative(x^4,x),x),x) -> 24x ] | Time taken: 0.150400ms | Description: Third derivative of quartic
+371. [P] [ derivative(derivative(derivative(sin(x),x),x),x) -> -cos(x) ] | Time taken: 0.052300ms | Description: Third derivative of sine
+372. [P] [ derivative(derivative(5,x),x) -> 0 ] | Time taken: 0.003400ms | Description: Second derivative of constant
+373. [P] [ derivative(derivative(x,x),x) -> 0 ] | Time taken: 0.003100ms | Description: Second derivative of linear variable
+374. [P] [ (x+1)*(x+2)+x -> x^2+4x+2 ] | Time taken: 0.299600ms | Description: Polynomial expansion and addition
+375. [P] [ 2*(x+1)+3*(x+2) -> 5x+8 ] | Time taken: 0.204000ms | Description: Multiple scalar distributions
+376. [P] [ (x+y)*(x+y) -> x^2+2x*y+y^2 ] | Result: [x^2+y^2+2x*y] | Time taken: 0.532900ms | Description: Repeated binomial expansion
+377. [P] [ (2x*3y)/(6x) -> y ] | Time taken: 0.078500ms | Description: Coefficient and factor cancellation
+378. [P] [ (x^2*y^3)/(x*y) -> x*y^2 ] | Time taken: 0.210800ms | Description: Multiple exponent cancellation
+379. [P] [ (2x^3)/(4x) -> x^2/2 ] | Time taken: 0.088200ms | Description: Coefficient and degree division
+380. [P] [ (-x)^2 -> x^2 ] | Time taken: 0.020900ms | Description: Even power of negative expression
+381. [P] [ (-x)^3 -> -x^3 ] | Time taken: 0.040100ms | Description: Odd power of negative expression
+382. [P] [ (-2x)^2 -> 4x^2 ] | Time taken: 0.064100ms | Description: Negative coefficient squared
+383. [P] [ (-2x)^3 -> -8x^3 ] | Time taken: 0.084600ms | Description: Negative coefficient cubed
+384. [P] [ log(x^2,2) -> 2*log(x,2) ] | Result: [2log(x,2)] | Time taken: 0.029300ms | Description: Power and logarithm interaction
+385. [P] [ 2^log(x,2) -> x ] | Time taken: 0.005700ms | Description: Exponent and logarithm cancellation
+386. [P] [ (x+1)^log(3,x+1) -> 3 ] | Time taken: 0.037700ms | Description: Nested power and logarithm cancellation
+387. [P] [ sin(-x)+cos(-x) -> -sin(x)+cos(x) ] | Result: [cos(x)-sin(x)] | Time taken: 0.094100ms | Description: Trigonometric parity and addition
+388. [P] [ 2sin(-x)+3cos(-x) -> -2sin(x)+3cos(x) ] | Result: [3cos(x)-2sin(x)] | Time taken: 0.168600ms | Description: Trigonometric parity with coefficients
+389. [P] [ sin(x)*cos(x)+sin(x)*cos(x) -> 2sin(x)cos(x) ] | Result: [2cos(x)*sin(x)] | Time taken: 0.071400ms | Description: Trigonometric like term collection
+390. [P] [ derivative((x+1)^2,x) -> 2x+2 ] | Time taken: 0.220000ms | Description: Derivative and binomial expansion
+391. [P] [ derivative((x+1)^3,x) -> 3x^2+6x+3 ] | Time taken: 0.724700ms | Description: Derivative and cubic expansion
+392. [P] [ derivative((x+1)*(x+2),x) -> 2x+3 ] | Time taken: 0.161000ms | Description: Derivative and polynomial multiplication
+393. [P] [ derivative(2*(x^2+3x+1),x) -> 4x+6 ] | Time taken: 0.276100ms | Description: Derivative and scalar distribution
+394. [P] [ derivative(sin(x^2+1),x) -> 2x*cos(x^2+1) ] | Time taken: 0.143800ms | Description: Derivative and nested addition
+395. [P] [ derivative((x^2+1)^2,x) -> 4x*(x^2+1) ] | Result: [4x^3+4x] | Time taken: 0.509200ms | Description: Derivative and general chain rule
+396. [P] [ derivative((x^2+1)/x,x) -> 1-1/x^2 ] | Result: [-1/x^2+1] | Time taken: 0.491100ms | Description: Derivative and quotient simplification
+397. [P] [ derivative(ln(x^2),x) -> 2/x ] | Time taken: 0.051100ms | Description: Derivative and logarithm simplification
+398. [P] [ derivative(ln(x^2+1),x) -> 2x/(x^2+1) ] | Result: [(2x)/(x^2+1)] | Time taken: 0.143200ms | Description: Derivative and polynomial logarithm
+399. [P] [ derivative(sin(2x+1),x) -> 2cos(2x+1) ] | Time taken: 0.208400ms | Description: Derivative and linear chain rule
+400. [P] [ derivative(cos(3x^2),x) -> -6x*sin(3x^2) ] | Time taken: 0.242400ms | Description: Derivative and nonlinear chain rule
+401. [P] [ derivative(sin(x)*cos(x),x) -> cos(x)^2-sin(x)^2 ] | Result: [2cos(x)^2-1] | Time taken: 0.304500ms | Description: Derivative of trigonometric product
+402. [P] [ (x^2 - x^2) + 3x^2(x^0 + 4) - 15x^2 -> 0 ] | Time taken: 0.364900ms | Description: Legacy test case 1
+403. [P] [ 1 / 2x / 3x^2 / (1 / 4x) -> 2/(3x^2) ] | Time taken: 0.264400ms | Description: Legacy test case 2
+404. [P] [ (2x^2)^3^2 - 512x^18 -> 0 ] | Time taken: 0.178300ms | Description: Legacy test case 3
+405. [P] [ sin(x) / cos(x) -x ^ 0 * sin(x) / cos(x) -> 0 ] | Time taken: 0.058300ms | Description: Legacy test case 4
+406. [P] [ x - -2x^2 - (3x^2 - -x) -> -x^2 ] | Time taken: 0.344700ms | Description: Legacy test case 5
+407. [P] [ x+(x+(x+(x+(x+(x+(x+(x+(x+(x+(x+(x+(x+(x+(x+(x+(x+x)))))))))))))))) -> 18x ] | Time taken: 0.075600ms | Description: Deeply nested right-associative flattening stress test
+408. [P] [ -(-(-(-(-(-(-(-(-(-(-(-(-(-(x)))))))))))))) -> x ] | Time taken: 0.032100ms | Description: Extreme deep unary negation traversal
+409. [P] [ (-1)^(2/6) -> (-1)^(1/3) ] | Result: [root(-1,3)] | Time taken: 0.076300ms | Description: Rational exponent reduction with negative base boundary
+410. [P] [ derivative((x / y) / (y / x), x) -> 2x*y^-2 + -2x^2*y^-3*derivative(y,x) ] | Result: [(-2x^2*derivative(y,x))/y^3+(2x)/y^2] | Time taken: 1.542600ms | Description: Cyclic rational expansion termination test
+
+'Cannonize Test' success: 410 / 410 (100%)
+
+1. [P] [ x^2 + x^3 -> -x^2 - x^3 ] | Result: [-x^3-x^2] | Time taken: 0.599400ms | Description: Inverse with respect to addition of expression
+2. [P] [ 5*x*y -> 1/5 * 1/x * 1/y ] | Result: [1/(5x*y)] | Time taken: 0.176400ms | Description: Inverse with respect to multiplication of expression
+3. [P] [ x^2 + x^3 -> -x^2 - x^3 ] | Result: [-x^3-x^2] | Time taken: 0.555600ms | Description: Inverse with respect to addition of expression
+4. [P] [ x^2 - x^3 -> -x^2 + x^3 ] | Result: [x^3-x^2] | Time taken: 0.553500ms | Description: Inverse with respect to subtraction of expression
+5. [P] [ 3*x^2 + 2*x + 5 -> -3*x^2 - 2*x - 5 ] | Result: [-3x^2-2x-5] | Time taken: 0.687500ms | Description: Inverse with respect to addition of multi-term polynomial
+6. [P] [ sin(x) + cos(y) -> -sin(x) - cos(y) ] | Result: [-cos(y)-sin(x)] | Time taken: 0.150100ms | Description: Inverse with respect to addition of transcendental terms
+7. [P] [ x / y -> y / x ] | Result: [y/x] | Time taken: 0.095900ms | Description: Inverse with respect to division
+8. [P] [ -4 * z -> -1/4 * 1/z ] | Result: [-1/(4z)] | Time taken: 0.157200ms | Description: Inverse with respect to multiplication with negative coefficient
+9. [P] [ a / b / c -> b * c / a ] | Result: [(b*c)/a] | Time taken: 0.194300ms | Description: Inverse with respect to chained division
+10. [P] [ (x + 2) * (y - 3) -> 1/(x + 2) * 1/(y - 3) ] | Result: [1/((x+2)*(y-3))] | Time taken: 0.517600ms | Description: Inverse with respect to multiplication of grouped terms
+11. [P] [ (x + y) / (z + 1) -> (z + 1) / (x + y) ] | Result: [z/(x+y)+1/(x+y)] | Time taken: 0.493200ms | Description: Inverse of grouped rational expression
+12. [P] [ 3 * (x^2 + x) -> 1/3 * 1/(x^2 + x) ] | Result: [1/(3(x^2+x))] | Time taken: 0.804500ms | Description: Inverse of constant multiplied by polynomial group
+13. [P] [ (x + 1)^2 * y -> (x + 1)^-2 * 1/y ] | Result: [1/(y*(x+1)^2)] | Time taken: 0.864600ms | Description: Inverse of multiplication involving power groups
+14. [P] [ (a * b) + (c * d) -> -(a * b) - (c * d) ] | Result: [-a*b-c*d] | Time taken: 0.305100ms | Description: Inverse of addition of products
+15. [P] [ (-2 * x * y) + z -> (2 * x * y) - z ] | Result: [2x*y-z] | Time taken: 0.345100ms | Description: Inverse of addition with a negative product term
+16. [P] [ (a / b) - (c / d) -> -(a / b) + (c / d) ] | Result: [-a/b+c/d] | Time taken: 0.543400ms | Description: Inverse of subtraction of fractions
+17. [P] [ ln(x) + exp(y) -> -ln(x) - exp(y) ] | Result: [-e^y-ln(x)] | Time taken: 0.165500ms | Description: Inverse of addition with functional children
+18. [P] [ (a / b) - (c / d) -> -(a / b) + (c / d) ] | Result: [-a/b+c/d] | Time taken: 0.370100ms | Description: Inverse of subtraction of fractional terms
+19. [P] [ (-5 * a * b) + (c * d) -> (5 * a * b) - (c * d) ] | Result: [5a*b-c*d] | Time taken: 0.437000ms | Description: Inverse of addition with a negative leading term
+20. [P] [ (x + y) / (z + 1) -> (z + 1) / (x + y) ] | Result: [z/(x+y)+1/(x+y)] | Time taken: 0.482900ms | Description: Inverse of division with grouped polynomial terms
+21. [P] [ 3 * (x^2 + x) -> 1/3 * 1/(x^2 + x) ] | Result: [1/(3(x^2+x))] | Time taken: 0.749200ms | Description: Inverse of multiplication with an internal addition cluster
+22. [P] [ (x + 1)^2 * y -> (x + 1)^-2 * 1/y ] | Result: [1/(y*(x+1)^2)] | Time taken: 0.822500ms | Description: Inverse of multiplication with an exponential group child
+23. [P] [ x ^ y -> NULL ] | Time taken: 0.001100ms | Description: Exponentiation lacks a two-sided identity element
+24. [P] [ x ^ (i / 2) -> NULL ] | Time taken: 0.002300ms | Description: Complex fractional power safely rejects inversion
+
+'Inverse Test' success: 24 / 24 (100%)
+
+1. [P] [ x y + x z -> x(y+z) ] | Result: [x*(y+z)] | Time taken: 0.161200ms | Description: basic variable extraction from two terms
+2. [P] [ a b c - a b d -> a b (c - d) ] | Result: [a*b*(c-d)] | Time taken: 0.293000ms | Description: variable extraction leaving a difference
+3. [P] [ x^2 + x -> x*(x + 1) ] | Result: [x*(x+1)] | Time taken: 0.093500ms | Description: extracting a variable from an implicit power of 1
+4. [P] [ y^5 - y^3 -> y^3*(y-1)*(y+1) ] | Time taken: 0.513400ms | Description: extracting a lower explicit power leaving a polynomial
+5. [P] [ 6x + 9y -> 3(2x + 3y) ] | Result: [3(2x+3y)] | Time taken: 0.367400ms | Description: integer coefficient extraction
+6. [P] [ 4x y - 2x -> 2x(2y - 1) ] | Result: [2x*(2y-1)] | Time taken: 0.257200ms | Description: variable and integer coefficient extraction
+7. [P] [ (1/2)x + (1/4)y -> (1/4)(2x+y) ] | Result: [(2x+y)/4] | Time taken: 0.329300ms | Description: Rational fraction extraction clearing internal denominators
+8. [P] [ (3/2)x^2 + 6x -> (3/2)x(x + 4) ] | Result: [(3x*(x+4))/2] | Time taken: 0.214800ms | Description: Mixed rational coefficient and variable power extraction
+9. [P] [ (x + 1)^2 * y + (x + 1)^3 * z -> (x + 1)^2 * (z(x+1)+y) ] | Result: [(x+1)^2*(z*(x+1)+y)] | Time taken: 0.541000ms | Description: Factoring out a composite base in nonstandard order
+10. [P] [ (a + b) * x + (a + b) * y -> (a + b) * (x + y) ] | Result: [(a+b)*(x+y)] | Time taken: 0.250900ms | Description: leaving monomials
+11. [P] [ (x^2 + 1)^3 - (x^2 + 1)^2 -> x^2*(x^2+1)^2 ] | Time taken: 0.577400ms | Description: Composite base extraction leaving an unsimplified internal constant difference
+12. [P] [ x^(n + 1) + x^n -> x^n * (x + 1) ] | Result: [(x+1)*x^n] | Time taken: 0.165000ms | Description: Symbolic exponent extraction using linear delta subtraction
+13. [P] [ y^(2 * n + 5) - y^(2 * n - 3) -> (y-1)*(y+1)*(y^2+1)*(y^4+1)*y^(2n-3) ] | Time taken: 3.231400ms | Description: Symbolic linear offset extraction opening root discovery
+14. [P] [ x^a * y + x^a * z -> x^a * (y + z) ] | Result: [(y+z)*x^a] | Time taken: 0.174600ms | Description: Factoring out a purely symbolic power term
+15. [P] [ x^3 * y^3 + x^2 * y^4 + x^5 * y^2 -> x^2 * y^2 * (x * y + y^2 + x^3) ] | Result: [x^2*y^2*(x^3+y^2+x*y)] | Time taken: 2.169200ms | Description: Three-term sequential variable extraction
+16. [P] [ 12 * x^2 * y^2 + 18 * x * z + 6 -> 6 * (2 * x^2 * y^2 + 3 * x * z + 1) ] | Result: [6(2x^2*y^2+3x*z+1)] | Time taken: 8.895300ms | Description: Complete variable evacuation leading to a trailing constant of 1
+17. [P] [ (4/3) * x^n * (y + 1)^2 + (8/9) * x^(n + 2) * (y + 1) -> (4/9) * x^n * (y + 1) * (3(y+1)+ 2 * x^2) ] | Result: [(4(y+1)*(3(y+1)+2x^2)*x^n)/9] | Time taken: 2.766800ms | Description: Extreme structural integration of fractions, symbolic exponents, and composite bases
+18. [P] [ x + y + z -> 1 * (x + y + z) ] | Result: [x+y+z] | Time taken: 0.157800ms | Description: Completely coprime addition expression leaves everything inside
+19. [P] [ x^a + x^b -> 1 * (x^a + x^b) ] | Result: [x^a+x^b] | Time taken: 0.076000ms | Description: Unresolvable symbolic exponent difference falls back to a GCD of 1
+20. [P] [ x^x * y + x^y * z -> 1 * (x^x * y + x^y * z) ] | Result: [y*x^x+z*x^y] | Time taken: 0.309300ms | Description: Boundary check for mismatched x^x and x^y bases preventing extraction
+21. [P] [ x^(n + 3) * y^(m + 1) + x^(n + 1) * y^(m + 2) -> x^(n + 1) * y^(m + 1) * (x^2 + y) ] | Result: [(x^2+y)*x^(n+1)*y^(m+1)] | Time taken: 2.200300ms | Description: Basic multi-variable symbolic exponent tracking
+22. [P] [ a^(3 * n - 1) * b^(2 * m + 4) - a^(3 * n - 5) * b^(2 * m - 1) -> (b^5 * a^4 + -1) * a^(3 * n - 5) * b^(2 * m - 1) ] | Result: [(a^4*b^5-1)*a^(3n-5)*b^(2m-1)] | Time taken: 2.923100ms | Description: Intersecting positive and negative symbolic loops
+23. [P] [ a^(2x) - a^x -> a^x(a^x-1) ] | Result: [(a^x-1)*a^x] | Time taken: 0.224200ms | Description: Factor out exponent multiple
+24. [P] [ (1/3) * x^2 + (1/6) * x + (5/12) -> (1/12) * (4 * x^2 + 2 * x + 5) ] | Result: [(4x^2+2x+5)/12] | Time taken: 1.656300ms | Description: Three-term rational fraction extraction
+25. [P] [ (5/2) * x^n - (15/4) * x^(n + 1) -> (5/4) * (-3 * x + 2) * x^n ] | Result: [(5(-3x+2)*x^n)/4] | Time taken: 0.531900ms | Description: Mixed rational coefficient and symbolic power extraction
+26. [P] [ (x + y)^5 + (x + y)^4 -> (x + y + 1) * (x + y)^4 ] | Result: [(x+y)^4*(x+y+1)] | Time taken: 0.414900ms | Description: Naked composite base extraction leaving trailing constants
+27. [P] [ (x + 1)^2 * y + (x - 1)^3 * z -> y * (x + 1)^2 + z * (x - 1)^3 ] | Result: [y*(x+1)^2+z*(x-1)^3] | Time taken: 0.719500ms | Description: Mismatched composite bases testing coprime limits
+28. [P] [ (x^2 + 2 * x + 1)^3 * y - (x^2 + 2 * x + 1)^2 * z -> (x+1)^4*(y*(x+1)^2-z) ] | Time taken: 3.296500ms | Description: Multi-nested composite block extraction
+29. [P] [ a * b * c * d + a * b * c + a * b + a -> a * (b * c * d + b * c + b + 1) ] | Result: [a*(b+b*c+b*c*d+1)] | Time taken: 1.601600ms | Description: Four-term sequential variable evacuation
+30. [P] [ x^3 * y^2 * z + x^2 * y^3 * z^2 + x^4 * y * z^3 -> x^2 * y * z * (x * y + y^2 * z + x^2 * z^2) ] | Result: [y*z*x^2*(z*y^2+x^2*z^2+x*y)] | Time taken: 13.120500ms | Description: Interleaved variables forcing extensive sorting
+31. [P] [ (2/3) * x^n * (a + b)^3 + (4/9) * x^(n + 1) * (a + b)^2 -> (2/9)(b+a)^2*(3(b+a)+2x)*x^n ] | Result: [(2(a+b)^2*(3(a+b)+2x)*x^n)/9] | Time taken: 1.439000ms | Description: Fractional multi-factoring
+32. [P] [ -3x - 6y -> 3(-x -2y) ] | Result: [3(-x-2y)] | Time taken: 0.412500ms | Description: Sign factorization, always pick absolute value
+33. [P] [ x^a * y^b + x^(a + 2) * y^(b - 1) -> (y + x^2) * x^a * y^(b - 1) ] | Result: [(x^2+y)*x^a*y^(b-1)] | Time taken: 1.840500ms | Description: Purely symbolic variable-based powers without coefficients
+34. [P] [ (x^2)^n + (x^2)^(n + 1) -> (x^2 + 1) * (x^2)^n ] | Result: [(x^2+1)*x^(2n)] | Time taken: 0.700000ms | Description: Base matching where base itself is a power
+35. [P] [ (6/5) * a^n * b^m * (x + 1)^2 + (9/10) * a^(n + 1) * b^(m - 1) * (x + 1) -> (3/10)(x+1)*(4b*(x+1)+3a)*a^n*b^(m-1) ] | Result: [(3(x+1)*(4b*(x+1)+3a)*a^n*b^(m-1))/10] | Time taken: 1.549500ms | Description: structural breakdown
+36. [P] [ x^(2 * n + 1) * y^(3 * m) + x^(2 * n - 1) * y^(3 * m + 2) -> x^(2 * n - 1) * y^(3 * m) * (x^2 + y^2) ] | Result: [(x^2+y^2)*x^(2n-1)*y^(3m)] | Time taken: 2.696800ms | Description: Simultaneous double variable offset crossover extraction
+37. [P] [ (3/5) * x^3 + (6/25) * x^2 + (9/10) * x -> (3/50)x * (10 * x^2 + 4 * x + 15) ] | Result: [(3x*(10x^2+4x+15))/50] | Time taken: 1.573200ms | Description: Three term fractional extraction with large coprimality scaling
+38. [P] [ (x^2 + y^2)^4 + (x^2 + y^2)^3 * z -> (x^2 + y^2 + z) * (x^2 + y^2)^3 ] | Result: [(x^2+y^2)^3*(x^2+y^2+z)] | Time taken: 7.229800ms | Description: Composite quadratic base extraction leaving a trailing variable sum
+39. [P] [ (a + b + c)^3 * x + (a + b + c)^2 * y + (a + b + c) * z -> (a+b+c)*((a+b+c)^2*x+(a+b+c)y+z) ] | Result: [(a+b+c)*(x*(a+b+c)^2+y*(a+b+c)+z)] | Time taken: 6.879200ms | Description: Multi term cascading evaluation of deeply nested multi node bases
+40. [P] [ a * b * c * d * e + a * b * c * d + a * b * c + a * b + a -> a * (b * c * d * e + b * c * d + b * c + b + 1) ] | Result: [a*(b+b*c+e*b*c*d+b*c*d+1)] | Time taken: 2.407400ms | Description: Five term deep sequential variable extraction
+41. [P] [ x^5 * y^4 * z^3 + x^4 * y^5 * z^2 + x^3 * y^6 * z^4 -> x^3 * y^4 * z^2 * (x^2 * z + x * y + y^2 * z^2) ] | Result: [z^2*x^3*y^4*(z*x^2+y^2*z^2+x*y)] | Time taken: 12.734200ms | Description: Three term wide variable power scanning and intersection
+42. [P] [ (3/4) * x^n * (a - b)^2 - (9/16) * x^(n + 1) * (a - b) -> (3/16)(-b+a)*(4(-b+a)-3x)*x^n ] | Result: [(3(a-b)*(4(a-b)-3x)*x^n)/16] | Time taken: 1.790400ms | Description: Complete structural unification challenge with distributed negative components
+43. [P] [ -5 * x - 10 * y - 15 * z -> 5 * (-3 * z + -2 * y + -1 * x) ] | Result: [5(-x-2y-3z)] | Time taken: 0.966800ms | Description: Three term negative integer complete sign matching enforcement
+44. [P] [ x^a * y^b * z^c + x^(a + 1) * y^(b + 1) * z^(c + 1) -> (x * y * z + 1) * x^a * y^b * z^c ] | Result: [(x*y*z+1)*x^a*y^b*z^c] | Time taken: 0.892100ms | Description: Three variable purely symbolic exponent offset extraction
+45. [P] [ (x^3)^n + (x^3)^(n + 2) -> (x^6 + 1) * (x^3)^n ] | Result: [(x^6+1)*x^(3n)] | Time taken: 0.638900ms | Description: Nested base evaluation where inner token is a cubic power
+46. [P] [ (10/3) * a^n * b^m * (x + 2)^3 - (5/6) * a^(n + 2) * b^(m - 1) * (x + 2)^2 -> (5/6)(x+2)^2*(4b*(x+2)-a^2)*a^n*b^(m-1) ] | Result: [(5(x+2)^2*(4b*(x+2)-a^2)*a^n*b^(m-1))/6] | Time taken: 3.931900ms | Description: Complete stress limits integration spanning every architectural capability
+47. [P] [ a^(n + 2) * b^n - a^n * b^(n + 2) -> (a+b)*(a-b)*a^n*b^n ] | Result: [(a-b)*(a+b)*a^n*b^n] | Time taken: 1.070600ms | Description: Symmetric variable exponent difference leaving a difference of squares
+48. [P] [ (3/5) * x^3 + (6/25) * x^2 + (9/10) * x -> (3/50)x*(10x^2+4x+15) ] | Result: [(3x*(10x^2+4x+15))/50] | Time taken: 1.655200ms | Description: Three term fractional extraction with large coprimality scaling
+49. [P] [ (x + 2)^2 * y^2 - (x + 2)^2 * z^2 -> (x+2)^2*(z+y)*(y-z) ] | Result: [(x+2)^2*(y-z)*(y+z)] | Time taken: 1.004800ms | Description: Complete composite evacuation leading to an internal difference of squares
+50. [P] [ a * b * c * d * e + a * b * c * d + a * b * c + a * b + a -> a * (b * c * d * e + b * c * d + b * c + b + 1) ] | Result: [a*(b+b*c+e*b*c*d+b*c*d+1)] | Time taken: 2.379700ms | Description: Five term deep sequential variable extraction
+51. [P] [ x^5 * y^4 * z^3 + x^4 * y^5 * z^2 + x^3 * y^6 * z^4 -> x^3 * y^4 * z^2 * (x^2 * z + x * y + y^2 * z^2) ] | Result: [z^2*x^3*y^4*(z*x^2+y^2*z^2+x*y)] | Time taken: 12.535500ms | Description: Three term wide variable power scanning and intersection
+52. [P] [ -5 * x - 10 * y - 15 * z -> 5 * (-3 * z + -2 * y + -1 * x) ] | Result: [5(-x-2y-3z)] | Time taken: 0.871700ms | Description: Three term negative integer complete sign matching enforcement
+53. [P] [ x^a * y^b * z^c + x^(a + 1) * y^(b + 1) * z^(c + 1) -> (x * y * z + 1) * x^a * y^b * z^c ] | Result: [(x*y*z+1)*x^a*y^b*z^c] | Time taken: 0.843400ms | Description: Three variable purely symbolic exponent offset extraction
+54. [P] [ (x^3)^n + (x^3)^(n + 2) -> (x^6 + 1) * (x^3)^n ] | Result: [(x^6+1)*x^(3n)] | Time taken: 0.584300ms | Description: Nested base evaluation where inner token is a cubic power
+55. [P] [ x^2+2x+1 -> (x+1)^2 ] | Time taken: 0.245700ms | Description: Repeated quadratic
+56. [P] [ x^2+2x-3 -> (x+3)(x-1) ] | Result: [(x-1)*(x+3)] | Time taken: 0.659600ms | Description: Quadratic formula
+57. [P] [ 5x^2+10x-15 -> 5(x+3)(x-1) ] | Result: [5(x-1)*(x+3)] | Time taken: 0.660700ms | Description: Quadratic formula
+58. [P] [ 15x^2+19x+6 -> (3x+2)*(5x+3) ] | Time taken: 1.292600ms | Description: Quadratic formula
+59. [P] [ a^2-b^2 -> (a+b)(a-b) ] | Result: [(a-b)*(a+b)] | Time taken: 0.755200ms | Description: Difference of squares
+60. [P] [ a^2 +2*a*b+b^2 -> (a+b)^2 ] | Time taken: 0.775800ms | Description: Square of sum
+61. [P] [ a^2 -2*a*b+b^2 -> (a-b)^2 ] | Time taken: 0.857000ms | Description: Square of difference
+62. [P] [ a^2*x^2+b^2+2a*b*x -> (a*x+b)^2 ] | Result: [(b+a*x)^2] | Time taken: 1.753100ms | Description: Square of binomial with x
+63. [P] [ a^5*x^5+b^5+5b*a^4*x^4+5a*x*b^4+10b^2*a^3*x^3+10a^2*x^2*b^3 -> (a*x+b)^5 ] | Result: [(b+a*x)^5] | Time taken: 15.372000ms | Description: general linear factor raised to the 5
+64. [P] [ c^3*a^5*x^8+5b*c^3*a^4*x^7+3d*c^2*a^5*x^7+15b*d*c^2*a^4*x^6+10b^2*a^3*c^3*x^6+3c*d^2*a^5*x^6+30d*b^2*c^2*a^3*x^5+15b*c*d^2*a^4*x^5+10a^2*b^3*c^3*x^5+d^3*a^5*x^5+3d*c^2*x^2*b^5+3c*x*d^2*b^5+c^3*x^3*b^5+d^3*b^5+30d*a^2*c^2*b^3*x^4+30c*b^2*d^2*a^3*x^4+5b*d^3*a^4*x^4+5a*c^3*b^4*x^4+15a*d*c^2*x^3*b^4+15a*c*d^2*x^2*b^4+5a*x*d^3*b^4+30c*a^2*d^2*b^3*x^3+10b^2*a^3*d^3*x^3+10a^2*x^2*b^3*d^3 -> (a*x+b)^5*(c*x+d)^3 ] | Result: [(b+a*x)^5*(d+c*x)^3] | Time taken: 92.815700ms | Description: general linear factor raised to the 5 with another general factor raised to the 3
+65. [P] [ 9x^2-24x+16 -> (3x-4)^2 ] | Time taken: 0.660400ms | Description: double factoring
+66. [P] [ x^5-8x^4+24x^3-34x^2+23x-6 -> (x-1)^3*(x-2)*(x-3) ] | Result: [(x-3)*(x-2)*(x-1)^3] | Time taken: 4.028600ms | Description: repeated linear plus quadratic remainder
+67. [P] [ x^4+2x^2*y+y^2 -> (x^2+y)^2 ] | Time taken: 1.905400ms | Description: lower-degree base selection
+68. [P] [ x^3+3x^2+2x+6 -> (x+3)(x^2+2) ] | Result: [(x+3)*(x^2+2)] | Time taken: 0.726900ms | Description: factor by grouping
+69. [P] [ 12x^3+2x^2-30x-5 -> (6x+1)(2x^2-5) ] | Result: [(6x+1)*(2x^2-5)] | Time taken: 3.233900ms | Description: factor by grouping
+70. [P] [ a^n*x^2-4a^n+b^m*x^2-4b^m -> (a^n+b^m)*(x-2)*(x+2) ] | Result: [(x-2)*(x+2)*(a^n+b^m)] | Time taken: 1.216300ms | Description: Symbolic GCD plus quadratic formula hand-off
+71. [P] [ x^2 - 2 -> (x-2^(1/2))*(x+2^(1/2)) ] | Result: [(x-sqrt(2))*(x+sqrt(2))] | Time taken: 1.853400ms | Description: Simple irrational difference of squares
+72. [P] [ x^2 + 4*x + 1 -> (x+2-3^(1/2))*(x+2+3^(1/2)) ] | Result: [(x-sqrt(3)+2)*(x+sqrt(3)+2)] | Time taken: 3.083700ms | Description: Monic quadratic with shifted irrational roots
+73. [P] [ 2*x^2 + 6*x + 1 -> (1/2)*(2*x+3-7^(1/2))*(2*x+3+7^(1/2)) ] | Result: [((2x-sqrt(7)+3)*(2x+sqrt(7)+3))/2] | Time taken: 5.474200ms | Description: Non-monic quadratic with irrational roots
+74. [P] [ (5/6)*x^2 + (5/3)*x - (5/12) -> (5/24)*(2*x+2-6^(1/2))*(2*x+2+6^(1/2)) ] | Result: [(5(2x-sqrt(6)+2)*(2x+sqrt(6)+2))/24] | Time taken: 5.240500ms | Description: Rational prefactor clearing before radical quadratic split
+75. [P] [ (3/5)*x^(n + 2) + (6/5)*x^(n + 1) - (3/10)*x^n -> (3/20)*x^n*(2*x+2-6^(1/2))*(2*x+2+6^(1/2)) ] | Result: [(3(2x-sqrt(6)+2)*(2x+sqrt(6)+2)*x^n)/20] | Time taken: 5.654800ms | Description: Symbolic exponent shift + fractional clearing + radical roots
+76. [P] [ x^4+1 -> x^4+1 ] | Time taken: 0.117700ms | Description: irreducable over R
+77. [P] [ x^3-2 -> x^3-2 ] | Time taken: 0.109000ms | Description: irreducable reducable over R
+78. [P] [ x^2 - y -> (x-y^(1/2))*(x+y^(1/2)) ] | Result: [(x-sqrt(y))*(x+sqrt(y))] | Time taken: 1.390700ms | Description: Symbolic radical difference of squares
+79. [P] [ a*x^2 - b -> a*(x-a^(-1/2)*b^(1/2))*(x+a^(-1/2)*b^(1/2)) ] | Result: [a*(x-sqrt(b)/sqrt(a))*(x+sqrt(b)/sqrt(a))] | Time taken: 3.633300ms | Description: Non-monic symbolic radical split
+80. [P] [ x^2 + 2*a*x + a^2 - b -> (x+a-b^(1/2))*(x+a+b^(1/2)) ] | Result: [(a+x-sqrt(b))*(a+x+sqrt(b))] | Time taken: 3.972800ms | Description: Shifted symbolic radical quadratic
+81. [P] [ x^4 - 4*x^2 + 4 -> (x-2^(1/2))^2*(x+2^(1/2))^2 ] | Result: [(x-sqrt(2))^2*(x+sqrt(2))^2] | Time taken: 3.464900ms | Description: repeated irreducible quadratic over Q split over R
+82. [P] [ (x^2 + 2*x - 1)^2 * (x^2 - 5) -> (x+1-2^(1/2))^2*(x+1+2^(1/2))^2*(x-5^(1/2))*(x+5^(1/2)) ] | Result: [(x-sqrt(5))*(x+sqrt(5))*(x-sqrt(2)+1)^2*(x+sqrt(2)+1)^2] | Time taken: 5.768100ms | Description: mixed powers of irrational quadratics
+83. [P] [ x^2 + 4*x + 13 -> x^2+4*x+13 ] | Result: [x^2+4x+13] | Time taken: 0.745900ms | Description: Irreducible over R stays unfactored when complex = false
+84. [P] [ (x^2 + 1)^2 * (x^2 - 2) -> (x^2+1)^2*(x-2^(1/2))*(x+2^(1/2)) ] | Result: [(x-sqrt(2))*(x+sqrt(2))*(x^2+1)^2] | Time taken: 2.606200ms | Description: extracts complex quadratic power while splitting real quadratic
+85. [P] [ x^6+3x^4+3x^2+1 -> (x^2+1)^3 ] | Time taken: 1.049100ms | Description: Degree substitution but not complex, so disallows quadratic formula 
+86. [P] [ x^20+10x^18+45x^16+120x^14+210x^12+252x^10+210x^8+120x^6+45x^4+10x^2+1 -> (x^2+1)^10 ] | Time taken: 7.554300ms | Description: Higher degree substitution but not complex, so disallows quadratic formula 
+87. [P] [ 5184z*x^2*derivative(z,x)+4320x*y*z*derivative(z,x)+3888x*z^2*derivative(z,x)+2592x*z*derivative(z,x)+2592x^2*derivative(z,x)+2160y*x^2*derivative(z,x)+2160x*y*derivative(z,x)+1728x^3*derivative(z,x)+1620y*z^2*derivative(z,x)+1080y*z*derivative(z,x)+900z*y^2*derivative(z,x)+900x*y^2*derivative(z,x)+864z^3*derivative(z,x)+648z^2*derivative(z,x)+450y^2*derivative(z,x)+125y^3*derivative(z,x)+2160z*x^2*derivative(y,x)+2160x*z^2*derivative(y,x)+2160x*z*derivative(y,x)+2160x^2*derivative(y,x)+1800x*y*z*derivative(y,x)+1800x*y*derivative(y,x)+900y*z^2*derivative(y,x)+900y*z*derivative(y,x)+540z^3*derivative(y,x)+540z^2*derivative(y,x)+375z*y^2*derivative(y,x)+375y^2*derivative(y,x)+1296z^3+5184x*z^2+2160y*z^2+1296z^2+900z*y^2+900y^2+5184z*x^2+5184x^2+5184x*z+4320x*y*z+2160y*z+4320x*y -> (6z+5y+12x)^2*(24z*derivative(z,x)+18*derivative(z,x)+12x*derivative(z,x)+5y*derivative(z,x)+15(z+1)*derivative(y,x)+36z+36) ] | Result: [(12x+5y+6z)^2*(15(z+1)*derivative(y,x)+24z*derivative(z,x)+18derivative(z,x)+12x*derivative(z,x)+5y*derivative(z,x)+36z+36)] | Time taken: 235.658700ms | Description: implicit differentiation factoring from expanded
+88. [P] [ x^2 + 9 -> (x-3*i)*(x+3*i) ] | Result: [(-3i+x)*(3i+x)] | Time taken: 0.922200ms | Description: Pure imaginary conjugate roots
+89. [P] [ 4*x^2 + 25 -> (2*x-5*i)*(2*x+5*i) ] | Result: [(-5i+2x)*(5i+2x)] | Time taken: 1.543300ms | Description: Non-monic pure imaginary conjugate roots
+90. [P] [ x^2 + 2*x + 5 -> (x+1-2*i)*(x+1+2*i) ] | Result: [(-2i+x+1)*(2i+x+1)] | Time taken: 1.278400ms | Description: Shifted Gaussian integer complex roots
+91. [P] [ x^2 - 4*x + 7 -> (x-2-3^(1/2)*i)*(x-2+3^(1/2)*i) ] | Result: [(-sqrt(3)*i+x-2)*(sqrt(3)*i+x-2)] | Time taken: 2.380900ms | Description: Complex roots with irrational imaginary part
+92. [P] [ (2/3)*x^2 + (4/3)*x + (10/3) -> (2/3)*(x+1-2*i)*(x+1+2*i) ] | Result: [(2(-2i+x+1)*(2i+x+1))/3] | Time taken: 1.429600ms | Description: Fractional prefactor evacuation with complex roots
+93. [P] [ 9*x^2 + 6*x + 5 -> (3*x+1-2*i)*(3*x+1+2*i) ] | Result: [(-2i+3x+1)*(2i+3x+1)] | Time taken: 2.385000ms | Description: Non-monic perfect-square imaginary discriminant
+94. [P] [ x^4 + 2*x^2 + 1 -> (x-i)^2*(x+i)^2 ] | Result: [(-i+x)^2*(i+x)^2] | Time taken: 0.958000ms | Description: repeated complex quadratic split into conjugate powers
+95. [P] [ x^4 + 8*x^2 + 16 -> (x-2*i)^2*(x+2*i)^2 ] | Result: [(-2i+x)^2*(2i+x)^2] | Time taken: 1.477100ms | Description: repeated x^2 + 4 split over C
+96. [P] [ (x^2 + 2*x + 2)^3 * (x^2 - 4*x + 13) -> (x+1-i)^3*(x+1+i)^3*(x-2-3*i)*(x-2+3*i) ] | Result: [(-3i+x-2)*(-i+x+1)^3*(i+x+1)^3*(3i+x-2)] | Time taken: 2.927700ms | Description: mixed multiplicities of complex quadratics
+97. [P] [ x^6 - 2*x^4 - 7*x^2 - 4 -> (x-i)^2*(x+i)^2*(x-2)*(x+2) ] | Result: [(-i+x)^2*(i+x)^2*(x-2)*(x+2)] | Time taken: 3.005200ms | Description: complex quadratic power + real rational quadratic
+98. [P] [ (3/4)*x^(n + 2) + (3/4)*x^n -> (3/4)*x^n*(x-i)*(x+i) ] | Result: [(3(-i+x)*(i+x)*x^n)/4] | Time taken: 0.846800ms | Description: Symbolic exponent extraction + complex conjugate split
+99. [P] [ x^6+3x^4+3x^2+1 -> (x-i)^3*(x+i)^3 ] | Result: [(-i+x)^3*(i+x)^3] | Time taken: 2.186900ms | Description: Degree substitution but complex allows quadratic formula this time
+100. [P] [ x^20+10x^18+45x^16+120x^14+210x^12+252x^10+210x^8+120x^6+45x^4+10x^2+1 -> (x+i)^10*(x-i)^10 ] | Result: [(-i+x)^10*(i+x)^10] | Time taken: 9.389400ms | Description: Higher degree substitution but complex allows quadratic formula this time 
+
+'Factorizer Test' success: 100 / 100 (100%)
+
+

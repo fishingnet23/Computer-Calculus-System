@@ -4,14 +4,14 @@ namespace AST
 NodePtr AlgebraExpression::parseTokens(const vector<Token> &tokens)
 {
     Parser parser(tokens);
-    return parser.buildAST();
+    return parser.buildAST(this->context);
 }
-AlgebraExpression::AlgebraExpression(const vector<Token> &tokens)
+AlgebraExpression::AlgebraExpression(const vector<Token> &tokens, const NodeContext& context):context(context)
 {
     buildFrom(tokens);
 }
 
-AlgebraExpression::AlgebraExpression(const std::string &src)
+AlgebraExpression::AlgebraExpression(const std::string &src, const NodeContext& context):context(context)
 {
     buildFrom(src);
 }
@@ -35,7 +35,7 @@ NodePtr AlgebraExpression::findVariableNode(const std::string &variableName)
     {
         for (const auto &arg : op->getArguments())
         {
-            auto foundNode = AlgebraExpression(arg).findVariableNode(variableName);
+            auto foundNode = AlgebraExpression(arg,context).findVariableNode(variableName);
             if (foundNode)
                 return foundNode;
         }

@@ -9,7 +9,7 @@ public:
     Root():SyntaxFluff({OpProperty::RIGHT_ASSOCIATIVE}){}
 
 
-    virtual OpPtr clean(const vector<NodePtr>& args) override;
+    virtual OpPtr clean(const vector<NodePtr>& args, NodeFactory& factory) const override;
 
     virtual std::string toString(const vector<NodePtr>& args) const override
     {

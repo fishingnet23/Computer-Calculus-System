@@ -1,5 +1,6 @@
 #pragma once
-#include <unordered_set>
+#include <vector>
+#include <memory_resource>
 #include <boost/multiprecision/cpp_int.hpp>
 #include <boost/multiprecision/cpp_dec_float.hpp>
 
@@ -30,31 +31,8 @@ class Config
 {
 public:
     static const bool DEBUG_MODE = false;
+    static const bool LOG_TESTS = true;
     static constexpr int MAX_FIXED_POINT_ITERATIONS = 100;
-
-
-    // 256 digits of accuracy
-    static auto& getConstantMap() {
-        static std::unordered_map<std::string,InfFloat> instance = {
-            {"pi",InfFloat("3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679821480865132823066470938446095505822317253594081284811174502841027019385211055596446229489549303819644288109756659334461284756482337867831652712019091456486")},
-            {"e",  InfFloat("2.7182818284590452353602874713526624977572470936999595749669676277240766303535475945713821785251664274274663919320030599218174135966290435729003342952605956307381323286279434907632338298807531952510190115738341879307021540891499348841675092447614606680822648")},
-            {"phi", InfFloat("1.6180339887498948482045868343656381177203091798057628621354486227052604628189024497072072041893911374847540880753868917521266338622235369317931800607667263544333890865959395829056383226613199282902678806752087668925017116962070322210432162695486262963136144")}
-        };
-
-        return instance;
-    }
-
-    static auto& getDummySymbols()
-    {
-        static std::unordered_set<std::string> instance = {"i"};
-        return instance;
-    }
-
-    static bool isConstant(const std::string& str)
-    {
-        auto it = getConstantMap().find(str);
-        return it!=getConstantMap().end();
-    }
 
     struct FactoringSettings
     {
@@ -92,5 +70,5 @@ struct LaTeXSettings {
 // alias vectors in the program so that the memory management strategy is interchangable
 // setup for later (or now if ive already added the change and left this comment)
 template <typename T>
-using vector = std::vector<T>;
+using vector = std::pmr::vector<T>;
 }

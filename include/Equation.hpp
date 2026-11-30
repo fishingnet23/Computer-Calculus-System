@@ -3,13 +3,14 @@
 namespace AST
 {
 class Equation {
+    const NodeContext& context;
+
     AlgebraExpression lhs;
     AlgebraExpression rhs;
 public:
-    Equation(const AlgebraExpression& lhs, const AlgebraExpression& rhs) : lhs(lhs), rhs(rhs) {}
-    Equation(const std::string& lhs, const std::string& rhs) : lhs(AlgebraExpression(lhs)), rhs(AlgebraExpression(rhs)) {}
-    Equation(const vector<Token>& lhs, const vector<Token>& rhs) : lhs(AlgebraExpression(lhs   )), rhs(AlgebraExpression(rhs)) {}
-    explicit Equation(const std::string& equationStr);
+    Equation(const AlgebraExpression& lhs, const AlgebraExpression& rhs, const NodeContext& context) :context(context), lhs(lhs), rhs(rhs) {}
+    Equation(const std::string& lhs, const std::string& rhs, const NodeContext& context) :context(context), lhs(AlgebraExpression(lhs,context)), rhs(AlgebraExpression(rhs,context)) {}
+    Equation(const vector<Token>& lhs, const vector<Token>& rhs, const NodeContext& context):context(context), lhs(AlgebraExpression(lhs,context)), rhs(AlgebraExpression(rhs,context)) {}
     
     const AlgebraExpression& getLHS() const { return lhs; }
     const AlgebraExpression& getRHS() const { return rhs; }
@@ -18,12 +19,19 @@ public:
     AlgebraExpression getLHSCopy() const { return lhs; }
     AlgebraExpression getRHSCopy() const { return rhs; }
 
-    void setLHS(const AlgebraExpression& newLHS) { lhs = newLHS; }
-    void setRHS(const AlgebraExpression& newRHS) { rhs = newRHS; }
+    void setLHS(const AlgebraExpression& newLHS) { lhs.setRoot(newLHS.getRoot(), newLHS.getContext()); }
+    void setRHS(const AlgebraExpression& newRHS) { rhs.setRoot(newRHS.getRoot(), newRHS.getContext()); }
 
     std::string toString() const {return lhs.toString() + " = " + rhs.toString();}
 
-    static void swapSides(Equation& eq){std::swap(eq.lhs, eq.rhs);}
+    static void swapSides(Equation& eq)
+    {
+        auto lhs = eq.lhs;
+        auto rhs = eq.rhs;
+
+        eq.setLHS(rhs);
+        eq.setRHS(lhs);
+    }
 
 
     // Applies the specified operation to both sides of the equation.

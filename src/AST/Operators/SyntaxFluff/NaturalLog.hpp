@@ -9,7 +9,7 @@ public:
     NaturalLog():SyntaxFluff({OpProperty::RIGHT_ASSOCIATIVE}){}
 
 
-    virtual OpPtr clean(const vector<NodePtr>& args) override;
+    virtual OpPtr clean(const vector<NodePtr>& args, NodeFactory& factory) const override;
 
     virtual std::string toString(const vector<NodePtr>& args) const override
     {
@@ -17,7 +17,7 @@ public:
             throw std::runtime_error("Malformed ln!");
         return "ln("+ args[0]->toString() + ")";
     }
-    virtual std::string toLaTeX(const vector<NodePtr>& args, const LaTeXSettings& settings) const override;
+    virtual std::string toLaTeX(const vector<NodePtr>& args,const LaTeXSettings& settings) const override;
 
     virtual std::string getName() const override {return "ln";}
     virtual Format getFormat() const override {return OpDefinition::Format::EXPLICIT_FUNCTION;}

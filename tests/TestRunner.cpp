@@ -9,9 +9,9 @@
 
 
 
-static CanonizeTest testCannonizer(std::ostream& report)
+static CanonizeTest testCannonizer(const AST::NodeContext& context,std::ostream& report)
 {
-    CanonizeTest cannonize;
+    CanonizeTest cannonize(context);
     // cannonize.hideDescriptions();
     cannonize.showDescriptions(); // uncomment to enable descriptions
 
@@ -648,9 +648,9 @@ static CanonizeTest testCannonizer(std::ostream& report)
     return cannonize;
 }
 
-static InverseTest testInverses(std::ostream& report)
+static InverseTest testInverses(const AST::NodeContext& context,std::ostream& report)
 {
-    InverseTest inverses;
+    InverseTest inverses(context);
 
     // inverses.hideDescriptions();
     inverses.showDescriptions(); // uncomment to enable descriptions
@@ -687,9 +687,9 @@ static InverseTest testInverses(std::ostream& report)
     return inverses;
 }
 
-static FactorizerTest testFactorizer(std::ostream& report)
+static FactorizerTest testFactorizer(const AST::NodeContext& context,std::ostream& report)
 {
-    FactorizerTest factorizer;
+    FactorizerTest factorizer(context);
 
     // inverses.hideDescriptions();
     factorizer.showDescriptions(); // uncomment to enable descriptions
@@ -783,14 +783,8 @@ static FactorizerTest testFactorizer(std::ostream& report)
     factorizer.test("12x^3+2x^2-30x-5", "(6x+1)(2x^2-5)", "factor by grouping");
 
     factorizer.test("a^n*x^2-4a^n+b^m*x^2-4b^m", "(a^n+b^m)*(x-2)*(x+2)", "Symbolic GCD plus quadratic formula hand-off");
-   
 
     settings.complex = false;
-    settings.selective = false;
-
-    factorizer.setFactoringSettings(settings);
-
-        settings.complex = false;
     settings.selective = false;
 
     factorizer.setFactoringSettings(settings);
@@ -800,9 +794,11 @@ static FactorizerTest testFactorizer(std::ostream& report)
     factorizer.test("2*x^2 + 6*x + 1", "(1/2)*(2*x+3-7^(1/2))*(2*x+3+7^(1/2))", "Non-monic quadratic with irrational roots");
     factorizer.test("(5/6)*x^2 + (5/3)*x - (5/12)", "(5/24)*(2*x+2-6^(1/2))*(2*x+2+6^(1/2))", "Rational prefactor clearing before radical quadratic split");
     factorizer.test("(3/5)*x^(n + 2) + (6/5)*x^(n + 1) - (3/10)*x^n", "(3/20)*x^n*(2*x+2-6^(1/2))*(2*x+2+6^(1/2))", "Symbolic exponent shift + fractional clearing + radical roots");
+    factorizer.test("x^4+1","x^4+1","irreducable over R");
+    factorizer.test("x^3-2","x^3-2","irreducable reducable over R");
 
     factorizer.test("x^2 - y", "(x-y^(1/2))*(x+y^(1/2))", "Symbolic radical difference of squares");
-    factorizer.test("a*x^2 - b", "a*(x-a^(-1/2)*b^(1/2))*(x+a^(-1/2)*b^(1/2))", "Non-monic symbolic radical split");
+    factorizer.test("a*x^2 - b", "(sqrt(a)*x-sqrt(b))*(sqrt(a)*x+sqrt(b))", "Non-monic symbolic radical split");
     factorizer.test("x^2 + 2*a*x + a^2 - b", "(x+a-b^(1/2))*(x+a+b^(1/2))", "Shifted symbolic radical quadratic");
 
     factorizer.test("x^4 - 4*x^2 + 4", "(x-2^(1/2))^2*(x+2^(1/2))^2", "repeated irreducible quadratic over Q split over R");
@@ -850,14 +846,21 @@ static FactorizerTest testFactorizer(std::ostream& report)
 int main() 
 {
 
+    AST::NodeFactory factory; // suite wide NodeFactory
+
+    AST::NodeContext context
+    {
+        factory
+    };
+
     std::ostringstream mainReport;
     Test::setOStream(mainReport);
 
     mainReport << "AUTOMATIC TESTING SUITE " << std::endl;
 
-    CanonizeTest canonizer = testCannonizer(mainReport);
-    InverseTest inverser = testInverses(mainReport);
-    FactorizerTest factorizer = testFactorizer(mainReport);
+    CanonizeTest canonizer = testCannonizer(context,mainReport);
+    InverseTest inverser = testInverses(context,mainReport);
+    FactorizerTest factorizer = testFactorizer(context,mainReport);
     std::ostringstream metricsReport;
     Test::setOStream(metricsReport);
 
@@ -878,7 +881,11 @@ int main()
 
     std::ostringstream timestamp;
     timestamp << std::put_time(std::localtime(&time), "%Y-%m-%d_%H-%M-%S");
+    std::cout << timestamp.str() << "\n" <<mainReport.str() << metricsReport.str() << std::endl;
     
+    if(!AST::Config::LOG_TESTS)
+        return 0;
+
     std::filesystem::path nowLogFolder = logsFolder / timestamp.str();
 
     std::filesystem::create_directories(nowLogFolder); // create it
@@ -891,8 +898,9 @@ int main()
 
     
 
-    std::cout << mainReport.str() << metricsReport.str() << std::endl;
+    
 
+        
     if (!logFile || !statsFile)
         throw std::runtime_error("Failed to create test reports");
     logFile << timestamp.str() << std::endl << mainReport.str() << std::endl;

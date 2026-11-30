@@ -1,5 +1,6 @@
 #include "Test.hpp"
 #include <algorithm>
+#include <cmath>
 
 
 std::ostream* Test::out = &std::cout;

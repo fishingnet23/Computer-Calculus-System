@@ -1,0 +1,50 @@
+2026-11-29_15-03-21
+
+-----------Final results:-----------
+
+'Cannonize Test' success: 410 / 410 (100%)
+
+	Performance Analytics
+Average: 0.114126 ms | Median: 0.0589 ms | P95: 0.3819 ms | P99: 0.8409 ms | Maximum: 1.7906 ms
+
+	Execution Distribution
+Under 1 ms: 406 (99.0244%) | Within expected maximum (5 ms): 410 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Inverse Test' success: 24 / 24 (100%)
+
+	Performance Analytics
+Average: 0.419633 ms | Median: 0.4541 ms | P95: 0.8165 ms | P99: 0.8299 ms | Maximum: 0.8299 ms
+
+	Execution Distribution
+Under 1 ms: 24 (100%) | Within expected maximum (5 ms): 24 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Factorizer Test' success: 100 / 100 (100%)
+
+	Performance Analytics
+Average: 5.04084 ms | Median: 1.32065 ms | P95: 11.8419 ms | P99: 92.428 ms | Maximum: 190.41 ms
+
+	Execution Distribution
+Under 1 ms: 44 (44%) | Within expected maximum (5 ms): 85 (85%) | Above expected maximum: 15 (15%)
+
+	Slow tests from slowest to fastest:
+87. [P] | Time taken: 190.409900ms | Description: implicit differentiation factoring from expanded
+64. [P] | Time taken: 92.428000ms | Description: general linear factor raised to the 5 with another general factor raised to the 3
+63. [P] | Time taken: 14.725400ms | Description: general linear factor raised to the 5
+30. [P] | Time taken: 12.485600ms | Description: Interleaved variables forcing extensive sorting
+51. [P] | Time taken: 11.964600ms | Description: Three term wide variable power scanning and intersection
+41. [P] | Time taken: 11.841900ms | Description: Three term wide variable power scanning and intersection
+16. [P] | Time taken: 7.800700ms | Description: Complete variable evacuation leading to a trailing constant of 1
+86. [P] | Time taken: 7.585300ms | Description: Higher degree substitution but not complex, so disallows quadratic formula 
+38. [P] | Time taken: 7.402900ms | Description: Composite quadratic base extraction leaving a trailing variable sum
+100. [P] | Time taken: 7.398600ms | Description: Higher degree substitution but complex allows quadratic formula this time 
+39. [P] | Time taken: 6.588600ms | Description: Multi term cascading evaluation of deeply nested multi node bases
+82. [P] | Time taken: 5.685300ms | Description: mixed powers of irrational quadratics
+75. [P] | Time taken: 5.603600ms | Description: Symbolic exponent shift + fractional clearing + radical roots
+73. [P] | Time taken: 5.147500ms | Description: Non-monic quadratic with irrational roots
+74. [P] | Time taken: 5.113200ms | Description: Rational prefactor clearing before radical quadratic split
+Thank you for testing the program!
+

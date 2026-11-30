@@ -3,8 +3,8 @@
 
 namespace AST
 {
-OpPtr AST::ImplicitMul::clean(const vector<NodePtr> &args)
+OpPtr AST::ImplicitMul::clean(const vector<NodePtr> &args, NodeFactory& factory) const
 {
-    return NodeFactory::makeOperator("*",args);
+    return factory.makeOperator("*",args);
 }
 }

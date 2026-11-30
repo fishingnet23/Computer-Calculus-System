@@ -3,18 +3,18 @@
 
 namespace AST
 {
-OpPtr AST::Root::clean(const vector<NodePtr> &args)
+OpPtr AST::Root::clean(const vector<NodePtr> &args, NodeFactory& factory) const
 {
     if(args.size()!=2)
         throw std::runtime_error("Malformed sqrt!");
 
     NodePtr powArg;
     if(auto rat = SoftCasting::toRational(args[1]))    
-        powArg = NodeFactory::makeNumber(1/rat->getFraction()); // p/qth root is x^(q/p)
+        powArg = factory.makeNumber(1/rat->getFraction()); // p/qth root is x^(q/p)
     else
-        powArg = NodeFactory::makeOperator("/",{NodeFactory::One(),args[1]});
+        powArg = factory.makeOperator("/",{NodeFactory::One(),args[1]});
     
-    return NodeFactory::makeOperator("^",{args[0], powArg});
+    return factory.makeOperator("^",{args[0], powArg});
 }
 std::string Root::toLaTeX(const vector<NodePtr> &args, const LaTeXSettings &settings) const
 {

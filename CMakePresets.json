@@ -10,6 +10,14 @@
       }
     },
     {
+      "name": "native_debug",
+      "binaryDir": "${sourceDir}/build/debug",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
       "name": "wasm",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/wasm",
@@ -23,6 +31,10 @@
     {
       "name": "native",
       "configurePreset": "native"
+    },
+    {
+    "name": "native_debug",
+    "configurePreset": "native_debug"
     },
     {
       "name": "wasm",

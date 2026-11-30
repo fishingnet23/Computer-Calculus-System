@@ -1,22 +1,33 @@
+
 {
   "name": "CAS C++ & WebAssembly",
-  "image": "://microsoft.com",
-  "features": {
-    "ghcr.io/devcontainers/features/node:1": {}
+  "build": {
+    "dockerfile": "Dockerfile"
   },
-  "onCreateCommand": "git submodule update --init --recursive && ./third_party/emsdk/emsdk install latest && ./third_party/emsdk/emsdk activate latest",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    }
+  },
+  "onCreateCommand": "bash .devcontainer/post-create.sh",
+  "forwardPorts": [5500],
   "customizations": {
     "vscode": {
       "extensions": [
         "ms-vscode.cpptools",
         "ms-vscode.cmake-tools",
-        "ritwickdey.LiveServer"
+        "ritwickdey.LiveServer",
+        "ms-vscode.cpptools-extension-pack"
       ],
       "settings": {
         "cmake.useCMakePresets": "always",
-        "liveServer.settings.root": "/"
+        "cmake.generator": "Ninja",
+        "liveServer.settings.port": 5500,
+        "C_Cpp.default.cppStandard": "c++17",
+        "C_Cpp.default.intelliSenseMode": "linux-gcc-x64",
+        "files.eol": "\n"
       }
     }
   },
-  "forwardPorts": [5500]
+  "remoteUser": "vscode"
 }

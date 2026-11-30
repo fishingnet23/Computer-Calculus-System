@@ -20,7 +20,7 @@ Derivative::Derivative():mode(DiffMode::IMPLICIT),OpDefinition({OpProperty::RIGH
 
 Derivative::Derivative(DiffMode mode):mode(mode),OpDefinition({OpProperty::RIGHT_ASSOCIATIVE, OpProperty::FUNCTIONAL_MAPPING}){}
 
-NodePtr AST::Derivative::simplify(OpPtr opNode) const
+NodePtr AST::Derivative::simplify(OpPtr opNode,const NodeContext& context) const
 {
     auto& arguments = opNode->getArguments();
 
@@ -32,7 +32,7 @@ NodePtr AST::Derivative::simplify(OpPtr opNode) const
     return opNode;
 }
 
-NodePtr AST::Derivative::expand(OpPtr opNode) const
+NodePtr AST::Derivative::expand(OpPtr opNode,const NodeContext& context) const
 {
     auto& arguments = opNode->getArguments();
 
@@ -50,10 +50,10 @@ NodePtr AST::Derivative::expand(OpPtr opNode) const
         newArgs.reserve(innerArgs.size());
         for(const auto& arg:innerArgs)
         {
-            newArgs.push_back(NodeFactory::makeOperator(getName(),vector<NodePtr>{arg,withRespectTo})); 
+            newArgs.push_back(context.nodeFactory.makeOperator(getName(),vector<NodePtr>{arg,withRespectTo})); 
         }
-        function = NodeFactory::getWithArguments(function,newArgs);
-        return OperatorNode::expand(function); // keep expanding
+        function = context.nodeFactory.getWithArguments(function,newArgs);
+        return OperatorNode::expand(function,context); // keep expanding
     }
 
     if(function->getName() == "^")
@@ -64,23 +64,23 @@ NodePtr AST::Derivative::expand(OpPtr opNode) const
         auto base = function->getArgument(0);
         auto exp = function->getArgument(1);
 
-        auto exponentMinusOne = NodeFactory::makeOperator("+",{NodeFactory::makeNumber(-1),exp}); // exp-1
+        auto exponentMinusOne = context.nodeFactory.makeOperator("+",{context.nodeFactory.makeNumber(-1),exp}); // exp-1
         
-        auto powerRule = NodeFactory::makeOperator("*", // d/dx(u^n) = n * x^(n-1) * d/dx(u), the power rule where n is a constant and u is a function of x
+        auto powerRule = context.nodeFactory.makeOperator("*", // d/dx(u^n) = n * x^(n-1) * d/dx(u), the power rule where n is a constant and u is a function of x
             {
             exp, 
-            NodeFactory::makeOperator("^",{base,exponentMinusOne}),
-            NodeFactory::makeOperator(getName(),{base,withRespectTo})
+            context.nodeFactory.makeOperator("^",{base,exponentMinusOne}),
+            context.nodeFactory.makeOperator(getName(),{base,withRespectTo})
             });
         
-        auto exponentiationRule = NodeFactory::makeOperator("*", { // d/dx(n^v) = n^v * ln(n) * d/dx(v), the exponentiation rule where n is a constant and v is a function of x
+        auto exponentiationRule = context.nodeFactory.makeOperator("*", { // d/dx(n^v) = n^v * ln(n) * d/dx(v), the exponentiation rule where n is a constant and v is a function of x
             function,
-            NodeFactory::makeOperator("ln", {base}),
-            NodeFactory::makeOperator(getName(),{exp,withRespectTo}) 
+            context.nodeFactory.makeOperator("ln", {base}),
+            context.nodeFactory.makeOperator(getName(),{exp,withRespectTo}) 
         });
 
-        auto combined = NodeFactory::makeOperator("+",vector<NodePtr>{powerRule,exponentiationRule});
-        return OperatorNode::expand(combined); // keep expanding
+        auto combined = context.nodeFactory.makeOperator("+",vector<NodePtr>{powerRule,exponentiationRule});
+        return OperatorNode::expand(combined,context); // keep expanding
     }
     else if(function->getName() == "*") 
     // good old product rule, unlike what I learned in school, it can be applied even on something like 5x
@@ -97,13 +97,13 @@ NodePtr AST::Derivative::expand(OpPtr opNode) const
             auto newArgs = function->getArguments(); // not the original function's args, a temp copy of the vector itself
 
             auto i_thTerm = function->getArgument(i);
-            newArgs[i] = NodeFactory::makeOperator(getName(), {i_thTerm,withRespectTo});
-            auto newMulOp = NodeFactory::getWithArguments(function,newArgs); // don't overrite the old function reference
+            newArgs[i] = context.nodeFactory.makeOperator(getName(), {i_thTerm,withRespectTo});
+            auto newMulOp = context.nodeFactory.getWithArguments(function,newArgs); // don't overrite the old function reference
             termsToAdd.push_back(newMulOp);
         }
 
-        auto addition = NodeFactory::makeOperator("+",termsToAdd);
-        return OperatorNode::expand(addition);
+        auto addition = context.nodeFactory.makeOperator("+",termsToAdd);
+        return OperatorNode::expand(addition,context);
     }
 
 
@@ -120,13 +120,13 @@ NodePtr AST::Derivative::expand(OpPtr opNode) const
         if(opName == "sin")
         {
             // d/du(sin(u)) = cos(u)
-            outerDerivative = NodeFactory::makeOperator("cos", {innerArgument});
+            outerDerivative = context.nodeFactory.makeOperator("cos", {innerArgument});
         }
         else if(opName == "cos")
         {
             // d/du(cos(u)) = -1 * sin(u)
-            auto sinNode = NodeFactory::makeOperator("sin", {innerArgument});
-            outerDerivative = NodeFactory::makeOperator("*", {NodeFactory::makeNumber(-1), sinNode});
+            auto sinNode = context.nodeFactory.makeOperator("sin", {innerArgument});
+            outerDerivative = context.nodeFactory.makeOperator("*", {context.nodeFactory.makeNumber(-1), sinNode});
         }
     }
 
@@ -135,42 +135,42 @@ NodePtr AST::Derivative::expand(OpPtr opNode) const
         innerArgument = function->getArgument(0);
         auto baseNode = function->getArgument(1); 
         
-        if(baseNode == NodeFactory::makeNumberFromLiteral("e"))
+        if(baseNode == context.nodeFactory.makeNumberFromLiteral("e"))
         {
             // base case, d/dx(ln(x)) = 1/x
-            outerDerivative = NodeFactory::makeOperator("^", {innerArgument, NodeFactory::makeNumber(-1)});
+            outerDerivative = context.nodeFactory.makeOperator("^", {innerArgument, context.nodeFactory.makeNumber(-1)});
         }
         else
         {
             // change of base, log(x,u) = ln(x)/ln(u)
-            auto lnArg = NodeFactory::makeOperator("ln", {innerArgument});
-            auto lnBaseInv = NodeFactory::makeOperator("^", {
-                NodeFactory::makeOperator("ln", {baseNode}),
-                NodeFactory::makeNumber(-1)
+            auto lnArg = context.nodeFactory.makeOperator("ln", {innerArgument});
+            auto lnBaseInv = context.nodeFactory.makeOperator("^", {
+                context.nodeFactory.makeOperator("ln", {baseNode}),
+                context.nodeFactory.makeNumber(-1)
             });
 
-            auto rewritten = NodeFactory::makeOperator("*", {lnArg, lnBaseInv});
-            auto newDeriv = NodeFactory::makeOperator(getName(), {rewritten, withRespectTo});
-            return OperatorNode::expand(newDeriv); // branch out from regular chain rule since this step is just a rewrite
+            auto rewritten = context.nodeFactory.makeOperator("*", {lnArg, lnBaseInv});
+            auto newDeriv = context.nodeFactory.makeOperator(getName(), {rewritten, withRespectTo});
+            return OperatorNode::expand(newDeriv,context); // branch out from regular chain rule since this step is just a rewrite
         }
     }
 
     if(outerDerivative && innerArgument) // automatic chain rule when applicable
     {
-        auto innerDerivative = NodeFactory::makeOperator(getName(), {innerArgument, withRespectTo});
+        auto innerDerivative = context.nodeFactory.makeOperator(getName(), {innerArgument, withRespectTo});
 
         // f'(u) * d/dx(u)
-        auto fullChainRuleTree = NodeFactory::makeOperator("*", {outerDerivative, innerDerivative});
+        auto fullChainRuleTree = context.nodeFactory.makeOperator("*", {outerDerivative, innerDerivative});
 
         // keep expanding
-        return OperatorNode::expand(fullChainRuleTree);
+        return OperatorNode::expand(fullChainRuleTree,context);
     }
 
 
     return opNode; // fallback
 }
 
-NodePtr AST::Derivative::localCollapseStructure(OpPtr opNode) const
+NodePtr AST::Derivative::localCollapseStructure(OpPtr opNode,const NodeContext& context) const
 {
     auto& arguments = opNode->getArguments();
 
@@ -185,16 +185,16 @@ NodePtr AST::Derivative::localCollapseStructure(OpPtr opNode) const
     auto constant = SoftCasting::toNumber(function);
     
     // d/dx(c) = 0, for all c which are complex numbers
-    if( constant || function->type() == NodeType::RawSymbol)
-        return NodeFactory::Zero();
+    if(constant)
+        return context.nodeFactory.Zero();
     
     if(auto variable = SoftCasting::toVariable(function)) // d/dx(x) = 1, for all x
     {
         if(variable == withRespectTo)
-            return NodeFactory::One();
+            return context.nodeFactory.One();
         // ∂/∂x(u) = 0, for all atomic variables u
         else if(mode == DiffMode::PARTIAL)
-            return NodeFactory::Zero();
+            return context.nodeFactory.Zero();
     }
 
     return opNode;

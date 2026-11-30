@@ -4,7 +4,7 @@
 namespace AST
 {
 
-NodePtr NumericLimit::localCollapseStructure(OpPtr opNode) const
+NodePtr NumericLimit::localCollapseStructure(OpPtr opNode, const NodeContext& context) const
 {
     const auto& args = opNode->getArguments();
     
@@ -23,7 +23,7 @@ NodePtr NumericLimit::localCollapseStructure(OpPtr opNode) const
     return opNode;
 }
 
-InfFloat NumericLimit::approximate(const vector<InfFloat> &operands) const
+InfFloat NumericLimit::approximate(const vector<InfFloat> &operands, const NodeContext& context) const
 {
     auto newVal = operands[0];
     for(const auto& val:operands)
@@ -57,12 +57,12 @@ std::string NumericLimit::toLaTeX(const vector<NodePtr> &args, const LaTeXSettin
     return str + "\\right)";
 }
 
-NodePtr NumericLimit::simplify(OpPtr opNode) const
+NodePtr NumericLimit::simplify(OpPtr opNode,const NodeContext& context) const
 {
     return opNode;
 }
 
-NodePtr NumericLimit::expand(OpPtr opNode) const
+NodePtr NumericLimit::expand(OpPtr opNode,const NodeContext& context) const
 {
     return opNode;
 }

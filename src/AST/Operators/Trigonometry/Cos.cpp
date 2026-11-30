@@ -8,12 +8,12 @@ namespace AST
 Cos::Cos():
     OpDefinition(vector<OpProperty>{OpProperty::RIGHT_ASSOCIATIVE}){}
 
-NodePtr Cos::localCollapseStructure(OpPtr opNode) const
+NodePtr Cos::localCollapseStructure(OpPtr opNode,const NodeContext& context) const
 {
     return opNode;
 }
 
-InfFloat Cos::approximate(const vector<InfFloat>& operands) const
+InfFloat Cos::approximate(const vector<InfFloat>& operands,const NodeContext& context) const
 {
     if(operands.size()<1)
         return 0;
@@ -30,7 +30,7 @@ std::string Cos::toLaTeX(const vector<NodePtr> &args, const LaTeXSettings &setti
     return "\\"+getName() + "\\left(" + args[0]->toLaTeX(settings) + "\\right)";
 }
 
-NodePtr Cos::simplify(OpPtr opNode) const
+NodePtr Cos::simplify(OpPtr opNode,const NodeContext& context) const
 {
     auto child = opNode->getArgument(0);
     auto childOp = SoftCasting::toOperator(child);
@@ -47,9 +47,9 @@ NodePtr Cos::simplify(OpPtr opNode) const
         InfInt lookupN = N;
 
         if(N == 0 || N == 2 * D) // 0*pi, 2*pi
-            return NodeFactory::makeNumber(1);
+            return context.nodeFactory.makeNumber(1);
         if(N == D) // 1/1*pi
-            return NodeFactory::makeNumber(-1);
+            return context.nodeFactory.makeNumber(-1);
         // if in quadrant 1 already, do nothing
         // [0,pi/2]
 
@@ -79,27 +79,27 @@ NodePtr Cos::simplify(OpPtr opNode) const
 
          // map to exact unit circle nodes based on the reduced denominator
         if (D == 2 && lookupN == 1) {       // cos(pi/2) = 0
-            return NodeFactory::makeNumber(0);
+            return context.nodeFactory.makeNumber(0);
         }
         if (D == 6 && lookupN == 1) {       // cos(pi/6) = sqrt(3)/2
 
-            auto sqrt3 = NodeFactory::makeOperator("sqrt", {NodeFactory::makeNumber(3)});
-            auto expr = NodeFactory::makeOperator("/", {sqrt3, NodeFactory::makeNumber(2)});
+            auto sqrt3 = context.nodeFactory.makeOperator("sqrt", {context.nodeFactory.makeNumber(3)});
+            auto expr = context.nodeFactory.makeOperator("/", {sqrt3, context.nodeFactory.makeNumber(2)});
             if (sign == -1) {
-                return NodeFactory::makeOperator("*", {NodeFactory::makeNumber(-1), expr});
+                return context.nodeFactory.makeOperator("*", {context.nodeFactory.makeNumber(-1), expr});
             }
             return expr;
         }
         if (D == 4 && lookupN == 1) {       // cos(pi/4) = sqrt(2)/2
-            auto sqrt2 = NodeFactory::makeOperator("sqrt", {NodeFactory::makeNumber(2)});
-            auto expr = NodeFactory::makeOperator("/", {sqrt2, NodeFactory::makeNumber(2)});
+            auto sqrt2 = context.nodeFactory.makeOperator("sqrt", {context.nodeFactory.makeNumber(2)});
+            auto expr = context.nodeFactory.makeOperator("/", {sqrt2, context.nodeFactory.makeNumber(2)});
             if (sign == -1) {
-                return NodeFactory::makeOperator("*", {NodeFactory::makeNumber(-1), expr});
+                return context.nodeFactory.makeOperator("*", {context.nodeFactory.makeNumber(-1), expr});
             }
             return expr;
         }
         if (D == 3 && lookupN == 1) {       // cos(pi/3) = 1/2
-            return NodeFactory::makeNumber(0.5 * sign); 
+            return context.nodeFactory.makeNumber(0.5 * sign); 
         }
 
     }
@@ -109,22 +109,22 @@ NodePtr Cos::simplify(OpPtr opNode) const
     if (childOp->getName() == "*")
     {
         auto coeff = childOp->getArgument(0);
-        if(auto numeric = SoftCasting::toRawNumber(coeff))
-            if(numeric->getValue() < 0)
+        if(auto numeric = SoftCasting::toRational(coeff))
+            if(numeric->getFraction() < 0)
             {
-                auto positiveCoeff = NodeFactory::makeNumber(-numeric->getValue());
+                auto positiveCoeff = context.nodeFactory.makeNumber(-numeric->getFraction());
                 
                 vector<NodePtr> remainingArgs = childOp->getArguments();
                 remainingArgs[0] = positiveCoeff;
                 
-                auto newInternalMul = OperatorNode::simplify(NodeFactory::makeOperator("*", remainingArgs));
-                opNode = NodeFactory::getWithArguments(opNode,vector<NodePtr>{newInternalMul});
+                auto newInternalMul = OperatorNode::simplify(context.nodeFactory.makeOperator("*", remainingArgs),context);
+                opNode = context.nodeFactory.getWithArguments(opNode,vector<NodePtr>{newInternalMul});
             }
     }
     return opNode;
 }
 
-NodePtr Cos::expand(OpPtr opNode) const
+NodePtr Cos::expand(OpPtr opNode,const NodeContext& context) const
 {
     return opNode;
 }

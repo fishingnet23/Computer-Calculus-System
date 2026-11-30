@@ -3,11 +3,11 @@
 
 namespace AST
 {
-OpPtr AST::Exp::clean(const vector<NodePtr> &args)
+OpPtr AST::Exp::clean(const vector<NodePtr> &args, NodeFactory& factory) const
 {
     if(args.size()!=1)
         throw std::runtime_error("Malformed exp!");
-    return NodeFactory::makeOperator("^",{NodeFactory::makeNumberFromLiteral("e"),args[0]});
+    return factory.makeOperator("^",{factory.makeNumberFromLiteral("e"),args[0]});
 }
 std::string Exp::toLaTeX(const vector<NodePtr> &args, const LaTeXSettings &settings) const
 {

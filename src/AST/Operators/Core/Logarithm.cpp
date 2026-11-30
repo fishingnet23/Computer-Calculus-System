@@ -6,7 +6,7 @@ namespace AST
     Logarithm::Logarithm():OpDefinition({OpProperty::RIGHT_ASSOCIATIVE}){}
 
 
-    InfFloat Logarithm::approximate(const vector<InfFloat>& operands) const {
+    InfFloat Logarithm::approximate(const vector<InfFloat>& operands, const NodeContext& context) const {
        if (operands.size() != 2)
         throw std::runtime_error("Malformed logarithm!");
 
@@ -25,7 +25,7 @@ namespace AST
     }
 
 
-    NodePtr Logarithm::simplify(OpPtr opNode) const
+    NodePtr Logarithm::simplify(OpPtr opNode, const NodeContext& context) const
     {
         const auto& args = opNode->getArguments();
         if (args.size() != 2)
@@ -39,7 +39,7 @@ namespace AST
         return opNode; 
     }
 
-    NodePtr Logarithm::expand(OpPtr opNode) const
+    NodePtr Logarithm::expand(OpPtr opNode, const NodeContext& context) const
     {
         auto& args = opNode->getArguments();
         if (args.size() != 2)
@@ -50,10 +50,10 @@ namespace AST
 
         if (auto baseOp = SoftCasting::toOperator(base); baseOp && baseOp->getName() == "^")
         {
-            auto invExp = NodeFactory::makeOperator("^", {baseOp->getArgument(1), NodeFactory::makeNumber(-1)});
-            return NodeFactory::makeOperator("*", {
+            auto invExp = context.nodeFactory.makeOperator("^", {baseOp->getArgument(1), context.nodeFactory.makeNumber(-1)});
+            return context.nodeFactory.makeOperator("*", {
                 invExp,
-                NodeFactory::makeOperator("log", {argument, baseOp->getArgument(0)})
+                context.nodeFactory.makeOperator("log", {argument, baseOp->getArgument(0)})
             });
         }
 
@@ -66,20 +66,20 @@ namespace AST
         {
             for(const auto& arg:innerOp->getArguments())
             {
-                newArgs.push_back(NodeFactory::makeOperator("log",{arg,base}));
+                newArgs.push_back(context.nodeFactory.makeOperator("log",{arg,base}));
             }
-            return NodeFactory::makeOperator("+",newArgs);
+            return context.nodeFactory.makeOperator("+",newArgs);
         }
         if(innerOp->getName() == "^")
         {
-            return NodeFactory::makeOperator("*",{innerOp->getArgument(1),NodeFactory::makeOperator("log",{innerOp->getArgument(0),opNode->getArgument(1)})});
+            return context.nodeFactory.makeOperator("*",{innerOp->getArgument(1),context.nodeFactory.makeOperator("log",{innerOp->getArgument(0),opNode->getArgument(1)})});
         }        
 
         return opNode;
     }
 
 
-    NodePtr Logarithm::localCollapseStructure(OpPtr opNode) const
+    NodePtr Logarithm::localCollapseStructure(OpPtr opNode, const NodeContext& context) const
     {
         auto& args = opNode->getArguments();
         if (args.size() != 2)
@@ -91,7 +91,7 @@ namespace AST
         
         // If the internal structures of the argument and base are identical, log_b(b) is exactly 1
         if (argument == base) {
-            return NodeFactory::makeNumber(1);
+            return context.nodeFactory.makeNumber(1);
         }
 
         // if (auto bNum = Casting::toNumber(base))
@@ -107,7 +107,7 @@ namespace AST
 
         if (auto num = SoftCasting::toRawNumber(argument)) {
             if(num->getValue() == 1)
-                return NodeFactory::makeNumber(0);
+                return context.nodeFactory.makeNumber(0);
         }
 
 

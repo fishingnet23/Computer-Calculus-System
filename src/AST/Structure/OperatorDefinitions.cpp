@@ -100,7 +100,7 @@ vector<NodePtr> OpDefinition::reduceToSymbols(const OpPtr &op)
     args.reserve(originalArgs.size());
     for(size_t i=0;i<originalArgs.size();i++)
     {
-        if(SoftCasting::toRawNumber(originalArgs[i]))
+        if(!SoftCasting::toSymbol(originalArgs[i]))
             continue;
         args.push_back(originalArgs[i]);
     }

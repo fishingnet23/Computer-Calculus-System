@@ -14,66 +14,56 @@ namespace AST
         if (!node) return nullptr;
         const Symbol* rawSymbol = node->asSymbol();
         if (!rawSymbol) return nullptr;
-        return std::shared_ptr<const Symbol>(node, rawSymbol);
+        return rawSymbol;
     }
 
     NumberPtr SoftCasting::toRawNumber(const NodePtr node)
     {
         if (!node) return nullptr;
         if (node->asSymbol()) return nullptr; // No SymbolicConstant nodes!
-        return SoftCasting::toNumber(node);
+        return toNumber(node);
     }
 
     NumberPtr SoftCasting::toNumber(const NodePtr node)
     {
         if (!node) return nullptr;
         const NumberNode* rawNumber = node->asNumber();
-        if (!rawNumber) return nullptr;
-        return std::shared_ptr<const NumberNode>(node, rawNumber);
+        return rawNumber;
     }
 
     RationalPtr SoftCasting::toRational(const NodePtr node)
     {
         if (!node) return nullptr;
         const NumberNode* rawNumber = node->asNumber();
-        if (!rawNumber) return nullptr;
-        const RationalNode* rational = rawNumber->asRational();
-        if (!rational) return nullptr;
-        return std::shared_ptr<const RationalNode>(node, rational);
+        return toRational(rawNumber);
     }
 
     RationalPtr SoftCasting::toRational(const NumberPtr node)
     {
         if (!node) return nullptr;
         const RationalNode* rational = node->asRational();
-        if (!rational) return nullptr;
-        return std::shared_ptr<const RationalNode>(node, rational);
+        return rational;
     }
 
     VariablePtr SoftCasting::toVariable(const SymbolPtr node)
     {
         if (!node) return nullptr;
         const VariableNode* var = node->asVariable();
-        if (!var) return nullptr;
-        return std::shared_ptr<const VariableNode>(node, var);
+        return var;
     }
 
     VariablePtr SoftCasting::toVariable(const NodePtr node)
     {
         if (!node) return nullptr;
         const Symbol* symbol = node->asSymbol();
-        if (!symbol) return nullptr;
-        const VariableNode* var = symbol->asVariable();
-        if (!var) return nullptr;
-        return std::shared_ptr<const VariableNode>(node, var);
+        return toVariable(symbol);
     }
 
     OpPtr SoftCasting::toOperator(const SymbolPtr node)
     {
         if (!node) return nullptr;
         const OperatorNode* op = node->asOperator();
-        if (!op) return nullptr;
-        return std::shared_ptr<const OperatorNode>(node, op);
+        return op;
     }
 
     OpPtr SoftCasting::toOperator(const NodePtr node)
@@ -81,13 +71,10 @@ namespace AST
         if (!node) return nullptr;
         const Symbol* symbol = node->asSymbol();
         if (!symbol) return nullptr;
-        const OperatorNode* op = symbol->asOperator();
-        if (!op) return nullptr;
-        return std::shared_ptr<const OperatorNode>(node, op);
+        return toOperator(symbol);
     }
 
-
-    Node::ConstPolynomial Node::extractMetadata(NodePtr node)
+    Node::Polynomial Node::extractMetadata(NodePtr node)
     {
         auto one = NodeFactory::One();
         if (node->type() != NodeType::Operator)
@@ -142,7 +129,9 @@ namespace AST
     {
         if (node->type() == NodeType::ConcreteScalar)
             return 0;
-        else if (node->type() == NodeType::SymbolicConstant || node->type() == NodeType::RawSymbol)
+        else if (node->type() == NodeType::SymbolicConstant)
+            return 1;
+        else if(auto sym = SoftCasting::toSymbol(node); sym && sym->isConstant())
             return 1;
         else if (node->type() == NodeType::Variable)
             return 2;
@@ -161,17 +150,23 @@ namespace AST
         if (rankA != rankB)
             return rankA - rankB;
 
-        if (a->type() == NodeType::ConcreteScalar)
+        if (a->type() == NodeType::ConcreteScalar && b->type() == NodeType::ConcreteScalar)
             return SoftCasting::toNumber(a)->compare(SoftCasting::toNumber(b));
-
-        if (a->type() == NodeType::Variable || a->type() == NodeType::SymbolicConstant)
+        
+        auto varA = SoftCasting::toVariable(a);
+        auto varB = SoftCasting::toVariable(b);
+        if (varA && varB)
             return a->asSymbol()->getName().compare(b->asSymbol()->getName()) * (reverseAlphabet? -1:1);
+        else if(varA)
+            return -1;
+        else if(varB)
+            return 1;
 
-        if (a->type() == NodeType::Operator)
+        if (a->type() == NodeType::Operator && b->type() == NodeType::Operator)
         {
             const auto* opA = a->asSymbol()->asOperator();
             const auto* opB = b->asSymbol()->asOperator();
-
+            
             int comp = opA->getName().compare(opB->getName()) * (reverseAlphabet? -1:1);
             if (comp != 0) return comp;
 
@@ -232,8 +227,6 @@ namespace AST
 
         return compareRaw(a, b,reverseAlphabet);
     }
-
-
 
     size_t Node::nodeDepth(NodePtr a)
     {
@@ -305,15 +298,14 @@ namespace AST
         return canonicalMore(a,b);
     }
 
-
-    Environment::Environment(const vector<std::string> &tokens)
+    Environment::Environment(const vector<std::string> &tokens, const NodeContext& context):context(context)
     {
         std::map<NodePtr, NodePtr> mapping;
 
         for (size_t i = 0; i < tokens.size() - 1; i += 2)
         {
-            NodePtr lhs = Parser(tokens[i]).buildAST();
-            NodePtr rhs = Parser(tokens[i + 1]).buildAST();
+            NodePtr lhs = Parser(tokens[i]).buildAST(context);
+            NodePtr rhs = Parser(tokens[i + 1]).buildAST(context);
 
             if (!lhs || !lhs->isSubstitutable()) {
                 throw std::runtime_error("Invalid assignment target! Left-hand side must be substitutable.");
@@ -327,43 +319,48 @@ namespace AST
 
         if (tokens.size() > 1 && tokens.size() % 2 == 1)
         {
-            NodePtr lhs = Parser(tokens[tokens.size() - 1]).buildAST();
+            NodePtr lhs = Parser(tokens[tokens.size() - 1]).buildAST(context);
             
             if (!lhs || !lhs->isSubstitutable()) {
                 throw std::runtime_error("Invalid assignment target! Left-hand side must be substitutable.");
             }
 
-            auto [iterator, success] = mapping.insert({lhs, NodeFactory::makeNumber(0)});
+            auto [iterator, success] = mapping.insert({lhs, NodeFactory::Zero()});
             if (!success) {
                 throw std::runtime_error("Duplicate mapping detected! Target already assigned.");
             }
         }
 
-        setMap(mapping);
+        setMap(mapping, context);
     }
 
-    Environment::Environment(const std::map<std::string, NodePtr> &genericMapping)
+    Environment::Environment(const std::map<std::string, NodePtr> &genericMapping, const NodeContext& context):context(context)
     {
         std::map<NodePtr, NodePtr> mapping;
 
         for(auto kvp:genericMapping)
         {
-            NodePtr parsed = Parser(kvp.first).buildAST();
+            NodePtr parsed = Parser(kvp.first).buildAST(context);
             mapping[parsed] = kvp.second;
         }
-        setMap(mapping);
+        setMap(mapping,context);
     }
 
+    Environment::Environment(const std::map<NodePtr, NodePtr> &mapping, const NodeContext& context):context(context){setMap(mapping,context);}
 
-    Environment::Environment(const std::map<NodePtr, NodePtr> &mapping){setMap(mapping);}
+    NodePtr Environment::lookup(const NodePtr &node) const
+    {
+        auto it = map.find(node);
+        return it != map.end() ? it->second : nullptr;    
+    }
 
     NodePtr Environment::lookup(const std::string &str) const
     {
-        auto node = Parser(str).buildAST();
+        auto node = Parser(str).buildAST(context);
         return lookup(node);
     }
 
-    void Environment::setMap(const std::map<NodePtr, NodePtr> &inputs) {
+    void Environment::setMap(const std::map<NodePtr, NodePtr> &inputs, const NodeContext& context) {
 
         std::map<NodePtr, NodePtr> mapping;
         
@@ -418,11 +415,30 @@ namespace AST
         this->map = mapping;
     }
 
-    OperatorNode::OperatorNode(const vector<NodePtr> &args, const std::shared_ptr<const OpDefinition> &op) 
-        : Symbol(op ? op->getName() : "OP"), op(op),arguments(args){} 
+    OperatorNode::OperatorNode(const vector<NodePtr> &args, const OpDefinition* op) 
+        : Symbol(op ? op->getName() : "OP"), op(op),arguments(args)
+        {
+            constant = true;
+            for(const auto& arg:arguments)
+            {
+                if(auto op = SoftCasting::toOperator(arg))
+                {
+                    if(!op->constant)
+                    {
+                        constant = false;
+                        break;
+                    }
+                }
+                else if(!SoftCasting::toNumber(arg))
+                {
+                    constant = false;
+                    break;
+                }
+            }
+        } 
  
  
-    NodePtr OperatorNode::remakeWithArgsFromInterval(size_t start, size_t end) const
+    NodePtr OperatorNode::remakeWithArgsFromInterval(size_t start, size_t end,const NodeContext& context) const
     {
         vector<NodePtr> args;
         args.reserve(end-start);
@@ -430,11 +446,11 @@ namespace AST
         for(size_t i = start;i<end;i++)
             args.push_back(arguments[i]);
 
-        auto res = NodeFactory::makeOperator(name,args);
-        return res->getDefinition()->localCollapseStructure(res);
+        auto res = context.nodeFactory.makeOperator(name,args);
+        return res->getDefinition()->localCollapseStructure(res,context);
     }
 
-    NodePtr OperatorNode::remakeWithoutArgument(size_t elementIndex) const
+    NodePtr OperatorNode::remakeWithoutArgument(size_t elementIndex,const NodeContext& context) const
     {
         vector<NodePtr> args;
         args.reserve(arguments.size() - 1);
@@ -445,25 +461,25 @@ namespace AST
                 continue;
             args.push_back(arguments[i]);
         }
-        auto res = NodeFactory::makeOperator(name,args);
-        return res->getDefinition()->localCollapseStructure(res);
+        auto res = context.nodeFactory.makeOperator(name,args);
+        return res->getDefinition()->localCollapseStructure(res,context);
     }
 
     OperatorNode::OperatorNode(const OperatorNode& other) 
         : Symbol(other), op(other.op) ,arguments(other.arguments){}
     
-    void OperatorNode::collectDescendants(vector<NodePtr>* out, std::unordered_set<NodePtr>& visited, bool(*predicate)(NodePtr)) const
+    void OperatorNode::collectDescendants(vector<NodePtr>* out, std::set<NodePtr>& visited, bool(*predicate)(NodePtr)) const
     {
         for (const auto& arg : arguments)
         {
             if (!visited.insert(arg).second)
                 continue; // visited this node
 
-            if (predicate!=nullptr && predicate(arg) && out)
-                out->push_back(arg);
-
             if (auto opArg = SoftCasting::toOperator(arg))
                 opArg->collectDescendants(out, visited, predicate);
+                
+            if (predicate!=nullptr && predicate(arg) && out || predicate == nullptr && out)
+                out->push_back(arg);
         }
     }
 
@@ -471,7 +487,7 @@ namespace AST
     vector<NodePtr> OperatorNode::getDescendants(bool(*predicate)(NodePtr)) const
     {
         vector<NodePtr> descendants;
-        std::unordered_set<NodePtr> visited;
+        std::set<NodePtr> visited;
         
         collectDescendants(&descendants, visited,predicate);
         
@@ -480,9 +496,9 @@ namespace AST
         return descendants;
     }
 
-    std::unordered_set<NodePtr> OperatorNode::getDescendantsAsSet(bool(*predicate)(NodePtr)) const
+    std::set<NodePtr> OperatorNode::getDescendantsAsSet(bool(*predicate)(NodePtr)) const
     {
-        std::unordered_set<NodePtr> visited;
+        std::set<NodePtr> visited;
         
         collectDescendants(nullptr, visited,predicate);
         
@@ -496,14 +512,12 @@ namespace AST
                 }
             }
         }
-
-
         return visited;
     }
 
     bool OperatorNode::owns(const NodePtr other) const
     {
-        if(this == other.get())
+        if(this == other)
             return true;
         for(const auto& arg:arguments)
         {
@@ -514,15 +528,21 @@ namespace AST
     }
     bool OperatorNode::isSubstitutable() const
     {
-        return op->hasProperty(OpProperty::FUNCTIONAL_MAPPING);
+        return op->hasProperty(OpProperty::FUNCTIONAL_MAPPING) && !constant; // constant is redundant here but is for safety in case I change it later
     }
     // method that applies properties of the operator to streamline its arguments
     // for example, sorts the arguments of commutative operators
-    OpPtr OperatorNode::unify(OpPtr opToSimplify)
+    OpPtr OperatorNode::unify(OpPtr opToSimplify,const NodeContext& context)
     {
 
         if(!opToSimplify)
             return nullptr;
+
+        if(context.nodeFactory.isUnified(opToSimplify))
+        {
+            if (Config::DEBUG_MODE) std::cout << "Already unified according to NodeFactory: " << opToSimplify->getPostFix() << std::endl;
+            return opToSimplify;
+        }
 
         if (Config::DEBUG_MODE) std::cout << "Pre unification: " << opToSimplify->getPostFix() << std::endl;
         // unify children (during expansion/simplification, they may become disorderly again despite the bottom up approach)
@@ -531,11 +551,11 @@ namespace AST
         unifiedArgs.reserve(opToSimplify->getArguments().size());
         for(auto& arg : opToSimplify->getArguments())
             if(auto innerOp = SoftCasting::toOperator(arg))
-                unifiedArgs.push_back(unify(innerOp));
+                unifiedArgs.push_back(unify(innerOp,context));
             else
                 unifiedArgs.push_back(arg);
 
-        auto unified = NodeFactory::getWithArguments(opToSimplify,unifiedArgs);
+        auto unified = context.nodeFactory.getWithArguments(opToSimplify,unifiedArgs);
 
         bool associative = opToSimplify->getDefinition()->hasProperty(OpProperty::TRUE_ASSOCIATIVE);
         bool commutative = opToSimplify->getDefinition()->hasProperty(OpProperty::COMMUTATIVE);
@@ -559,7 +579,7 @@ namespace AST
                 else
                     flattenedArgs.push_back(arg);
             }
-            opToSimplify = NodeFactory::getWithArguments(unified,flattenedArgs);
+            opToSimplify = context.nodeFactory.getWithArguments(unified,flattenedArgs);
         }
 
         if(commutative)
@@ -572,28 +592,30 @@ namespace AST
                 std::sort(sortedArgs.begin(), sortedArgs.end(), canonicalMoreReverseAlphabet);
             else
                 std::sort(sortedArgs.begin(), sortedArgs.end(), canonicalMore);
-            opToSimplify = NodeFactory::getWithArguments(opToSimplify,sortedArgs);
+            opToSimplify = context.nodeFactory.getWithArguments(opToSimplify,sortedArgs);
         }
         if(Config::DEBUG_MODE) std::cout << "Post unification: " << opToSimplify->getPostFix() << std::endl;
+
+        context.nodeFactory.markUnified(opToSimplify); // this function indeed did its job, let the NodeFactory know
 
         return opToSimplify;
     }
 
-    NodePtr OperatorNode::localSimplify(OpPtr opToSimplify)
+    NodePtr OperatorNode::localSimplify(OpPtr opToSimplify,const NodeContext& context)
     {   
         if(!opToSimplify)
             return nullptr;
-        return opToSimplify->getDefinition()->localCollapseStructure(opToSimplify);
+        return opToSimplify->getDefinition()->localCollapseStructure(opToSimplify,context);
     }
 
-    NodePtr OperatorNode::simplify(OpPtr opToSimplify)
+    NodePtr OperatorNode::simplify(OpPtr opToSimplify,const NodeContext& context)
     {
         if(!opToSimplify)
             return nullptr;
         if (Config::DEBUG_MODE) std::cout << "Pre simplification: " << opToSimplify->getPostFix() << std::endl;
-        opToSimplify = unify(opToSimplify);
+        opToSimplify = unify(opToSimplify,context);
         // simplify locally then try recursively
-        auto cleaned = localSimplify(opToSimplify);
+        auto cleaned = localSimplify(opToSimplify,context);
         opToSimplify = SoftCasting::toOperator(cleaned);
         
         if(!opToSimplify)
@@ -605,44 +627,42 @@ namespace AST
         for(auto& arg : opToSimplify->getArguments())
         {
             if(auto innerOperator = SoftCasting::toOperator(arg)) {
-                simplifiedArgs.push_back(simplify(innerOperator));
+                simplifiedArgs.push_back(simplify(innerOperator,context));
             } else {
                 simplifiedArgs.push_back(arg);
             }
         }
         
-        opToSimplify = NodeFactory::getWithArguments(opToSimplify,simplifiedArgs);
-        opToSimplify = unify(opToSimplify);
+        opToSimplify = context.nodeFactory.getWithArguments(opToSimplify,simplifiedArgs);
+        opToSimplify = unify(opToSimplify,context);
     
         // second shallow cleaning, ensures compressions that can only be found after simplifying children are found
-        auto postChildClean = opToSimplify->localSimplify(opToSimplify);
+        auto postChildClean = opToSimplify->localSimplify(opToSimplify,context);
         opToSimplify = SoftCasting::toOperator(postChildClean);
         
         if(!opToSimplify)
             return postChildClean;
 
-        auto final = opToSimplify->getDefinition()->simplify(opToSimplify);
+        auto final = opToSimplify->getDefinition()->simplify(opToSimplify,context);
         opToSimplify = SoftCasting::toOperator(final);
         if(!opToSimplify)
             return final;
     
-        final = localSimplify(unify(opToSimplify)); // final unification
+        final = localSimplify(unify(opToSimplify,context),context); // final unification
 
         if (Config::DEBUG_MODE) std::cout << "Post simplification: " << final->getPostFix() << std::endl;
         return final;
     }
 
-
-
-    NodePtr OperatorNode::expand(OpPtr opToExpand)
+    NodePtr OperatorNode::expand(OpPtr opToExpand,const NodeContext& context)
     {
         if(!opToExpand)
             return nullptr;
 
         if (Config::DEBUG_MODE) std::cout << "Pre expansion: " << opToExpand->getPostFix() << std::endl;
-        opToExpand = unify(opToExpand);
+        opToExpand = unify(opToExpand,context);
         // simplify locally then try recursively
-        auto cleaned = localSimplify(opToExpand);
+        auto cleaned = localSimplify(opToExpand,context);
         opToExpand = SoftCasting::toOperator(cleaned);
         
         if(!opToExpand)
@@ -654,46 +674,47 @@ namespace AST
         for(auto& arg : opToExpand->getArguments())
         {
             if(auto innerOperator = SoftCasting::toOperator(arg)) {
-                simplifiedArgs.push_back(expand(innerOperator));
+                simplifiedArgs.push_back(expand(innerOperator,context));
             } else {
                 simplifiedArgs.push_back(arg);
             }
         }
         
-        opToExpand = NodeFactory::getWithArguments(opToExpand,simplifiedArgs);
-        opToExpand = unify(opToExpand);
+        opToExpand = context.nodeFactory.getWithArguments(opToExpand,simplifiedArgs);
+        opToExpand = unify(opToExpand,context);
     
         // second shallow cleaning, ensures compressions that can only be found after expanding children are found
-        auto postChildClean = opToExpand->getDefinition()->localCollapseStructure(opToExpand);
+        auto postChildClean = opToExpand->getDefinition()->localCollapseStructure(opToExpand,context);
         opToExpand = SoftCasting::toOperator(postChildClean);
         
         if(!opToExpand)
             return postChildClean;
 
-        auto final = opToExpand->getDefinition()->expand(opToExpand);
+        auto final = opToExpand->getDefinition()->expand(opToExpand,context);
         opToExpand = SoftCasting::toOperator(final);
         if(!opToExpand)
             return final;
 
-        final = localSimplify(unify(opToExpand)); // final unification
+        final = localSimplify(unify(opToExpand,context),context); // final unification
 
         if (Config::DEBUG_MODE) std::cout << "Post expansion: " << final->getPostFix() << std::endl;
         return opToExpand;
     }
-    NodePtr OperatorNode::canonicalize(OpPtr opToSimplify)
+    
+    NodePtr OperatorNode::canonicalize(OpPtr opToSimplify,const NodeContext& context)
     {
-        NodePtr expanded = expand(opToSimplify); 
+        NodePtr expanded = expand(opToSimplify,context); 
         
         opToSimplify = SoftCasting::toOperator(expanded);
         if(!opToSimplify)
             return expanded;
             
-        return simplify(opToSimplify); 
+        return simplify(opToSimplify,context); 
     }
 
-    NodePtr OperatorNode::factorize(OpPtr opToFactorize, Config::FactoringSettings settings)
+    NodePtr OperatorNode::factorize(OpPtr opToFactorize,  const NodeContext& context,Config::FactoringSettings settings)
     {
-        opToFactorize = unify(opToFactorize);
+        opToFactorize = unify(opToFactorize,context);
 
         vector<NodePtr> factorizedArgs;
         factorizedArgs.reserve(opToFactorize->getArguments().size());
@@ -701,39 +722,47 @@ namespace AST
         for(auto& arg : opToFactorize->getArguments())
         {
             if(auto innerOperator = SoftCasting::toOperator(arg)) {
-                factorizedArgs.push_back(factorize(innerOperator,settings));
+                factorizedArgs.push_back(factorize(innerOperator,context,settings));
             } else {
                 factorizedArgs.push_back(arg);
             }
         }
 
-        opToFactorize = NodeFactory::getWithArguments(opToFactorize,factorizedArgs);
-        opToFactorize = unify(opToFactorize);
-        auto res = opToFactorize->getDefinition()->factorize(opToFactorize,settings);
+        opToFactorize = context.nodeFactory.getWithArguments(opToFactorize,factorizedArgs);
+        auto res = simplify(opToFactorize,context);
         opToFactorize = SoftCasting::toOperator(res);
         if(!opToFactorize)
             return res;
-        res = simplify(opToFactorize);
+        res = opToFactorize->getDefinition()->factorize(opToFactorize,context,settings);
+        opToFactorize = SoftCasting::toOperator(res);
+        if(!opToFactorize)
+            return res;
+        res = simplify(opToFactorize,context);
         
         return res;
     }
 
-    InfFloat OperatorNode::approximate(OpPtr opToApproximate)
+    InfFloat OperatorNode::approximate(OpPtr opToApproximate, const NodeContext& context)
     {
         vector<InfFloat> approximateArgs; // they will be NumberPtrs
         approximateArgs.reserve(opToApproximate->getArguments().size());
         for(auto& arg : opToApproximate->getArguments())
         {
             if(auto innerOperator = SoftCasting::toOperator(arg)) {
-                approximateArgs.push_back(approximate(innerOperator));
+                approximateArgs.push_back(approximate(innerOperator,context));
             } else if(auto innerNum = SoftCasting::toNumber(arg)){
-                approximateArgs.push_back(innerNum->getValue());
+
+                auto val = innerNum->getValue();
+                if(!val)
+                    throw std::runtime_error("Cannot approximate: '" + arg->toString() + "' as a floating point number.");
+
+                approximateArgs.push_back(*val);
             }
             else
                 throw std::runtime_error("Cannot approximate: '" + arg->toString() + "' as a floating point number.");
         }
 
-        auto finalApprox = opToApproximate->getDefinition()->approximate(approximateArgs);
+        auto finalApprox = opToApproximate->getDefinition()->approximate(approximateArgs,context);
 
         return finalApprox;
     }

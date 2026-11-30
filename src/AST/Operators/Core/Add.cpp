@@ -6,7 +6,7 @@ namespace AST
 {
     Add::Add():OpDefinition({OpProperty::COMMUTATIVE,OpProperty::TRUE_ASSOCIATIVE}){}
 
-    InfFloat Add::approximate(const vector<InfFloat>& values) const
+    InfFloat Add::approximate(const vector<InfFloat>& values,const NodeContext& context) const
     {
         
         InfFloat f("0");
@@ -17,7 +17,7 @@ namespace AST
         return f;
     }
 
-    NodePtr Add::simplify(OpPtr opNode) const
+    NodePtr Add::simplify(OpPtr opNode,const NodeContext& context) const
     {
         auto& oldArgs = opNode->getArguments();
 
@@ -41,7 +41,7 @@ namespace AST
             if(auto op = SoftCasting::toOperator(nodeToInsert); op && op->getName() == "*") {
                 if(auto coeffNode = SoftCasting::toRational(op->getArgument(0))) {
                     coeff = coeffNode->getFraction();
-                    nodeToInsert = op->remakeWithoutArgument(0);
+                    nodeToInsert = op->remakeWithoutArgument(0,context);
                     
                     // unwrap if it's one node left AND a multiplication
                     if(auto checkOp = SoftCasting::toOperator(nodeToInsert); checkOp && checkOp->getName() == "*" && checkOp->getArguments().size() == 1) {
@@ -95,7 +95,7 @@ namespace AST
 
         // if the constant will actually matter, insert it first
         if(constant != IDENTITY_ELEMENT)
-            reconstructed.push_back(NodeFactory::makeNumber(constant));
+            reconstructed.push_back(context.nodeFactory.makeNumber(constant));
         
         for(auto& [nodeAndDegree,coeff]:simplifiedMap)
         {
@@ -105,24 +105,24 @@ namespace AST
             if(coeff == 1 && degree == 1)
                 reconstructed.push_back(node);
             else if(coeff == 1 && degree != 1)
-                reconstructed.push_back(NodeFactory::makeOperator("^",{node, NodeFactory::makeNumber(degree)}));
+                reconstructed.push_back(context.nodeFactory.makeOperator("^",{node, context.nodeFactory.makeNumber(degree)}));
             else if(coeff != 1 && degree == 1)
-                reconstructed.push_back(NodeFactory::makeOperator("*",{NodeFactory::makeNumber(coeff), node}));
+                reconstructed.push_back(context.nodeFactory.makeOperator("*",{context.nodeFactory.makeNumber(coeff), node}));
             else
-                reconstructed.push_back(NodeFactory::makeOperator("*",{NodeFactory::makeNumber(coeff),NodeFactory::makeOperator("^",{node, NodeFactory::makeNumber(degree)})}));
+                reconstructed.push_back(context.nodeFactory.makeOperator("*",{context.nodeFactory.makeNumber(coeff),context.nodeFactory.makeOperator("^",{node, context.nodeFactory.makeNumber(degree)})}));
         }        
 
-        opNode = NodeFactory::getWithArguments(opNode,reconstructed); // wash away the old structure at this node
+        opNode = context.nodeFactory.getWithArguments(opNode,reconstructed); // wash away the old structure at this node
 
-        return localCollapseStructure(opNode); // final collapse handling in case of a malformed operation
+        return localCollapseStructure(opNode,context); // final collapse handling in case of a malformed operation
         // particularly, constants that only flattened out during reconstruction, such as in the degree = 1 or degree = 0 case
     }
-    NodePtr Add::expand(OpPtr opNode) const
+    NodePtr Add::expand(OpPtr opNode,const NodeContext& context) const
     {
         return opNode;
     }
 
-    NodePtr Add::localCollapseStructure(OpPtr opNode) const
+    NodePtr Add::localCollapseStructure(OpPtr opNode, const NodeContext& context) const
     {
         auto& oldArgs = opNode->getArguments();
 
@@ -143,13 +143,13 @@ namespace AST
         }
 
         if (newArgs.empty())
-            return NodeFactory::makeNumber(constant);
+            return context.nodeFactory.makeNumber(constant);
         if(constant != 0)
-            newArgs.push_back(NodeFactory::makeNumber(constant));
+            newArgs.push_back(context.nodeFactory.makeNumber(constant));
         if(newArgs.size() == 1)
             return newArgs[0]; // collapse to child
 
-        opNode = NodeFactory::getWithArguments(opNode,newArgs);
+        opNode = context.nodeFactory.getWithArguments(opNode,newArgs);
         return opNode;
     }
     std::string Add::toString(const vector<NodePtr> &args) const
@@ -190,7 +190,7 @@ namespace AST
         return str;
     }
 
-    NodePtr Add::factorize(OpPtr opNode, Config::FactoringSettings settings) const
+    NodePtr Add::factorize(OpPtr opNode,const NodeContext& context, Config::FactoringSettings settings) const
     {
         const auto& arguments = opNode->getArguments();
 
@@ -199,7 +199,7 @@ namespace AST
 
         // extract gcd and store factors left after division by the gcd
         vector<NodePtr> factorsLeft;
-        NodePtr gcd = Utilities::symbolicGcd(arguments, factorsLeft); 
+        NodePtr gcd = Utilities::symbolicGcd(arguments, factorsLeft,context); 
         
         // defaults if gcd is 1
         NodePtr remainingSum = opNode;
@@ -207,14 +207,14 @@ namespace AST
         auto buildResult = [&]()
         {
             finalFactors.push_back(remainingSum);
-            return OperatorNode::simplify( NodeFactory::makeOperator("*", finalFactors));
+            return OperatorNode::simplify(context.nodeFactory.makeOperator("*", finalFactors),context);
         };
 
         if (gcd && gcd != NodeFactory::One())
         {
             // reconstuct a new sum from the divided factors
-            auto rawSum = NodeFactory::makeOperator("+", factorsLeft);
-            remainingSum = OperatorNode::simplify(rawSum);
+            auto rawSum = context.nodeFactory.makeOperator("+", factorsLeft);
+            remainingSum = OperatorNode::simplify(rawSum,context);
 
             finalFactors.push_back(gcd);
         }
@@ -225,7 +225,7 @@ namespace AST
             return buildResult();
 
         // pick the lowest possible degree that can actually have repeated factors, 2
-        auto polynomialRemainder = Utilities::tryConvertToUnivariate(sum, {true,1});
+        auto polynomialRemainder = Utilities::tryConvertToUnivariate(sum, context,{true,1});
 
         if(!polynomialRemainder)
         {
@@ -235,11 +235,11 @@ namespace AST
         // get coeff gcd of the polynomial, since now everything is grouped by degree
 
         Utilities::UnivariatePolynomial reducedRemainder;
-        if (auto contentGcd = Utilities::coeffGCD(*polynomialRemainder, reducedRemainder);
+        if (auto contentGcd = Utilities::coeffGCD(*polynomialRemainder, reducedRemainder,context);
             contentGcd && *contentGcd != NodeFactory::One())
         {
             *polynomialRemainder = std::move(reducedRemainder);
-            remainingSum = Utilities::fromUnivariate(*polynomialRemainder);
+            remainingSum = Utilities::fromUnivariate(*polynomialRemainder,context);
             finalFactors.push_back(*contentGcd);
 
             if (!SoftCasting::toOperator(remainingSum))
@@ -250,43 +250,43 @@ namespace AST
 
         // factor by grouping
         Utilities::UnivariatePolynomial factorsLeftAfterGrouping;
-        auto groupedCommon = Utilities::factorByGrouping(*polynomialRemainder, factorsLeftAfterGrouping);
+        auto groupedCommon = Utilities::factorByGrouping(*polynomialRemainder, factorsLeftAfterGrouping,context);
         if (groupedCommon) 
         {
-            finalFactors.push_back(Utilities::fromUnivariate(*groupedCommon));
+            finalFactors.push_back(Utilities::fromUnivariate(*groupedCommon,context));
             *polynomialRemainder = std::move(factorsLeftAfterGrouping);
-            remainingSum = Utilities::fromUnivariate(*polynomialRemainder);
+            remainingSum = Utilities::fromUnivariate(*polynomialRemainder,context);
 
             // Sync remainingSum and polynomialRemainder in case canonicalize simplifies it
             if (auto op = SoftCasting::toOperator(remainingSum)) {
-                remainingSum = OperatorNode::canonicalize(op);
-                auto newRemainder = Utilities::toUnivariate(remainingSum, polynomialRemainder->base);
+                remainingSum = OperatorNode::canonicalize(op,context);
+                auto newRemainder = Utilities::toUnivariate(remainingSum, polynomialRemainder->base,context);
                 if (newRemainder)
                     *polynomialRemainder = std::move(*newRemainder);
                 else
-                    remainingSum = Utilities::fromUnivariate(*polynomialRemainder);
+                    remainingSum = Utilities::fromUnivariate(*polynomialRemainder,context);
             }
         }
 
 
         Utilities::UnivariatePolynomial noDuplicates;
 
-        auto repeatedFactors = Utilities::factorOutRepeated(*polynomialRemainder, noDuplicates);
+        auto repeatedFactors = Utilities::factorOutRepeated(*polynomialRemainder, noDuplicates,context);
         if (!repeatedFactors.empty()) {
             for (const auto &repeated : repeatedFactors) {
-                NodePtr factorNode = Utilities::fromUnivariate(repeated.poly);
+                NodePtr factorNode = Utilities::fromUnivariate(repeated.poly,context);
                 if (repeated.multiplicity > 1) {
-                    factorNode = NodeFactory::makeOperator("^", {factorNode, NodeFactory::makeNumber(repeated.multiplicity)});
+                    factorNode = context.nodeFactory.makeOperator("^", {factorNode, context.nodeFactory.makeNumber(repeated.multiplicity)});
                 }
                 finalFactors.push_back(factorNode);
             }
             *polynomialRemainder = std::move(noDuplicates);
-            remainingSum = Utilities::fromUnivariate(*polynomialRemainder);
+            remainingSum = Utilities::fromUnivariate(*polynomialRemainder,context);
 
             if(auto op = SoftCasting::toOperator(remainingSum))
             {
-                remainingSum = OperatorNode::canonicalize(op);
-                polynomialRemainder = Utilities::toUnivariate(remainingSum, polynomialRemainder->base);
+                remainingSum = OperatorNode::canonicalize(op,context);
+                polynomialRemainder = Utilities::toUnivariate(remainingSum, polynomialRemainder->base,context);
                 if(!polynomialRemainder)
                     return buildResult();
             }
@@ -296,17 +296,17 @@ namespace AST
 
         Utilities::UnivariatePolynomial mostComplexPolynomialView = std::move(*polynomialRemainder);
         if(auto op = SoftCasting::toOperator(remainingSum))
-            if(auto res = Utilities::tryConvertToUnivariate(op, Utilities::basePickingSettings{false}))
+            if(auto res = Utilities::tryConvertToUnivariate(op,context, Utilities::basePickingSettings{false}))
                 mostComplexPolynomialView = *res;
 
        
         if (!mostComplexPolynomialView.terms.empty() && mostComplexPolynomialView.terms[0].degree > 2) {
-            if (auto reduced = Utilities::reduceByDegreeGcd(mostComplexPolynomialView,2)) {
+            if (auto reduced = Utilities::reduceByDegreeGcd(mostComplexPolynomialView,context,2)) {
                 mostComplexPolynomialView = std::move(*reduced);
             }
         }
 
-        auto quadratic = Utilities::quadraticFormula(mostComplexPolynomialView, settings);
+        auto quadratic = Utilities::quadraticFormula(mostComplexPolynomialView,context, settings);
         if (quadratic) {
             remainingSum = quadratic;
         }
@@ -315,7 +315,7 @@ namespace AST
     }
 
 
-    OpPtr Add::buildInverseOf(OpPtr opToInvert) const
+    OpPtr Add::buildInverseOf(OpPtr opToInvert,const NodeContext& context) const
     {
         if(opToInvert->getDefinition()->getName() != getName())
             return nullptr; // not the same operator
@@ -330,10 +330,10 @@ namespace AST
         // Adding the new operator and this operator will always simplify to 0, the addative identiy.
         for(const auto& arg: args)
         {
-            auto negated = NodeFactory::makeOperator("*",{NodeFactory::makeNumber(-1),arg});
+            auto negated = context.nodeFactory.makeOperator("*",{NodeFactory::NegOne(),arg});
             newArgs.push_back(negated);
         }
 
-        return NodeFactory::makeOperator(getName(),newArgs);
+        return context.nodeFactory.makeOperator(getName(),newArgs);
     }
 }

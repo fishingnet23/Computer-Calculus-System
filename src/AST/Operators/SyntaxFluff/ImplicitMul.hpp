@@ -8,7 +8,7 @@ class ImplicitMul : public SyntaxFluff
 public:
     ImplicitMul():SyntaxFluff({OpProperty::TRUE_ASSOCIATIVE, OpProperty::COMMUTATIVE}){}
 
-    virtual OpPtr clean(const vector<NodePtr>& args) override;
+    virtual OpPtr clean(const vector<NodePtr>& args, NodeFactory& factory) const override;
 
     virtual std::string toString(const vector<NodePtr>& args) const override{return "";}
     virtual std::string toLaTeX(const vector<NodePtr>& args, const LaTeXSettings& settings) const override{return "";};

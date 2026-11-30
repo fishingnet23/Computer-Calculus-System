@@ -1,14 +1,17 @@
 #pragma once
-#include "../Test.hpp"
+#include "../ASTTest.hpp"
 #include "../../include/AlgebraSyntaxTree.hpp"
 
 
-class CanonizeTest : public Test
+class CanonizeTest : public ASTTest
 {
+    
+
+
     virtual TestResult performTest(const std::string& input, const std::string& expected) const override
     {
-        AST::AlgebraExpression t1(input);
-        AST::AlgebraExpression t2(expected);
+        AST::AlgebraExpression t1(input,context);
+        AST::AlgebraExpression t2(expected,context);
 
         t1.cannonize();
         
@@ -20,4 +23,5 @@ class CanonizeTest : public Test
     }
 public:
     virtual std::string getName() const override {return "Cannonize Test";}
+    CanonizeTest(const AST::NodeContext& context):ASTTest(context){}
 };

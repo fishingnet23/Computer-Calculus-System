@@ -3,11 +3,11 @@
 
 namespace AST
 {
-OpPtr AST::NaturalLog::clean(const vector<NodePtr> &args)
+OpPtr AST::NaturalLog::clean(const vector<NodePtr> &args, NodeFactory& factory) const
 {
     if(args.size()!=1)
         throw std::runtime_error("Malformed ln!");
-    return NodeFactory::makeOperator("log",{args[0],NodeFactory::makeNumberFromLiteral("e")});
+    return factory.makeOperator("log",{args[0],factory.makeNumberFromLiteral("e")});
 }
 std::string NaturalLog::toLaTeX(const vector<NodePtr> &args, const LaTeXSettings &settings) const
 {

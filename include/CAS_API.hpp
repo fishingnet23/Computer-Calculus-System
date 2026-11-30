@@ -8,7 +8,9 @@ static std::string getRawParsed(const std::string& expression, bool returnLatex 
 {
     try
     {
-        AST::AlgebraExpression expr(expression);
+        AST::NodeFactory factory;
+        AST::NodeContext context{factory};
+        AST::AlgebraExpression expr(expression, context);
 
         if(returnLatex)
             return expr.toLaTeX(settings);
@@ -28,7 +30,9 @@ static std::string cannonicalize(const std::string& expression, bool returnLatex
 {
     try
     {
-        AST::AlgebraExpression expr(expression);
+        AST::NodeFactory factory;
+        AST::NodeContext context{factory};
+        AST::AlgebraExpression expr(expression, context);
 
         expr.cannonize();
 
@@ -50,7 +54,9 @@ static std::string factor(const std::string& expression, bool returnLatex = fals
 { 
     try
     {
-        AST::AlgebraExpression expr(expression);
+        AST::NodeFactory factory;
+        AST::NodeContext context{factory};
+        AST::AlgebraExpression expr(expression, context);
 
         expr.cannonize();
         expr.factorize({true,false});

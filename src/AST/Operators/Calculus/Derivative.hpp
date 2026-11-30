@@ -14,11 +14,11 @@ public:
     Derivative();
     Derivative(DiffMode mode);
 
-    virtual NodePtr simplify(OpPtr opNode) const override;
-    virtual NodePtr expand(OpPtr opNode) const override;
+    virtual NodePtr simplify(OpPtr opNode, const NodeContext& context) const override;
+    virtual NodePtr expand(OpPtr opNode, const NodeContext& context) const override;
     
-    virtual NodePtr localCollapseStructure(OpPtr opNode) const override;
-    virtual InfFloat approximate(const vector<InfFloat>& operands) const override {throw std::runtime_error(getName()+": Higher order operation cannot be approximated!");};
+    virtual NodePtr localCollapseStructure(OpPtr opNode,const NodeContext& context) const override;
+    virtual InfFloat approximate(const vector<InfFloat>& operands,const NodeContext& context) const override {throw std::runtime_error(getName()+": Higher order operation cannot be approximated!");};
 
     virtual std::string toString(const vector<NodePtr>& args) const override;
     virtual std::string toLaTeX(const vector<NodePtr>& args, const LaTeXSettings& settings) const override;

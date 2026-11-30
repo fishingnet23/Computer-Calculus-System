@@ -12,12 +12,12 @@ namespace AST
 
     private:
          static auto& getMutableMap() {
-            static std::map<std::string, std::shared_ptr<OpDefinition>> operations;
+            static std::map<std::string, std::unique_ptr<OpDefinition>> operations;
             return operations;
         }
 
         static auto& getMutableFluffyMap() {
-            static std::map<std::string, std::shared_ptr<SyntaxFluff>> operations;
+            static std::map<std::string, std::unique_ptr<SyntaxFluff>> operations;
             return operations;
         }
     
@@ -27,31 +27,31 @@ namespace AST
 
         static void initialize();
 
-        static std::shared_ptr<OpDefinition> get(const std::string& name)
+        static const OpDefinition* get(const std::string& name)
         {
             OpRegistry::initialize(); 
 
             auto& map = getMap();
             auto it = map.find(name);
             if (it != map.end()) {
-                return it->second;
+                return it->second.get();
             }
             return nullptr;
         }
 
-        static std::shared_ptr<SyntaxFluff> getFluffDefinition(const std::string& name)
+        static const SyntaxFluff* getFluffDefinition(const std::string& name)
         {
             OpRegistry::initialize(); 
 
             auto& fluffyMap = getFluffyMap();
             auto it = fluffyMap.find(name);
             if (it != fluffyMap.end()) {
-                return it->second;
+                return it->second.get();
             }
             return nullptr;
         }
 
-        static std::shared_ptr<SyntaxRule> getRule(const std::string& name)
+        static const SyntaxRule* getRule(const std::string& name)
         {
             OpRegistry::initialize(); 
 

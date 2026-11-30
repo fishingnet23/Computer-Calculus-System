@@ -11,7 +11,7 @@ namespace AST
     Exponentiate::Exponentiate():OpDefinition({OpProperty::RIGHT_ASSOCIATIVE}){}
 
 
-    InfFloat Exponentiate::approximate(const vector<InfFloat> &operands) const
+    InfFloat Exponentiate::approximate(const vector<InfFloat> &operands, const NodeContext& context) const
     {
         if(operands.size()!=2)
             throw std::runtime_error("Malformed exponentiation!");
@@ -19,7 +19,7 @@ namespace AST
         return pow(operands[0],operands[1]);
     }
 
-    NodePtr Exponentiate::simplify(OpPtr opNode) const
+    NodePtr Exponentiate::simplify(OpPtr opNode, const NodeContext& context) const
     {
         auto exp = opNode->getArgument(1);
         auto base = opNode->getArgument(0);
@@ -41,9 +41,9 @@ namespace AST
             distributedArgs.reserve(baseOp->getArguments().size());
             for (const auto& child : baseOp->getArguments())
             {
-                distributedArgs.push_back(NodeFactory::makeOperator("^", {child, exp}));
+                distributedArgs.push_back(context.nodeFactory.makeOperator("^", {child, exp}));
             }
-            return NodeFactory::makeOperator("*", distributedArgs);
+            return context.nodeFactory.makeOperator("*", distributedArgs);
         }
 
         //the general (a^b)^c = a^(b*c)
@@ -53,9 +53,9 @@ namespace AST
             NodePtr innerBase = innerArgs[0];
             NodePtr innerExp = innerArgs[1];
 
-            NodePtr newCombinedExp = NodeFactory::makeOperator("*", {innerExp, exp});
+            NodePtr newCombinedExp = context.nodeFactory.makeOperator("*", {innerExp, exp});
             
-            return NodeFactory::makeOperator("^", {innerBase, newCombinedExp});
+            return context.nodeFactory.makeOperator("^", {innerBase, newCombinedExp});
         }
 
         if(!expRat)
@@ -73,21 +73,21 @@ namespace AST
             InfInt k = n/2; // integer division
             
             // assume sin is not malformed
-            auto cosSquared = NodeFactory::makeOperator("^",{NodeFactory::makeOperator("cos",{baseOp->getArgument(0)}),NodeFactory::makeNumber(2)});
-            auto oneMinus = NodeFactory::makeOperator("-",{NodeFactory::One(),cosSquared});
-            auto toTheK = NodeFactory::makeOperator("^",{oneMinus,NodeFactory::makeNumber(k)});
+            auto cosSquared = context.nodeFactory.makeOperator("^",{context.nodeFactory.makeOperator("cos",{baseOp->getArgument(0)}),context.nodeFactory.makeNumber(2)});
+            auto oneMinus = context.nodeFactory.makeOperator("-",{context.nodeFactory.One(),cosSquared});
+            auto toTheK = context.nodeFactory.makeOperator("^",{oneMinus,context.nodeFactory.makeNumber(k)});
             
             if(n % 2 == 0) // k = 2n
                 return toTheK; // (1-cos(u)^2)^k
             // k=2n+1 or k=2n-1
-            auto sinFactor = (n > 0) ? baseOp : NodeFactory::makeOperator("^", {baseOp, NodeFactory::makeNumber(-1)});
-            return NodeFactory::makeOperator("*", {sinFactor, toTheK});
+            auto sinFactor = (n > 0) ? baseOp : context.nodeFactory.makeOperator("^", {baseOp, context.nodeFactory.makeNumber(-1)});
+            return context.nodeFactory.makeOperator("*", {sinFactor, toTheK});
         }
 
         return opNode; 
     }
 
-    NodePtr Exponentiate::expand(OpPtr opNode) const
+    NodePtr Exponentiate::expand(OpPtr opNode, const NodeContext& context) const
     {
         auto& args = opNode->getArguments();
         if (args.size() != 2)
@@ -112,10 +112,10 @@ namespace AST
 
                 for(const auto& arg:expArgs)
                 {
-                    termsToMultiply.push_back(NodeFactory::makeOperator("^",{base,arg}));
+                    termsToMultiply.push_back(context.nodeFactory.makeOperator("^",{base,arg}));
                 }
 
-                return NodeFactory::makeOperator("*",termsToMultiply);
+                return context.nodeFactory.makeOperator("*",termsToMultiply);
             }
         }
 
@@ -146,30 +146,30 @@ namespace AST
 
         if (baseOp->getName() == "+")
         {
-            NodePtr result = NodeFactory::makeNumber(1);
+            NodePtr result = context.nodeFactory.makeNumber(1);
             NodePtr currentMultiplier = base;
 
             while (n > 0)
             {
                 if (n % 2 == 1)
                 {
-                    result = OperatorNode::canonicalize(NodeFactory::makeOperator("*", {result, currentMultiplier}));
+                    result = OperatorNode::canonicalize(context.nodeFactory.makeOperator("*", {result, currentMultiplier}),context);
                 }
                 if (n > 1)
                 {
-                    currentMultiplier =  OperatorNode::canonicalize(NodeFactory::makeOperator("*", {currentMultiplier, currentMultiplier}));
+                    currentMultiplier =  OperatorNode::canonicalize(context.nodeFactory.makeOperator("*", {currentMultiplier, currentMultiplier}),context);
                 }
                 n /= 2;
             }
             if(n<0)
-                result = NodeFactory::makeOperator("^",{result,NodeFactory::makeNumber(-1)});
+                result = context.nodeFactory.makeOperator("^",{result,context.nodeFactory.makeNumber(-1)});
 
             return result;
         }
         return opNode;
     }
 
-    NodePtr Exponentiate::localCollapseStructure(OpPtr opNode) const
+    NodePtr Exponentiate::localCollapseStructure(OpPtr opNode, const NodeContext& context) const
     {
         auto& args = opNode->getArguments();
         if (args.size() != 2)
@@ -187,15 +187,15 @@ namespace AST
         if (baseVar && baseVar->getName() == "i" && expNum)
         {
             auto expFrac = expNum->getFraction();
-            static auto normalizeI = [](const InfInt& power, const NodePtr& base) -> NodePtr {                
+            static auto normalizeI = [](const InfInt& power, const NodePtr& base, const NodeContext& context) -> NodePtr {                
                 InfInt rem = power % 4;
                 if (rem < 0) rem += 4;
 
-                if (rem == 0) return NodeFactory::makeNumber(1);
+                if (rem == 0) return context.nodeFactory.makeNumber(1);
                 if (rem == 1) return base; // returns i
-                if (rem == 2) return NodeFactory::makeNumber(-1);
+                if (rem == 2) return context.nodeFactory.makeNumber(-1);
                 // Returns -i as (-1 * i)
-                return NodeFactory::makeOperator("*", {NodeFactory::makeNumber(-1), base});
+                return context.nodeFactory.makeOperator("*", {context.nodeFactory.makeNumber(-1), base});
             };
 
             InfInt p = numerator(expFrac);
@@ -203,7 +203,7 @@ namespace AST
 
             if (q == 1)
             {
-                return normalizeI(p, base);
+                return normalizeI(p, base,context);
             }
 
             // Reduce p modulo 4*q so angle (p * pi) / (2 * q) is in [0, 2*pi)
@@ -213,32 +213,33 @@ namespace AST
 
             if (p % q == 0)
             {
-                return normalizeI(p / q, base);
+                return normalizeI(p / q, base,context);
             }
 
             // Angle is (p / (2 * q)) * pi
             InfRational angleCoeff(p, 2 * q); // assumes InfRational reduces fraction to lowest terms
-            NodePtr angle = NodeFactory::makeOperator(
-                "*", {NodeFactory::makeNumber(angleCoeff), NodeFactory::makeNumberFromLiteral("pi")});
+            NodePtr angle = context.nodeFactory.makeOperator(
+                "*", {context.nodeFactory.makeNumber(angleCoeff), context.nodeFactory.makeNumberFromLiteral("pi")});
 
-            NodePtr cosPart = NodeFactory::makeOperator("cos", {angle});
-            NodePtr sinPart = NodeFactory::makeOperator(
-                "*", {base, NodeFactory::makeOperator("sin", {angle})});
+            NodePtr cosPart = context.nodeFactory.makeOperator("cos", {angle});
+            NodePtr sinPart = context.nodeFactory.makeOperator(
+                "*", {base, context.nodeFactory.makeOperator("sin", {angle})});
 
-            return NodeFactory::makeOperator("+", {cosPart, sinPart});
+            return context.nodeFactory.makeOperator("+", {cosPart, sinPart});
 
         }
         if (baseNum)
         {
-            InfFloat baseVal = baseNum->getValue();
+            InfRational baseVal = baseNum->getFraction();
+
             if (baseVal == 1.0)
-                return NodeFactory::makeNumber(1);
+                return context.nodeFactory.makeNumber(1);
             if (baseVal == 0.0)
             {
                 if (expNum && expNum->getValue() == 0)
                     throw std::runtime_error("Indeterminate form: 0^0");
                 if (!expNum || expNum->getValue() > 0)
-                    return NodeFactory::makeNumber(0);
+                    return context.nodeFactory.makeNumber(0);
             }
             if(auto numericExponent = SoftCasting::toRational(exp))
             {
@@ -249,18 +250,18 @@ namespace AST
                 {
                     auto iPower = numerator(expFrac); 
                     
-                    auto posBase = NodeFactory::makeNumber(-baseFrac);
-                    auto realPart = NodeFactory::makeOperator("^", {posBase, exp});
+                    auto posBase = context.nodeFactory.makeNumber(-baseFrac);
+                    auto realPart = context.nodeFactory.makeOperator("^", {posBase, exp});
                     
-                    auto iSymbol = NodeFactory::makeVariable("i");
+                    auto iSymbol = context.nodeFactory.makeNumberFromLiteral("i");
                     NodePtr imagPart;
                     if (iPower == 1) {
                         imagPart = iSymbol;
                     } else {
-                        imagPart = NodeFactory::makeOperator("^", {iSymbol, NodeFactory::makeNumber(iPower)});
+                        imagPart = context.nodeFactory.makeOperator("^", {iSymbol, context.nodeFactory.makeNumber(iPower)});
                     }
                     
-                    return NodeFactory::makeOperator("*", {realPart, imagPart});
+                    return context.nodeFactory.makeOperator("*", {realPart, imagPart});
                 }
             }
         }
@@ -269,7 +270,7 @@ namespace AST
             auto expFrac = expNum->getFraction();
             
             if (expFrac == 0)
-                return NodeFactory::makeNumber(1);
+                return context.nodeFactory.makeNumber(1);
             if (expFrac == 1)
                 return base; // strip the operator
         
@@ -284,10 +285,10 @@ namespace AST
                 else
                     res = InfRational(q,p);
 
-                return NodeFactory::makeNumber(res);
+                return context.nodeFactory.makeNumber(res);
             }
             // integer radical, try to simplify
-            else if(baseNum && baseNum->getValue() >= 0 && baseNum->getValue() == floor(baseNum->getValue()) && numerator(expFrac) == 1)
+            else if(baseNum && baseNum->getFraction() >= 0 && numerator(expFrac) == 1)
             {
                 auto radicand = numerator(baseNum->getFraction());
                 unsigned long long rootSize = denominator(expFrac).convert_to<unsigned long long>();
@@ -296,15 +297,44 @@ namespace AST
                 Utilities::simplifyRoot(rootSize,radicand,outCoeff,outRadicand);
 
                 if(outRadicand == 1) {
-                    return NodeFactory::makeNumber(outCoeff);
+                    return context.nodeFactory.makeNumber(outCoeff);
                 }
-                auto remainderRootNode = NodeFactory::makeOperator("^", {NodeFactory::makeNumber(outRadicand), exp});
+                auto remainderRootNode = context.nodeFactory.makeOperator("^", {context.nodeFactory.makeNumber(outRadicand), exp});
 
                 if(outCoeff == 1) {
                     return remainderRootNode;
                 }
-                return OperatorNode::simplify(NodeFactory::makeOperator("*", {NodeFactory::makeNumber(outCoeff), remainderRootNode}));
+                return context.nodeFactory.makeOperator("*", {context.nodeFactory.makeNumber(outCoeff), remainderRootNode});
 
+            }
+            // extract duplicate factors when the base is real ( 2^(3/2) -> 2*2^(1/2) )
+            else if(baseNum && baseNum->getFraction() >= 0)
+            {
+                auto expNum = numerator(expFrac);
+                auto expDen = denominator(expFrac);
+
+                auto multiplicity = expNum / expDen;
+                if (multiplicity == 0)
+                    return opNode;
+
+                auto rem = expNum % expDen;
+
+
+                NodePtr factor1;
+                if (multiplicity == 1)
+                    factor1 = baseNum;
+                else 
+                    factor1 = context.nodeFactory.makeOperator("^", {baseNum,context.nodeFactory.makeNumber(multiplicity)});
+
+                if (rem == 0)
+                    return factor1;
+
+                auto factor2 = context.nodeFactory.makeOperator("^", {
+                    baseNum,
+                    context.nodeFactory.makeNumber(InfRational(rem, expDen))
+                });
+
+                return context.nodeFactory.makeOperator("*", {factor1, factor2});
             }
         }
         
@@ -320,8 +350,8 @@ namespace AST
             // b and c are both integers
             if(expNum && innerExpNum && expNum->isInteger() && innerExpNum->isInteger())
             {
-                NodePtr newCombinedExp = NodeFactory::makeOperator("*", {innerExp, exp});
-                return NodeFactory::makeOperator("^", {innerBase, newCombinedExp});
+                NodePtr newCombinedExp = context.nodeFactory.makeOperator("*", {innerExp, exp});
+                return context.nodeFactory.makeOperator("^", {innerBase, newCombinedExp});
             }
         }
 
@@ -331,6 +361,8 @@ namespace AST
     {
         if (args.size() < 2)
             return "";
+        
+        NodeFactory temp(8 * 1024);
 
         std::string baseStr = args[0]->toString();
         bool wrapBase = false;
@@ -347,19 +379,9 @@ namespace AST
             wrapBase = true;
         }
 
-        static auto isNegative = [](NodePtr node){
-            if(auto rat = SoftCasting::toRational(node); rat && rat->getFraction()<0)
-                return true;
-            auto op = SoftCasting::toOperator(node);
-            if(op && op->getName() == "*")
-                if(auto rat = SoftCasting::toRational(op->getArgument(0)); rat && rat->getFraction() < 0)
-                    return true;
-            return false;
-        };
-
         std::string str;
         auto exp = args[1];
-        bool negative = isNegative(exp);
+        bool negative = Utilities::isNegative(exp);
 
         auto expRat = SoftCasting::toRational(exp);
         if(negative && expRat)
@@ -368,7 +390,7 @@ namespace AST
             if(expRat->getFraction() == -1)
                 exp = nullptr; // no exp!
             else
-                exp = NodeFactory::makeNumber(-expRat->getFraction());
+                exp = temp.makeNumber(-expRat->getFraction());
         }
         else if(auto opExp = SoftCasting::toOperator(exp); opExp && negative)
         {
@@ -377,13 +399,13 @@ namespace AST
             {
                 if(ratCoeff->getFraction() == -1)
                 {
-                    exp = opExp->remakeWithoutArgument(0);
+                    exp = opExp->remakeWithoutArgument(0,{temp});
                 }
                 else
                 {
                     vector<NodePtr> newArgs = opExp->getArguments(); // get a copy
-                    newArgs[0] = NodeFactory::makeNumber(-ratCoeff->getFraction()); // insert the negation in position 0
-                    exp = NodeFactory::makeOperator("*",newArgs);
+                    newArgs[0] = temp.makeNumber(-ratCoeff->getFraction()); // insert the negation in position 0
+                    exp = temp.makeOperator("*",newArgs);
                 }
             }
         }
@@ -397,7 +419,17 @@ namespace AST
         
         if(isRoot)
         {   
-            std::string numeratorExp = (wrapBase ? "(" + baseStr + ")" : baseStr) + "^" + AST::toString(expRat->getNumerator());
+            std::string numeratorExp;
+            
+            if(auto bRat = SoftCasting::toRational(args[0]))
+            {
+                InfInt n = expRat->getNumerator();
+                InfRational res(pow(bRat->getNumerator(),n.convert_to<unsigned long long>()),pow(bRat->getDenominator(),n.convert_to<unsigned long long>()));
+                numeratorExp = temp.makeNumber(res)->toString();
+            }
+            else
+                numeratorExp = (wrapBase ? "(" + baseStr + ")" : baseStr) + "^" + AST::toString(expRat->getNumerator());
+
             std::string denominatorString = AST::toString(expRat->getDenominator());
             if(isSqrt)
                 if(expRat->getNumerator() == 1)
@@ -429,6 +461,8 @@ namespace AST
         if (args.size() < 2)
             return "";
 
+        NodeFactory temp(8 * 1024);
+
         std::string baseStr = args[0]->toLaTeX(settings);
         bool wrapBase = false;
 
@@ -444,18 +478,8 @@ namespace AST
             wrapBase = true;
         }
 
-        static auto isNegative = [](NodePtr node) {
-            if (auto rat = SoftCasting::toRational(node); rat && rat->getFraction() < 0)
-                return true;
-            auto op = SoftCasting::toOperator(node);
-            if (op && op->getName() == "*")
-                if (auto rat = SoftCasting::toRational(op->getArgument(0)); rat && rat->getFraction() < 0)
-                    return true;
-            return false;
-        };
-
         auto exp = args[1];
-        bool negative = isNegative(exp);
+        bool negative = Utilities::isNegative(exp);
         auto expRat = SoftCasting::toRational(exp);
 
         if (negative && expRat)
@@ -463,7 +487,7 @@ namespace AST
             if (expRat->getFraction() == -1)
                 exp = nullptr;
             else
-                exp = NodeFactory::makeNumber(-expRat->getFraction());
+                exp = temp.makeNumber(-expRat->getFraction());
         }
         else if (auto opExp = SoftCasting::toOperator(exp); opExp && negative)
         {
@@ -472,13 +496,13 @@ namespace AST
             {
                 if (ratCoeff->getFraction() == -1)
                 {
-                    exp = opExp->remakeWithoutArgument(0);
+                    exp = opExp->remakeWithoutArgument(0,{temp});
                 }
                 else
                 {
                     vector<NodePtr> newArgs = opExp->getArguments();
-                    newArgs[0] = NodeFactory::makeNumber(-ratCoeff->getFraction());
-                    exp = NodeFactory::makeOperator("*", newArgs);
+                    newArgs[0] = temp.makeNumber(-ratCoeff->getFraction());
+                    exp = temp.makeOperator("*", newArgs);
                 }
             }
         }
@@ -497,9 +521,18 @@ namespace AST
         {
             InfInt n = expRat->getNumerator();
             InfInt d = expRat->getDenominator();
+            std::string numeratorExp;
+            
+            if(auto bRat = SoftCasting::toRational(args[0]))
+            {
+                InfRational res(pow(bRat->getNumerator(),n.convert_to<unsigned long long>()),pow(bRat->getDenominator(),n.convert_to<unsigned long long>()));
+                numeratorExp = temp.makeNumber(res)->toLaTeX(settings);
+            }
+            else
+                numeratorExp = (wrappedBase + "^{" + AST::toString(n) + "}");
 
             // only wrap the base inside the radical if raising it to power n
-            std::string radicand = (n == 1) ? baseStr : (wrappedBase + "^{" + AST::toString(n) + "}");
+            std::string radicand = (n == 1) ? baseStr : numeratorExp;
 
             coreStr = "\\sqrt";
             if (d != 2)
