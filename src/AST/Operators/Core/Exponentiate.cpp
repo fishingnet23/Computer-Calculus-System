@@ -236,9 +236,9 @@ namespace AST
                 return context.nodeFactory.makeNumber(1);
             if (baseVal == 0.0)
             {
-                if (expNum && expNum->getValue() == 0)
+                if (expNum && expNum->getFraction() == 0)
                     throw std::runtime_error("Indeterminate form: 0^0");
-                if (!expNum || expNum->getValue() > 0)
+                if (!expNum || expNum->getFraction() > 0)
                     return context.nodeFactory.makeNumber(0);
             }
             if(auto numericExponent = SoftCasting::toRational(exp))

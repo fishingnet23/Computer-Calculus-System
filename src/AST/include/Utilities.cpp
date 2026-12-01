@@ -349,7 +349,7 @@ NodePtr Utilities::symbolicGcd(const vector<NodePtr> &arguments, vector<NodePtr>
 
         // rebuild the divided argument back into an expression
         for (auto& [base, exp] : argFactors) {
-            if (RationalPtr expNum = SoftCasting::toRational(exp); expNum && expNum->getValue() == 1) {
+            if (RationalPtr expNum = SoftCasting::toRational(exp); expNum && expNum->getFraction() == 1) {
                 dividedTerms.push_back(std::move(base)); // if the exponent is 1, no need for a power node
             } else {
                 dividedTerms.push_back(context.nodeFactory.makeOperator("^", {std::move(base), std::move(exp)}));
@@ -374,7 +374,7 @@ NodePtr Utilities::symbolicGcd(const vector<NodePtr> &arguments, vector<NodePtr>
 
     for (auto& [base, exp] : factors) 
     {
-        if (RationalPtr expNum = SoftCasting::toRational(exp); expNum && expNum->getValue() == 1) {
+        if (RationalPtr expNum = SoftCasting::toRational(exp); expNum && expNum->getFraction() == 1) {
             sharedFactors.push_back(std::move(base));
         } else {
             sharedFactors.push_back(context.nodeFactory.makeOperator("^", {std::move(base), std::move(exp)}));

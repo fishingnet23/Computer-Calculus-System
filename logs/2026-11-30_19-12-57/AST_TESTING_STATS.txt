@@ -1,0 +1,37 @@
+2026-11-30_19-12-57
+
+-----------Final results:-----------
+
+'Cannonize Test' success: 410 / 410 (100%)
+
+	Performance Analytics
+Average: 0.0360402 ms | Median: 0.0252 ms | P95: 0.106 ms | P99: 0.1893 ms | Maximum: 0.3284 ms
+
+	Execution Distribution
+Under 1 ms: 410 (100%) | Within expected maximum (5 ms): 410 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Inverse Test' success: 24 / 24 (100%)
+
+	Performance Analytics
+Average: 0.0985625 ms | Median: 0.09285 ms | P95: 0.1813 ms | P99: 0.2068 ms | Maximum: 0.2068 ms
+
+	Execution Distribution
+Under 1 ms: 24 (100%) | Within expected maximum (5 ms): 24 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Factorizer Test' success: 100 / 100 (100%)
+
+	Performance Analytics
+Average: 0.667099 ms | Median: 0.3396 ms | P95: 1.3136 ms | P99: 7.2791 ms | Maximum: 13.098 ms
+
+	Execution Distribution
+Under 1 ms: 86 (86%) | Within expected maximum (5 ms): 98 (98%) | Above expected maximum: 2 (2%)
+
+	Slow tests from slowest to fastest:
+87. [P] | Time taken: 13.098000ms | Description: implicit differentiation factoring from expanded
+64. [P] | Time taken: 7.279100ms | Description: general linear factor raised to the 5 with another general factor raised to the 3
+Thank you for testing the program!
+

@@ -221,7 +221,7 @@ namespace AST
 
         vector<NodePtr> newArgs;
         newArgs.reserve(oldArgs.size());
-        InfRational constantProduct = 1.0;
+        InfRational constantProduct(1);
 
         for(const auto& node: oldArgs)
         {

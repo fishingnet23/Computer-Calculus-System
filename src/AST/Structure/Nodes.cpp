@@ -752,7 +752,7 @@ namespace AST
                 approximateArgs.push_back(approximate(innerOperator,context));
             } else if(auto innerNum = SoftCasting::toNumber(arg)){
 
-                auto val = innerNum->getValue();
+                auto val = innerNum->approximate();
                 if(!val)
                     throw std::runtime_error("Cannot approximate: '" + arg->toString() + "' as a floating point number.");
 

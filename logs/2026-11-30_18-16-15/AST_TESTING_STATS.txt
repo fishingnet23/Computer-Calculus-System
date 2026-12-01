@@ -1,0 +1,40 @@
+2026-11-30_18-16-15
+
+-----------Final results:-----------
+
+'Cannonize Test' success: 410 / 410 (100%)
+
+	Performance Analytics
+Average: 0.0658029 ms | Median: 0.0397 ms | P95: 0.2177 ms | P99: 0.3673 ms | Maximum: 0.7657 ms
+
+	Execution Distribution
+Under 1 ms: 410 (100%) | Within expected maximum (5 ms): 410 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Inverse Test' success: 24 / 24 (100%)
+
+	Performance Analytics
+Average: 0.165067 ms | Median: 0.1734 ms | P95: 0.3054 ms | P99: 0.3179 ms | Maximum: 0.3179 ms
+
+	Execution Distribution
+Under 1 ms: 24 (100%) | Within expected maximum (5 ms): 24 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Factorizer Test' success: 100 / 100 (100%)
+
+	Performance Analytics
+Average: 2.36446 ms | Median: 0.7185 ms | P95: 4.7249 ms | P99: 39.4956 ms | Maximum: 81.704 ms
+
+	Execution Distribution
+Under 1 ms: 59 (59%) | Within expected maximum (5 ms): 95 (95%) | Above expected maximum: 5 (5%)
+
+	Slow tests from slowest to fastest:
+87. [P] | Time taken: 81.704000ms | Description: implicit differentiation factoring from expanded
+64. [P] | Time taken: 39.495600ms | Description: general linear factor raised to the 5 with another general factor raised to the 3
+63. [P] | Time taken: 7.602800ms | Description: general linear factor raised to the 5
+93. [P] | Time taken: 6.145400ms | Description: Non-monic perfect-square imaginary discriminant
+100. [P] | Time taken: 5.026400ms | Description: Higher degree substitution but complex allows quadratic formula this time 
+Thank you for testing the program!
+

@@ -1,3 +1,4 @@
+
 {
   "version": 3,
   "configurePresets": [
@@ -19,11 +20,31 @@
     },
     {
       "name": "wasm",
-      "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/wasm",
+      "generator": "Ninja",
       "toolchainFile": "${sourceDir}/third_party/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "devcontainer-clang",
+      "displayName": "Dev Container - Clang",
+      "binaryDir": "${sourceDir}/build/devcontainer-clang",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_CXX_COMPILER_LAUNCHER": "ccache"
+      }
+    },
+    {
+    "name": "wasm-devcontainer",
+    "binaryDir": "${sourceDir}/build/wasm-devcontainer",
+    "generator": "Ninja",
+    "toolchainFile": "${env:HOME}/.emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
+    "cacheVariables": {
+      "CMAKE_BUILD_TYPE": "Release"
       }
     }
   ],
@@ -33,12 +54,21 @@
       "configurePreset": "native"
     },
     {
-    "name": "native_debug",
-    "configurePreset": "native_debug"
+      "name": "native_debug",
+      "configurePreset": "native_debug"
     },
     {
       "name": "wasm",
       "configurePreset": "wasm",
+      "targets": ["cas_wasm"]
+    },
+    {
+      "name": "devcontainer-clang",
+      "configurePreset": "devcontainer-clang"
+    },
+    {
+      "name": "wasm-devcontainer",
+      "configurePreset": "wasm-devcontainer",
       "targets": ["cas_wasm"]
     }
   ]

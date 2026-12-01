@@ -21,10 +21,12 @@
       ],
       "settings": {
         "cmake.useCMakePresets": "always",
-        "cmake.generator": "Ninja",
+        "cmake.configurePreset": "devcontainer-clang",
+        "cmake.buildPreset": "devcontainer-clang",
         "liveServer.settings.port": 5500,
         "C_Cpp.default.cppStandard": "c++17",
-        "C_Cpp.default.intelliSenseMode": "linux-gcc-x64",
+        "C_Cpp.default.intelliSenseMode": "linux-clang-x64",
+        "C_Cpp.default.compilerPath": "/usr/bin/clang++",
         "files.eol": "\n"
       }
     }

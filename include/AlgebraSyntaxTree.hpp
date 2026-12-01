@@ -97,9 +97,11 @@ public:
         }
         else if(auto n = SoftCasting::toNumber(root))
         {
-            auto val = n->getValue();
+            auto val = n->approximate();
             if(val)
+            {
                 return *val;
+            }
             else
                 throw std::runtime_error("Cannot approximate: '" + n->toString() + "' as a floating point number.");
         }

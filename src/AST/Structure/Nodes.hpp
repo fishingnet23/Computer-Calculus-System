@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <numeric>
 #include <optional>
+#include <variant>
 
 namespace AST
 {
@@ -142,13 +143,14 @@ public:
     virtual SymbolicConstant* asSymbolicConstant(){return nullptr;}
     virtual const SymbolicConstant* asSymbolicConstant() const {return nullptr;}
         
-    virtual std::optional<InfFloat> getValue() const = 0;
+    virtual std::variant<std::monostate,InfRational,InfFloat> getValue() const = 0;
+    virtual std::optional<InfFloat> approximate() const = 0;
 
     virtual int compare(const NumberPtr& other) const {
         auto val1 = getValue();
         auto val2 = other->getValue();
         
-        if(!val1 || !val2) // fallback to string comp
+        if(std::holds_alternative<std::monostate>(val1) || std::holds_alternative<std::monostate>(val2)) // fallback to string comp
             return toString().compare(other->toString());
 
         if (val1 < val2) return -1;
@@ -269,7 +271,8 @@ public:
 
     const InfRational& getFraction() const {return fraction;}
 
-    virtual std::optional<InfFloat> getValue() const override { return fraction.convert_to<InfFloat>();}
+    virtual std::variant<std::monostate,InfRational,InfFloat> getValue() const override { return fraction;}
+    virtual std::optional<InfFloat> approximate() const override { return fraction.convert_to<InfFloat>();} // very expensive
 
     virtual NodeType type() const override {return NodeType::ConcreteScalar;}
 
@@ -331,16 +334,23 @@ public:
 
 class SymbolicConstant : public VariableNode, public NumberNode
 {
-    std::optional<InfFloat> val;
+    std::variant<std::monostate,InfRational,InfFloat> val;
 public:
     ~SymbolicConstant() = default;
     SymbolicConstant(){}
     explicit SymbolicConstant(const std::string& name,const InfFloat& val):VariableNode(name),val(val){}
-    explicit SymbolicConstant(const std::string& name):VariableNode(name),val(std::nullopt){}
+    explicit SymbolicConstant(const std::string& name):VariableNode(name),val(std::monostate{}){}
 
-    std::optional<InfFloat> getValue()const override{return val;}
+    std::variant<std::monostate,InfRational,InfFloat> getValue()const override{return val;}
+    std::optional<InfFloat> approximate() const override
+    {
+        if (const auto* value = std::get_if<InfFloat>(&val))
+            return *value;
+        else if(const auto* value = std::get_if<InfRational>(&val))
+            return value->convert_to<InfFloat>(); // expensive
+        return std::nullopt;
+    }
 
-    const std::optional<InfFloat>& getFloat() const {return val;}
 
     virtual const std::string toString() const override {return name;}
     virtual const std::string getPostFix() const override {return "("+name+",SymbolicConstant)";}
@@ -371,7 +381,8 @@ public:
     OperatorNode(const OperatorNode& other);
 
     virtual bool isConstant() const override {return constant;}
-
+    
+    vector<NodePtr>& getArguments(){return arguments;}
     const vector<NodePtr>& getArguments() const {return arguments;}
     vector<NodePtr> getDescendants(bool(*predicate)(NodePtr) = nullptr) const;
     std::set<NodePtr> getDescendantsAsSet(bool(*predicate)(NodePtr) = nullptr) const;
@@ -392,7 +403,6 @@ public:
 
     NodePtr remakeWithArgsFromInterval(size_t start, size_t end,const NodeContext& context) const;
     NodePtr remakeWithoutArgument(size_t element,const NodeContext& context) const;
-    vector<NodePtr>& getArguments(){return arguments;}
 
     const OpDefinition* getDefinition() const {return op;}
     void acquireArguments(const vector<NodePtr>& args)

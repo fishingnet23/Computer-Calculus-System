@@ -870,7 +870,10 @@ int main()
     inverser.printAnalytics();
     metricsReport << "\n------------------------------------\n" << std::endl;
     factorizer.printAnalytics();
-    // testInverses();
+    metricsReport << "\n------------------------------------\n" << std::endl;
+    metricsReport << "NodeFactory stats: ";
+    factory.formatStats(metricsReport);
+    metricsReport << std::endl;
     metricsReport << "Thank you for testing the program!" << std::endl; // :)
 
     const auto now = std::chrono::system_clock::now();

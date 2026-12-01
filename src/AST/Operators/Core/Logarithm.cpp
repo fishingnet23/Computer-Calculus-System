@@ -105,8 +105,8 @@ namespace AST
                 return innerOp->getArgument(1); // log(x^b,x) = b
         }
 
-        if (auto num = SoftCasting::toRawNumber(argument)) {
-            if(num->getValue() == 1)
+        if (auto num = SoftCasting::toRational(argument)) {
+            if(num->getFraction() == 1)
                 return context.nodeFactory.makeNumber(0);
         }
 

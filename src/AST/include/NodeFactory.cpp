@@ -42,8 +42,9 @@ RationalPtr NodeFactory::makeNumber(double val)
 }
 
 RationalPtr NodeFactory::makeNumber(const InfFloat &val) {
+
     if (val == 0.0) {
-        return makeNumber(InfRational(0, 1));
+        return SoftCasting::toRational(NodeFactory::Zero());
     }
 
     try {
@@ -80,21 +81,28 @@ RationalPtr NodeFactory::makeNumber(const InfFloat &val) {
 RationalPtr NodeFactory::makeNumber(const InfRational &fraction)
 {
     
-
+    stats.lookups++;
     RegistryKey<InfRational> key(fraction);
 
     auto constant = getConstant(key);
 
     if(auto rat = SoftCasting::toRational(constant))
+    {
+        stats.cacheHits++;
         return rat;
-
+    }
     auto [it, inserted] = numberMap.try_emplace(key);
     
     if (!inserted) {
         if (auto cached = it->second) {
-            return cached;
+            {
+                stats.cacheHits++;
+                return cached;
+            }
         }
     }
+
+    stats.cacheMisses++;
 
     auto newNode = createInArena<RationalNode>(fraction);
     it->second = newNode;
@@ -112,7 +120,9 @@ NumberPtr NodeFactory::makeNumberFromLiteral(const std::string &literal)
 {
     auto constant = getConstant(literal);
     if(constant)
+    {
         return constant;
+    }
     try
     {
         auto r = InfRational(literal);
@@ -127,7 +137,7 @@ NumberPtr NodeFactory::makeNumberFromLiteral(const std::string &literal)
     
 }
 
-NodePtr NodeFactory::copyFrom(const NodeFactory& other,NodePtr node)
+NodePtr NodeFactory::copyFrom(NodeFactory& other,NodePtr node)
 {
     if(!node)
         return nullptr;
@@ -175,22 +185,32 @@ void NodeFactory::markUnified(OpPtr op)
     // check if the op even belongs to this factory
     auto found = opMap.find(key);
     if(found == opMap.end())
+    {
         return; // if it doesn't, do nothing
-    
+    }
 
     unifiedOpMap[key] = op; // mark it
     
 }
 
-bool NodeFactory::isUnified(OpPtr op) const
+bool NodeFactory::isUnified(OpPtr op)
 {
+    stats.stateChecks++;
+
     RegistryKey<std::string> key(op->getName(),op->getArguments());
     auto found = unifiedOpMap.find(key);
-    return found != unifiedOpMap.end(); // trust that if it's in that map, it got there through being unified
+    if(found != unifiedOpMap.end())
+    {
+        stats.stateHits++;
+        return true; // trust that if it's in that map, it got there through being unified
+    }
+    stats.stateMisses++;
+    return false; 
 }
 
 VariablePtr NodeFactory::makeVariable(const std::string &name)
 {
+    stats.lookups++;
 
     RegistryKey key(NodeType::Variable, name);
     auto [it, inserted] = symbolMap.try_emplace(key);
@@ -198,9 +218,15 @@ VariablePtr NodeFactory::makeVariable(const std::string &name)
     if (!inserted) {
         if (auto cached = it->second) {
             if(auto x = SoftCasting::toVariable(cached))
+            {
+                stats.cacheHits++;
                 return x;
+            }
         }
     }
+
+    stats.cacheMisses++;
+
     VariablePtr newNode = createInArena<VariableNode>(name);
     it->second = newNode;
 
@@ -208,22 +234,26 @@ VariablePtr NodeFactory::makeVariable(const std::string &name)
 }
 OpPtr NodeFactory::makeOperator(const std::string &name, const vector<NodePtr> &children)
 {
+
     auto opDef = OpRegistry::getRule(name);
     if (!opDef) {
         throw std::runtime_error("Unknown operator: " + name);
     }
 
-    if (opDef->getRuleType() == "Fluff")
+    if (opDef->getRuleType() == "Fluff"){
         return ((const SyntaxFluff*)opDef)->clean(children,*this);
-
-    RegistryKey<std::string> key(name, children);
+    }
+    stats.lookups++;
+    RegistryKey<std::string> key{name, children};
     auto [it, inserted] = opMap.try_emplace(key);
     
     if (!inserted) {
         if (auto cached = it->second) {
+            stats.cacheHits++;
             return cached;
         }
     }
+    stats.cacheMisses++;
 
     auto newNode = createInArena<OperatorNode>(children,(const OpDefinition*)opDef);
     it->second = newNode;

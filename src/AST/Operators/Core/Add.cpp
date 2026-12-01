@@ -154,15 +154,16 @@ namespace AST
     }
     std::string Add::toString(const vector<NodePtr> &args) const
     {
-        std::string str = "";
-        if(args.size() == 0)
+        std::string str;
+        
+        if(args.empty())
             return str;
-        str += args[0]->toString();
+        str = args[0]->toString();
 
         for(size_t i = 1;i<args.size();i++)
         {
             auto inner = args[i]->toString();
-            if(inner.size() > 0 && inner[0] == '-')
+            if(!inner.empty() && inner[0] == '-')
                 str += inner;
             else
                 str+="+" + inner;

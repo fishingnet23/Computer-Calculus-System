@@ -1,0 +1,44 @@
+2026-11-30_20-49-48
+
+-----------Final results:-----------
+
+'Cannonize Test' success: 410 / 410 (100%)
+
+	Performance Analytics
+Average: 0.037762 ms | Median: 0.0262 ms | P95: 0.1126 ms | P99: 0.1922 ms | Maximum: 0.3882 ms
+
+	Execution Distribution
+Under 1 ms: 410 (100%) | Within expected maximum (5 ms): 410 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Inverse Test' success: 24 / 24 (100%)
+
+	Performance Analytics
+Average: 0.100512 ms | Median: 0.094 ms | P95: 0.179 ms | P99: 0.2067 ms | Maximum: 0.2067 ms
+
+	Execution Distribution
+Under 1 ms: 24 (100%) | Within expected maximum (5 ms): 24 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Factorizer Test' success: 99 / 100 (99%)
+
+	Performance Analytics
+Average: 0.67548 ms | Median: 0.3412 ms | P95: 1.2566 ms | P99: 7.1078 ms | Maximum: 14.4449 ms
+
+	Execution Distribution
+Under 1 ms: 88 (88%) | Within expected maximum (5 ms): 98 (98%) | Above expected maximum: 2 (2%)
+
+	Failing tests:
+87. [FAIL] [ 5184z*x^2*derivative(z,x)+4320x*y*z*derivative(z,x)+3888x*z^2*derivative(z,x)+2592x*z*derivative(z,x)+2592x^2*derivative(z,x)+2160y*x^2*derivative(z,x)+2160x*y*derivative(z,x)+1728x^3*derivative(z,x)+1620y*z^2*derivative(z,x)+1080y*z*derivative(z,x)+900z*y^2*derivative(z,x)+900x*y^2*derivative(z,x)+864z^3*derivative(z,x)+648z^2*derivative(z,x)+450y^2*derivative(z,x)+125y^3*derivative(z,x)+2160z*x^2*derivative(y,x)+2160x*z^2*derivative(y,x)+2160x*z*derivative(y,x)+2160x^2*derivative(y,x)+1800x*y*z*derivative(y,x)+1800x*y*derivative(y,x)+900y*z^2*derivative(y,x)+900y*z*derivative(y,x)+540z^3*derivative(y,x)+540z^2*derivative(y,x)+375z*y^2*derivative(y,x)+375y^2*derivative(y,x)+1296z^3+5184x*z^2+2160y*z^2+1296z^2+900z*y^2+900y^2+5184z*x^2+5184x^2+5184x*z+4320x*y*z+2160y*z+4320x*y -> (6z+5y+12x)^2*(24z*derivative(z,x)+18*derivative(z,x)+12x*derivative(z,x)+5y*derivative(z,x)+15(z+1)*derivative(y,x)+36z+36) ] | Result: [(12x+5y+6z)^2*(6(4z*derivative(z,x)+3derivative(z,x)+2x*derivative(z,x)+6z+6)+15(z+1)*derivative(y,x)+5y*derivative(z,x))] | Expected: [(12x+5y+6z)^2*(15(z+1)*derivative(y,x)+24z*derivative(z,x)+18derivative(z,x)+12x*derivative(z,x)+5y*derivative(z,x)+36z+36)] | Time taken: 14.444900ms | Description: implicit differentiation factoring from expanded
+
+	Slow tests from slowest to fastest:
+87. [FAIL] | Time taken: 14.444900ms | Description: implicit differentiation factoring from expanded
+64. [P] | Time taken: 7.107800ms | Description: general linear factor raised to the 5 with another general factor raised to the 3
+
+------------------------------------
+
+NodeFactory stats: Lookups: 343889 | Cache Hits: 326469 | Cache Misses: 17420 | Node allocations: 17420 | State checks via maps: 138454 | State hits: 118254 | State misses: 20200
+Thank you for testing the program!
+

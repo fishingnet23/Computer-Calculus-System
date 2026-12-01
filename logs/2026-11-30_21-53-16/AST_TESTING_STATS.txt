@@ -1,0 +1,41 @@
+2026-11-30_21-53-16
+
+-----------Final results:-----------
+
+'Cannonize Test' success: 410 / 410 (100%)
+
+	Performance Analytics
+Average: 0.0334683 ms | Median: 0.0239 ms | P95: 0.0946 ms | P99: 0.1613 ms | Maximum: 0.3093 ms
+
+	Execution Distribution
+Under 1 ms: 410 (100%) | Within expected maximum (5 ms): 410 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Inverse Test' success: 24 / 24 (100%)
+
+	Performance Analytics
+Average: 0.0920167 ms | Median: 0.08455 ms | P95: 0.1663 ms | P99: 0.1973 ms | Maximum: 0.1973 ms
+
+	Execution Distribution
+Under 1 ms: 24 (100%) | Within expected maximum (5 ms): 24 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Factorizer Test' success: 100 / 100 (100%)
+
+	Performance Analytics
+Average: 0.631711 ms | Median: 0.3338 ms | P95: 1.2371 ms | P99: 6.9729 ms | Maximum: 12.4277 ms
+
+	Execution Distribution
+Under 1 ms: 86 (86%) | Within expected maximum (5 ms): 98 (98%) | Above expected maximum: 2 (2%)
+
+	Slow tests from slowest to fastest:
+87. [P] | Time taken: 12.427700ms | Description: implicit differentiation factoring from expanded
+64. [P] | Time taken: 6.972900ms | Description: general linear factor raised to the 5 with another general factor raised to the 3
+
+------------------------------------
+
+NodeFactory stats: Lookups: 338503 | Cache Hits: 321167 | Cache Misses: 17336 | Node allocations: 17336 | State checks via maps: 136999 | State hits: 116950 | State misses: 20049
+Thank you for testing the program!
+

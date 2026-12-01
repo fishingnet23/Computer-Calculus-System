@@ -17,7 +17,7 @@ namespace AST
         out.isValid = false; // reset state
         auto symbol = SoftCasting::toSymbol(in);
 
-        if(auto rat = SoftCasting::toNumber(in); rat && rat->getValue() == 0)
+        if(auto rat = SoftCasting::toRational(in); rat && rat->getFraction() == 0)
         {
             out = {0,1,true};
             return;

@@ -8,6 +8,7 @@
 #include <functional>
 #include <memory_resource>
 #include <type_traits>
+#include <iostream>
 #include <new>
 
 namespace AST
@@ -16,6 +17,7 @@ namespace AST
 class NodeFactory
 {
 public:
+
     template <typename T>
     struct RegistryKey
     {
@@ -49,27 +51,49 @@ public:
                 && value == other.value
                 && arguments == other.arguments;
         }
-
+        
     private:
-        void computeHash() {
+        
+        static std::size_t computeHash(const NodeType& type,const T& value,const vector<NodePtr>& arguments) {
             std::size_t h = std::hash<int>{}(static_cast<int>(type));
 
             h ^= std::hash<T>{}(value) + 0x9e3779b97f4a7c15 + (h << 6) + (h >> 2);
 
             for (const auto& arg : arguments)
                 h ^= std::hash<const void*>{}(arg) + 0x9e3779b97f4a7c15 + (h << 6) + (h >> 2);
-
-            cached_hash = h;
+            return h;
+        }
+        void computeHash() {
+            cached_hash = computeHash(type,value,arguments);
         }
 
     };
 
     template <typename T>
     struct RegistryHashFunction {
-        std::size_t operator()(const RegistryKey<T>& key) const { return key.cached_hash; }
+        std::size_t operator()(const RegistryKey<T>& key) const
+        {
+            return key.cached_hash;
+        }
+    };
+
+    struct Stats
+    {
+        uint64_t lookups = 0;
+        uint64_t cacheHits = 0;
+        uint64_t cacheMisses = 0;
+
+        uint64_t nodeAllocations = 0;
+        
+        uint64_t stateChecks = 0;
+        uint64_t stateHits = 0;
+        uint64_t stateMisses = 0;
+
     };
 
 private:
+
+    Stats stats;
 
     std::vector<std::byte> buffer;
     std::pmr::monotonic_buffer_resource astArena;
@@ -86,6 +110,8 @@ private:
     template <typename T, typename... Args>
     T* createInArena(Args&&... args)
     {
+        stats.nodeAllocations++;
+
         std::pmr::polymorphic_allocator<T> alloc{&astArena};
         T* mem = alloc.allocate(1);
         alloc.construct(mem, std::forward<Args>(args)...);
@@ -116,6 +142,14 @@ public:
           symbolMap(&astArena),
           numberMap(&astArena)
     {}
+
+    Stats getStats(){return stats;}
+
+    std::ostringstream& formatStats(std::ostringstream& in) const
+    {
+        in << "Lookups: " << stats.lookups << " | Cache Hits: " << stats.cacheHits << " | Cache Misses: " << stats.cacheMisses << " | Node allocations: " << stats.nodeAllocations << " | State checks via maps: " << stats.stateChecks << " | State hits: " << stats.stateHits << " | State misses: " << stats.stateMisses;
+        return in;
+    }
 
     void clear()
     {
@@ -151,7 +185,7 @@ public:
     // copy a node and its descendants into this factory if it came from another
     // if it belongs to this factory, just do nothing and return the input
     // if it's nullptr, do nothing and return nullptr
-    NodePtr copyFrom(const NodeFactory& other,NodePtr originalRoot);
+    NodePtr copyFrom(NodeFactory& other,NodePtr originalRoot);
     // returns nullptr if the string is not there!
     static NumberPtr getConstant(const std::string& key)
     {
@@ -202,7 +236,7 @@ public:
     
     
     
-    bool isUnified(OpPtr op) const;
+    bool isUnified(OpPtr op);
 
     static NumberPtr One(){return getConstant(InfRational(1));}
     static NumberPtr Zero(){return getConstant(InfRational(0));}

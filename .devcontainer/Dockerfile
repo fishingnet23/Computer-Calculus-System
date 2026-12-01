@@ -3,6 +3,8 @@ FROM mcr.microsoft.com/devcontainers/cpp:debian12
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
+    clang \
+    lld \
     ninja-build \
     cmake \
     ccache \
@@ -22,4 +24,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     file \
     && rm -rf /var/lib/apt/lists/*
 
+ENV CC=clang
+ENV CXX=clang++
 ENV CCACHE_DIR=/home/vscode/.cache/ccache
