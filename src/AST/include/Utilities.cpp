@@ -453,8 +453,8 @@ std::optional<Utilities::UnivariatePolynomial> Utilities::toUnivariate(NodePtr i
 
     if (op->getName() == "+") {
         UnivariatePolynomial result{base, {}};
+        result.terms.reserve(op->getArguments().size());
         std::map<InfInt, NodePtr, std::greater<InfInt>> coeffMap;
-
         for (const auto& arg : op->getArguments()) {
             auto subPoly = toUnivariate(arg, base,context);
             if (!subPoly)
@@ -732,7 +732,7 @@ Utilities::polyLongDiv(const UnivariatePolynomial &p, const UnivariatePolynomial
 
     const InfInt &degQ = q.terms[0].degree;
     NodePtr leadQ = q.terms[0].coeff;
-
+    std::map<InfInt, NodePtr, std::greater<InfInt>> termMap;
     while (!isZero(rem) && rem.terms[0].degree >= degQ)
     {
         InfInt degDiff = rem.terms[0].degree - degQ;
@@ -740,7 +740,8 @@ Utilities::polyLongDiv(const UnivariatePolynomial &p, const UnivariatePolynomial
 
         quo.terms.push_back({coeffQuo, degDiff});
 
-        std::map<InfInt, NodePtr, std::greater<InfInt>> termMap;
+        termMap.clear();
+        
         for (size_t i = 1; i < rem.terms.size(); ++i) {
             termMap[rem.terms[i].degree] = pseudo ? OperatorNode::simplify(context.nodeFactory.makeOperator("*", {leadQ, rem.terms[i].coeff}),context): rem.terms[i].coeff;
         }

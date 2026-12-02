@@ -11,12 +11,12 @@ namespace mp = boost::multiprecision;
 // eliminated massive expression template bug with auto
 // I will never forget that it caused half of all test cases to fail on release mode
 using InfInt = mp::number<
-    mp::cpp_int_backend<>,
+    mp::cpp_int_backend<128,0,mp::signed_magnitude,mp::unchecked>,
     mp::et_off
 >;
 
 using InfRational = mp::number<
-    mp::rational_adaptor<mp::cpp_int_backend<>>,
+    mp::rational_adaptor<InfInt::backend_type>,
     mp::et_off
 >;
 

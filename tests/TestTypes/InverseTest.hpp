@@ -50,11 +50,11 @@ class InverseTest : public ASTTest
         AST::AlgebraExpression inputExprCanonicalized = inputExpr; 
         inputExprCanonicalized.cannonize();
 
-        if(!inverseOfInverseExpr.equals(inputExprCanonicalized))
+        if(!inverseOfInverseExpr.identical(inputExprCanonicalized))
             return {false,inverseOfInverseExpr.toString(),"Expected the inverse of the inverse to be the original expression, but it was not!"};
 
 
-        return {inverseExpr.equals(expectedExpr),inverseExpr.toString(),expectedExpr.toString()};
+        return {inverseExpr.identical(expectedExpr),inverseExpr.toString(),expectedExpr.toString()};
         
     }
 public:

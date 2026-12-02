@@ -84,7 +84,9 @@ public:
         uint64_t cacheMisses = 0;
 
         uint64_t nodeAllocations = 0;
-        
+        uint64_t bytesUsed = 0;
+        uint64_t bytesInBuffer = 0;
+
         uint64_t stateChecks = 0;
         uint64_t stateHits = 0;
         uint64_t stateMisses = 0;
@@ -120,6 +122,8 @@ private:
             mem->~T();
         });
 
+        stats.bytesUsed += sizeof(T);
+        stats.bytesInBuffer = buffer.capacity();
         return mem;
     }
 
@@ -147,7 +151,7 @@ public:
 
     std::ostringstream& formatStats(std::ostringstream& in) const
     {
-        in << "Lookups: " << stats.lookups << " | Cache Hits: " << stats.cacheHits << " | Cache Misses: " << stats.cacheMisses << " | Node allocations: " << stats.nodeAllocations << " | State checks via maps: " << stats.stateChecks << " | State hits: " << stats.stateHits << " | State misses: " << stats.stateMisses;
+        in << "Lookups: " << stats.lookups << " | Cache Hits: " << stats.cacheHits << " | Cache Misses: " << stats.cacheMisses << " | Node allocations: " << stats.nodeAllocations << " | Byte usage and buffer metrics: "<< stats.bytesUsed << "/" << stats.bytesInBuffer << " (" << std::to_string(std::round(100 * stats.bytesUsed/std::max<std::size_t>(stats.bytesInBuffer, 1))) << std::string("%) | State checks via maps: ") << stats.stateChecks << " | State hits: " << stats.stateHits << " | State misses: " << stats.stateMisses;
         return in;
     }
 
@@ -246,5 +250,51 @@ public:
     inline bool operator != (const NodeFactory& other) const noexcept{return this != &other;}
     
 };
+
+class NodeContext
+{
+
+private:
+    //@brief Manages the allocation and deallocation of a scratchResource used by NodeContext
+    struct ScratchPaper
+    {
+    private:
+        std::vector<std::byte> buffer = std::vector<std::byte>(64 * 1024);
+    public:
+        std::pmr::monotonic_buffer_resource resource{
+            buffer.data(),
+            buffer.size()
+        };
     
+        
+        void clear()
+        {
+            resource.release();
+        }
+
+        ScratchPaper() = default;
+        ScratchPaper(const ScratchPaper&) = delete;
+        ScratchPaper& operator=(const ScratchPaper&) = delete;
+        ScratchPaper(ScratchPaper&&) = delete;
+        ScratchPaper& operator=(ScratchPaper&&) = delete;
+    };
+
+    ScratchPaper scratchPaper;
+public:
+    NodeFactory& nodeFactory;
+
+    NodeContext(NodeFactory& factory):nodeFactory(factory){}
+    std::pmr::memory_resource* scratch()
+    {
+        return &scratchPaper.resource;
+    }
+
+    void clearScratch()
+    {
+        scratchPaper.clear();
+    }
+    
+};
+
+
 }

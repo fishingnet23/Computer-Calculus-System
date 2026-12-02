@@ -846,7 +846,10 @@ static FactorizerTest testFactorizer(const AST::NodeContext& context,std::ostrea
 int main() 
 {
 
-    AST::NodeFactory factory; // suite wide NodeFactory
+    std::cout << sizeof(AST::InfInt) << '\n';
+    std::cout << sizeof(AST::InfRational) << '\n';
+
+    AST::NodeFactory factory(2*1024 * 1024); // suite wide NodeFactory
 
     AST::NodeContext context
     {

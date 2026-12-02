@@ -21,7 +21,6 @@ class Node;
 class NumberNode;
 class RationalNode;
 
-
 class Symbol;
 class VariableNode;
 
@@ -40,13 +39,9 @@ using VariablePtr = const VariableNode*;
 
 using OpPtr = const OperatorNode*;
 
-
 class NodeFactory;
 
-struct NodeContext
-{
-    NodeFactory& nodeFactory;
-};
+class NodeContext;
 
 
 enum class NodeType

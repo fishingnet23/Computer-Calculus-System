@@ -17,7 +17,7 @@ class SimplificationTest : public ASTTest
         t2.compress();
  
         
-        return {t1.equals(t2),t1.toString(),t2.toString()};
+        return {t1.identical(t2),t1.toString(),t2.toString()};
     }
 public:
     virtual std::string getName() const override {return "Simplification Test";}

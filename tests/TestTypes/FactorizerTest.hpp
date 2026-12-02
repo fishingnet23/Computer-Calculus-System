@@ -20,7 +20,7 @@ class FactorizerTest : public ASTTest
         t1.factorize(settings);
         // factorize
 
-        return {t1.equals(t2),t1.toString(),t2.toString()};
+        return {t1.identical(t2),t1.toString(),t2.toString()};
     }
 
 public:

@@ -41,7 +41,7 @@ flowchart TD
 ```
 Notice how the amount of nodes is 12 and the node "2" appears multiple times in duplicate places. If "2" was represented in this way, memory usage would become bloated. Just consider what were to happen if there were a million nodes of "2".
 
-This is exactly why the engine uses **hash-consing**, which is a way for ensuring all equivalent nodes have the same memory address by reusing the same object whenever a consumer requests a specific node, the graph actually looks like this:
+This is exactly why the engine uses **hash-consing**, which is a way for ensuring all structurally identical nodes have the same memory address by reusing the same object whenever a consumer requests a specific node, the graph actually looks like this:
 ```mermaid
 flowchart TD
     Add["+ (Addition)"] -->|Term 1| Mul1["* (Multiplication)"]
@@ -70,11 +70,17 @@ Notice how there are only 10 nodes now, "2" exists only once in the tree and sim
 
 - **OpDefinition** acts as the centralized place where all the information about a specific operator and how it works is stored.
 
-This allows the actual nodes to **act on specific properties generically**, so that the code for sorting commutative operators' arguments using a **strict total ordering** (A relation in relations theory that satisfies anti-reflexivity, anti-symmetry and transitivity) function over the AST's different node types, is written exactly once. The same goes for associative flattening of operators.
+This allows the actual nodes to **act on operator-specific properties generically**, so that the code for sorting commutative operators' arguments using a **strict total order**  over the AST's different node types is written exactly once. A strict total order is a binary relation that satisfies the following properties for all elements (a,b,c) in its domain:
+
+1. **Irreflexivity**: (a \not< a).
+2. **Transitivity:**: If (a < b) and (b < c), then (a < c).
+3. **Totality**: If (a \neq b), then either (a < b) or (b < a).  
+
+The same principle applies to associative flattening of operators.
 
 For example, { 2+(x+5) --> 2+x+5 --> x+5+2 }.
 
-The ordering function is a strict total ordering because it must cover all possible cases so ordering is completely deterministic and it must be strict so that sorting can terminate.
+The ordering function is a strict total order because it must cover all possible cases so ordering is completely deterministic and it must be strict so that sorting can terminate.
 
 This allows for forcing **cannonical representation** across all stages of the AST, meaning semantically identical nodes will be forced into the exact same structural form.
 

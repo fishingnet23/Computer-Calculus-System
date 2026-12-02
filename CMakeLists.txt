@@ -15,6 +15,10 @@ add_library(cas_core STATIC ${SRC_FILES})
 target_include_directories(cas_core PUBLIC src)
 target_link_libraries(cas_core PUBLIC Boost::multiprecision)
 
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    target_compile_options(cas_core PRIVATE -g)
+endif()
+
 if(EMSCRIPTEN)
     # WebAssembly target
     add_executable(cas_wasm wasm/bindings.cpp)

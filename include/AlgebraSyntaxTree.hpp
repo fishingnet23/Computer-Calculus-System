@@ -3,21 +3,44 @@
 
 namespace AST
 {
+/**
+ * @brief Represents an algebraic expression and encapsulates immutable access and management of an AST.
+ * 
+ * Does not own its AST directly. The memory management is handled by the NodeContext's NodeFactory.
+ * 
+ * @param root A NodePtr to the root of the tree it holds. The NodePtr must belong to the NodeFactory. 
+ * @param context A const& to a NodeContext object. The NodeContext object must outlive the AlgebraExpression.
+ */
 class AlgebraExpression
 {
     NodePtr root;
     const NodeContext& context;
     NodePtr parseTokens(const vector<Token>& tokens);
 public:
+
+    //@param root A NodePtr to the root of the tree it holds. The NodePtr must belong to the NodeFactory. 
+    //@param context A const& to a NodeContext object. The NodeContext object must outlive the AlgebraExpression.
     explicit AlgebraExpression(NodePtr root, const NodeContext& context) :context(context),root(root) {}
+    
+    //@param context A const& to a NodeContext object. The NodeContext object must outlive the AlgebraExpression.
     AlgebraExpression(const NodeContext& context) :context(context),root(nullptr) {}
+    
+    //@param tokens A const& to a vector of Tokens. These tokens are then processed and built into an AST through the context's NodeFactory.
+    //@param context A const& to a NodeContext object. The NodeContext object must outlive the AlgebraExpression.
     explicit AlgebraExpression(const vector<Token>& tokens,const NodeContext& context);
+    
+    //@param tokens A const& to a source string that represents an unparsed expression in string form. This string must use conventional calculator notation for simple operators and functional notation for calculus.
+    //@param context A const& to a NodeContext object. The NodeContext object must outlive the AlgebraExpression.
     explicit AlgebraExpression(const std::string& src,const NodeContext& context);
 
-    void buildFrom(const std::string& src);
-    void buildFrom(const vector<Token>& tokens){root = parseTokens(tokens);}
-
+    void rebuildFrom(const std::string& src);
+    void rebuildFrom(const vector<Token>& tokens){root = parseTokens(tokens);}
+    
+    //@return A NodePtr to the root.
     NodePtr getRoot() const { return root; }
+
+    //@param newRoot Replaces the old root.
+    //@param originContext The original context from which that newRoot was allocated. This is required for the expression to safely copy it to its context.
     void setRoot(NodePtr newRoot, const NodeContext& originContext) 
     {
         if(context.nodeFactory != originContext.nodeFactory)
@@ -25,7 +48,11 @@ public:
 
         root = newRoot;
     }
-    NodeContext getContext() const { return context; }
+
+    //@return A const& to the NodeContext object.
+    const NodeContext& getContext() const { return context; }
+    
+    //@return A standard string representation of the expression's AST.
     std::string toString() const
     {
         if (root)
@@ -34,6 +61,7 @@ public:
             return "EMPTY TREE";
     }
 
+    //@return A standard LaTeX representation of the expression's AST.
     std::string toLaTeX(const LaTeXSettings& settings = {}) const {
         if (!root) {
             return R"(\text{EMPTY TREE})";
@@ -53,7 +81,7 @@ public:
         return body;
     }
 
-
+    //@return A standard representation of the expression's AST in postfix notation.
     std::string postfixNotation()
     {
         if(root)
@@ -61,6 +89,7 @@ public:
         return "EMPTY TREE";
     }
 
+    //@return A standard representation of the expression's AST in prefix notation.
     std::string prefixNotation()
     {
         if(root)
@@ -68,6 +97,8 @@ public:
         return "EMPTY TREE";
     }
 
+    //@param env The environment object that specifies mapping two substrees for substitution.
+    //@return A new AlgebraExpression with the environment substituted in.
     AlgebraExpression substituteEnvironment(const Environment& env) const
     {
         NodePtr temp = context.nodeFactory.substitute(root,context,env);
@@ -89,6 +120,9 @@ public:
         return tempExpr;
     }
 
+    //@return An InfFloat numerical approximation of the current tree as is
+
+    //@throws std::runtime_error if a particular member of the AST is symbolic.
     InfFloat approximate() const
     {
         if(auto op = SoftCasting::toOperator(root))
@@ -196,12 +230,41 @@ public:
         }while(root && op && root != rootBefore && count < Config::MAX_FIXED_POINT_ITERATIONS); // pointer check
     }
 
-    bool equals(const AlgebraExpression& other)
+    //@brief Checks if two AlgebraExpressions are structurally identical to eachother.
+    //Performs an O(1) pointer equality check which is guaranteed to work on two nodes from the same NodeFactory.
+    //Inequality here does not imply mathematical inequality, just that both roots are not identically structured.
+    //@param other A const& to another AlgebraExpression
+    //@return If two AlgebraExpressions share the exact same structure and belong to the same factory. (Even both ASTs are nullptr)
+    inline bool identical(const AlgebraExpression& other) const
     {
-        if(!root || !other.root)
-            return false;
         return root == other.root;
     }
+
+    //@brief THIS FUNCTION IS EXPENSIVE. Checks if two AlgebraExpressions are mathematically equal to eachother.
+    //Performs canonicalization-based equality comparison (cannonicalize(A) == cannonicalize(B)). This operation is significantly more expensive than identical(), may allocate memory, and may copy expressions between factories. For frequent structural equality checks, use identical().
+    //Will copy the other node into this factory if the factories don't match. 
+    //@param other A const& to another AlgebraExpression
+    //@return Returns true if both expressions reduce to the same canonical representation under the system's current simplification and canonicalization rules.
+    inline bool canonicalEquals(const AlgebraExpression& other)
+    {
+
+        auto myRoot = root;
+        auto otherRoot = other.context.nodeFactory == this->context.nodeFactory? other.root : context.nodeFactory.copyFrom(other.context.nodeFactory,other.root);
+
+        auto myOp = SoftCasting::toOperator(myRoot);
+        auto otherOp = SoftCasting::toOperator(otherRoot);
+
+        if(!myOp || !otherOp)
+            return myRoot == otherRoot;
+        
+        return OperatorNode::canonicalize(myOp,context) == OperatorNode::canonicalize(otherOp,context);
+    }
+
+    //@brief operator overload for .identical, prefer to use that for more exact intention signaling
+    inline bool operator==(const AlgebraExpression& other) const{return this->identical(other);}
+
+    //@brief inverse of .identical
+    inline bool operator!=(const AlgebraExpression& other) const{return !this->identical(other);}
 
     NodePtr findVariableNode(const std::string& variableName);
     
