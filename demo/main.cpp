@@ -19,7 +19,7 @@ AST::AlgebraExpression promptUserForExpression(const AST::NodeContext& context)
     AST::AlgebraExpression tree(context);
     try
     {   
-        tree.buildFrom(expression);
+        tree.rebuildFrom(expression);
         std::cout << "raw AST: " << tree.postfixNotation() << std::endl;
         tree.cannonize();
     }
@@ -64,7 +64,7 @@ void cannonicalize(AST::AlgebraExpression& tree)
 
 void keepEvaluating(const AST::AlgebraExpression& tree)
 {    
-    std::cout << "Expression to evaluate: " << tree.toLaTeX() << std::endl;
+    std::cout << "Expression to evaluate: " << tree.toString() << std::endl;
     std::cout << "Enter variables and values separated by '=' and ';' (or 'exit' to quit): " << std::endl;
     
     do

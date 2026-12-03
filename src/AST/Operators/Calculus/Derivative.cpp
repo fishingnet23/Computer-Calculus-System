@@ -1,18 +1,23 @@
 #include "../../include/NodeFactory.hpp"
 #include "Derivative.hpp"
-
+#include <algorithm>
+#include <set>
 
 namespace AST
 {
 
-static void retrieveArguments(const OpPtr& derivative ,OpPtr& outFunction, VariablePtr& outVariable)
+static void retrieveArguments(const OpPtr& derivative ,NodePtr& outFunction, SymbolPtr& outRespectTo)
 {
     const auto& arguments = derivative->getArguments();
     if(arguments.size() != 2)
-        throw std::runtime_error("Malformed differentiation! Cannot differentiate without both an operand and a proper variable to differentiate with respect to!");
+        throw std::runtime_error("Malformed differentiation! Cannot differentiate without both an operand and a function to differentiate with respect to!");
 
-    outFunction = SoftCasting::toOperator(arguments[0]);
-    outVariable = SoftCasting::toVariable(arguments[1]);
+    outFunction = arguments[0];
+    outRespectTo = SoftCasting::toSymbol(arguments[1]);
+
+    if(!outRespectTo || outRespectTo->isConstant())
+        throw std::runtime_error("Malformed differentiation! Cannot differentiate with respect to a constant!");
+
 
 }
 
@@ -24,8 +29,8 @@ NodePtr AST::Derivative::simplify(OpPtr opNode,const NodeContext& context) const
 {
     auto& arguments = opNode->getArguments();
 
-    OpPtr function;
-    VariablePtr withRespectTo;
+    NodePtr function;
+    SymbolPtr withRespectTo;
     retrieveArguments(opNode,function,withRespectTo);
 
 
@@ -34,13 +39,14 @@ NodePtr AST::Derivative::simplify(OpPtr opNode,const NodeContext& context) const
 
 NodePtr AST::Derivative::expand(OpPtr opNode,const NodeContext& context) const
 {
-    auto& arguments = opNode->getArguments();
 
-    OpPtr function;
-    VariablePtr withRespectTo;
-    retrieveArguments(opNode,function,withRespectTo);
+    NodePtr operand;
+    SymbolPtr withRespectTo;
+    retrieveArguments(opNode,operand,withRespectTo);
 
-    if(!function || !withRespectTo || withRespectTo->type() != NodeType::Variable) // there is nothing to expand, or the operator is just malformed
+    OpPtr function = SoftCasting::toOperator(operand);
+
+    if(!function || !withRespectTo) // there is nothing to expand, or the operator is just malformed
         return opNode;
 
     if(function->getName() == "+") // first property of linearity, d/dx(u+w) = d/dx(x) + d/dx(y)
@@ -178,23 +184,65 @@ NodePtr AST::Derivative::localCollapseStructure(OpPtr opNode,const NodeContext& 
         throw std::runtime_error("Malformed differentiation! Cannot differentiate without both an operand and a variable to differentiate with respect to!");
 
     auto& function = arguments[0];
-    auto withRespectTo = SoftCasting::toVariable(arguments[1]);
+    auto withRespectTo = SoftCasting::toSymbol(arguments[1]);
 
     if(!withRespectTo)
-        throw std::runtime_error("Malformed differentiation! Cannot differentiate to a non variable! (Does not support differentiating with respect to functions)");
+        throw std::runtime_error("Malformed differentiation! Cannot differentiate to a non function! ");
     auto constant = SoftCasting::toNumber(function);
-    
     // d/dx(c) = 0, for all c which are complex numbers
     if(constant)
         return context.nodeFactory.Zero();
     
-    if(auto variable = SoftCasting::toVariable(function)) // d/dx(x) = 1, for all x
+    if(auto variable = SoftCasting::toSymbol(function)) // d/dx(x) = 1, for all x
     {
         if(variable == withRespectTo)
             return context.nodeFactory.One();
         // ∂/∂x(u) = 0, for all atomic variables u
-        else if(mode == DiffMode::PARTIAL)
+        else if(mode == DiffMode::PARTIAL && !SoftCasting::toOperator(withRespectTo) && !variable->owns(withRespectTo))
             return context.nodeFactory.Zero();
+    }
+    
+    if(auto g = SoftCasting::toOperator(withRespectTo)) //  employ the chain rule: df/dg = (df/dx)/(dg/dx)
+    {
+        auto g_dependencies = g->getDescendantsAsSet([](NodePtr node){auto var = SoftCasting::toVariable(node);return var != nullptr && !var->isConstant();});
+        
+        if(g_dependencies.size() > 1 && mode == DiffMode::PARTIAL)
+            throw std::runtime_error("Partial differentiation must not have a multivariate expression in the denominator!");
+        
+        if(auto x = SoftCasting::toVariable(function); x && g->owns(x)) // differentiate with respect to the variable specifically
+        {
+            auto dxdx = NodeFactory::One();
+            auto dgdx = context.nodeFactory.makeOperator(getName(), {g, x});
+            return context.nodeFactory.makeOperator("/", {dxdx, dgdx});
+        }
+        else if(auto f = SoftCasting::toOperator(function))
+        {
+            // check if f contains g directly, if it does, don't collapse anything, let the rest of the pipeline handle it
+            if(f->owns(g))
+                return opNode;
+            
+            // otherwise, collect all the variables inside both functions and intersect the sets
+            auto f_dependencies = f->getDescendantsAsSet([](NodePtr node){auto var = SoftCasting::toVariable(node); return var!=nullptr && !var->isConstant();});
+
+            std::set<NodePtr> res;
+            std::set_intersection(f_dependencies.begin(),f_dependencies.end(),g_dependencies.begin(),g_dependencies.end(), std::inserter(res,res.begin()),Node::canonicalLess);
+
+            if(res.empty())
+            {
+                if(mode == DiffMode::PARTIAL)
+                    return NodeFactory::Zero();
+                else
+                    return opNode; // cannot decompose further
+            }
+
+
+            auto x = *res.begin(); // doesnt have to literally be an x node
+
+            auto dfdx = context.nodeFactory.makeOperator(getName(),{f,x});
+            auto dgdx = context.nodeFactory.makeOperator(getName(),{g,x});
+
+            return context.nodeFactory.makeOperator("/",{dfdx,dgdx});
+        }
     }
 
     return opNode;
@@ -210,21 +258,26 @@ std::string AST::Derivative::toString(const vector<NodePtr> &args) const
 
 std::string Derivative::toLaTeX(const vector<NodePtr> &args, const LaTeXSettings &settings) const
 {
-    auto opFunc = SoftCasting::toOperator(args[0]);
+    if(args.size() != 2)
+        throw std::runtime_error("Malformed differentiation! ");
+
+    auto opFunc = SoftCasting::toOperator(args[0
+    ]);
     auto opRespectTo = SoftCasting::toOperator(args[1]);
 
     auto funcLatex = args[0]->toLaTeX(settings);
     auto respectLatex = args[1]->toLaTeX(settings);
 
+    std::string symbol = mode == DiffMode::PARTIAL? "\\partial" : "d";
 
     if(opFunc && opRespectTo)
-        return "\\frac{d}{d\\left(" + respectLatex + "\\right)}\\left("+funcLatex + "\\right)";
+        return "\\frac{"+symbol+"}{"+symbol+"\\left(" + respectLatex + "\\right)}\\left("+funcLatex + "\\right)";
     else if(opFunc)
-        return "\\frac{d}{d " + respectLatex + "}\\left("+funcLatex + "\\right)";
+        return "\\frac{"+symbol+"}{"+symbol+" " + respectLatex + "}\\left("+funcLatex + "\\right)";
     else if(opRespectTo)
-        return "\\frac{d}{d\\left(" + respectLatex + "\\right)}{"+funcLatex+"}";
+        return "\\frac{"+symbol+"}{"+symbol+"\\left(" + respectLatex + "\\right)}{"+funcLatex+"}";
     else
-        return "\\frac{d"+funcLatex+"}{d " + respectLatex + "}";
+        return "\\frac{"+symbol+" "+funcLatex+"}{"+symbol+" "+ respectLatex + "}";
     
 }
 }

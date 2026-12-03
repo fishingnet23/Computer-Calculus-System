@@ -245,7 +245,7 @@ public:
     //Will copy the other node into this factory if the factories don't match. 
     //@param other A const& to another AlgebraExpression
     //@return Returns true if both expressions reduce to the same canonical representation under the system's current simplification and canonicalization rules.
-    inline bool canonicalEquals(const AlgebraExpression& other)
+    inline bool canonicalEquals(const AlgebraExpression& other) const
     {
 
         auto myRoot = root;
