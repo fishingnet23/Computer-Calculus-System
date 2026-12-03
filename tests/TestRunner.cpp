@@ -734,7 +734,7 @@ static FactorizerTest testFactorizer(const AST::NodeContext& context,std::ostrea
     factorizer.test("(x + 1)^2 * y + (x - 1)^3 * z", "y * (x + 1)^2 + z * (x - 1)^3", "Mismatched composite bases testing coprime limits");
     factorizer.test("(x^2 + 2 * x + 1)^3 * y - (x^2 + 2 * x + 1)^2 * z", "(x+1)^4*(y*(x+1)^2-z)", "Multi-nested composite block extraction");
 
-    factorizer.test("a * b * c * d + a * b * c + a * b + a", "a * (b * c * d + b * c + b + 1)", "Four-term sequential variable evacuation");
+    factorizer.test("a * b * c * d + a * b * c + a * b + a", "a *(b*(c*(d+1)+1)+1)", "Four-term sequential variable evacuation");
     factorizer.test("x^3 * y^2 * z + x^2 * y^3 * z^2 + x^4 * y * z^3", "x^2 * y * z * (x * y + y^2 * z + x^2 * z^2)", "Interleaved variables forcing extensive sorting");
     factorizer.test("(2/3) * x^n * (a + b)^3 + (4/9) * x^(n + 1) * (a + b)^2", "(2/9)(b+a)^2*(3(b+a)+2x)*x^n", "Fractional multi-factoring");
 
@@ -746,8 +746,7 @@ static FactorizerTest testFactorizer(const AST::NodeContext& context,std::ostrea
     factorizer.test("x^(2 * n + 1) * y^(3 * m) + x^(2 * n - 1) * y^(3 * m + 2)", "x^(2 * n - 1) * y^(3 * m) * (x^2 + y^2)", "Simultaneous double variable offset crossover extraction");
     factorizer.test("(3/5) * x^3 + (6/25) * x^2 + (9/10) * x", "(3/50)x * (10 * x^2 + 4 * x + 15)", "Three term fractional extraction with large coprimality scaling");
     factorizer.test("(x^2 + y^2)^4 + (x^2 + y^2)^3 * z", "(x^2 + y^2 + z) * (x^2 + y^2)^3", "Composite quadratic base extraction leaving a trailing variable sum");
-    factorizer.test("(a + b + c)^3 * x + (a + b + c)^2 * y + (a + b + c) * z", "(a+b+c)*((a+b+c)^2*x+(a+b+c)y+z)", "Multi term cascading evaluation of deeply nested multi node bases");
-    factorizer.test("a * b * c * d * e + a * b * c * d + a * b * c + a * b + a", "a * (b * c * d * e + b * c * d + b * c + b + 1)", "Five term deep sequential variable extraction");
+    factorizer.test("(a + b + c)^3 * x + (a + b + c)^2 * y + (a + b + c) * z", "((x*(a+b+c)+y)*(a+b+c)+z)*(a+b+c)", "Multi term cascading evaluation of deeply nested multi node bases");
     factorizer.test("x^5 * y^4 * z^3 + x^4 * y^5 * z^2 + x^3 * y^6 * z^4", "x^3 * y^4 * z^2 * (x^2 * z + x * y + y^2 * z^2)", "Three term wide variable power scanning and intersection");
     factorizer.test("(3/4) * x^n * (a - b)^2 - (9/16) * x^(n + 1) * (a - b)", "(3/16)(-b+a)*(4(-b+a)-3x)*x^n", "Complete structural unification challenge with distributed negative components");
     factorizer.test("-5 * x - 10 * y - 15 * z", "5 * (-3 * z + -2 * y + -1 * x)", "Three term negative integer complete sign matching enforcement");
@@ -757,7 +756,7 @@ static FactorizerTest testFactorizer(const AST::NodeContext& context,std::ostrea
     factorizer.test("a^(n + 2) * b^n - a^n * b^(n + 2)", "(a+b)*(a-b)*a^n*b^n", "Symmetric variable exponent difference leaving a difference of squares");
     factorizer.test("(3/5) * x^3 + (6/25) * x^2 + (9/10) * x", "(3/50)x*(10x^2+4x+15)", "Three term fractional extraction with large coprimality scaling");
     factorizer.test("(x + 2)^2 * y^2 - (x + 2)^2 * z^2", "(x+2)^2*(z+y)*(y-z)", "Complete composite evacuation leading to an internal difference of squares");
-    factorizer.test("a * b * c * d * e + a * b * c * d + a * b * c + a * b + a", "a * (b * c * d * e + b * c * d + b * c + b + 1)", "Five term deep sequential variable extraction");
+    factorizer.test("a * b * c * d * e + a * b * c * d + a * b * c + a * b + a", "a*(b*(c*(d(e+1)+1)+1)+1)", "Five term deep sequential variable extraction");
     factorizer.test("x^5 * y^4 * z^3 + x^4 * y^5 * z^2 + x^3 * y^6 * z^4", "x^3 * y^4 * z^2 * (x^2 * z + x * y + y^2 * z^2)", "Three term wide variable power scanning and intersection");
     factorizer.test("-5 * x - 10 * y - 15 * z", "5 * (-3 * z + -2 * y + -1 * x)", "Three term negative integer complete sign matching enforcement");
     factorizer.test("x^a * y^b * z^c + x^(a + 1) * y^(b + 1) * z^(c + 1)", "(x * y * z + 1) * x^a * y^b * z^c", "Three variable purely symbolic exponent offset extraction");
@@ -810,7 +809,7 @@ static FactorizerTest testFactorizer(const AST::NodeContext& context,std::ostrea
     factorizer.test("x^20+10x^18+45x^16+120x^14+210x^12+252x^10+210x^8+120x^6+45x^4+10x^2+1","(x^2+1)^10","Higher degree substitution but not complex, so disallows quadratic formula ");
     factorizer.test(
         "5184z*x^2*derivative(z,x)+4320x*y*z*derivative(z,x)+3888x*z^2*derivative(z,x)+2592x*z*derivative(z,x)+2592x^2*derivative(z,x)+2160y*x^2*derivative(z,x)+2160x*y*derivative(z,x)+1728x^3*derivative(z,x)+1620y*z^2*derivative(z,x)+1080y*z*derivative(z,x)+900z*y^2*derivative(z,x)+900x*y^2*derivative(z,x)+864z^3*derivative(z,x)+648z^2*derivative(z,x)+450y^2*derivative(z,x)+125y^3*derivative(z,x)+2160z*x^2*derivative(y,x)+2160x*z^2*derivative(y,x)+2160x*z*derivative(y,x)+2160x^2*derivative(y,x)+1800x*y*z*derivative(y,x)+1800x*y*derivative(y,x)+900y*z^2*derivative(y,x)+900y*z*derivative(y,x)+540z^3*derivative(y,x)+540z^2*derivative(y,x)+375z*y^2*derivative(y,x)+375y^2*derivative(y,x)+1296z^3+5184x*z^2+2160y*z^2+1296z^2+900z*y^2+900y^2+5184z*x^2+5184x^2+5184x*z+4320x*y*z+2160y*z+4320x*y",
-        "(6z+5y+12x)^2*(24z*derivative(z,x)+18*derivative(z,x)+12x*derivative(z,x)+5y*derivative(z,x)+15(z+1)*derivative(y,x)+36z+36)",
+        "(3(z+1)*(5derivative(y,x)+12)+(12x+5y+24z+18)*derivative(z,x))*(12x+5y+6z)^2",
         "implicit differentiation factoring from expanded");
     
     settings.complex = true;

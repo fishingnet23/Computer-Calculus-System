@@ -310,8 +310,41 @@ namespace AST
         auto quadratic = Utilities::quadraticFormula(mostComplexPolynomialView,context, settings);
         if (quadratic) {
             remainingSum = quadratic;
+            mostComplexPolynomialView = {mostComplexPolynomialView.base,{{NodeFactory::Zero(),0}}};
         }
         
+        auto remainingOp = SoftCasting::toOperator(remainingSum);
+        if(!remainingOp)
+            return buildResult();
+        
+
+        auto freshPoly = Utilities::tryConvertToUnivariate(remainingOp,context,{true,1,true});
+        if(!freshPoly)
+            return buildResult();
+        // if there is still an addition left, recursively split and factor into the coeffs
+        if(freshPoly->terms[0].degree == 1)
+        {
+            bool validChangeHappened = false;
+            for (auto& term : freshPoly->terms) {
+                auto coeffAdd = SoftCasting::toOperator(term.coeff);
+                if (!coeffAdd || coeffAdd->getName() != "+") 
+                    continue;
+                NodePtr factoredCoeff = this->factorize(coeffAdd, context, settings); // recursive step
+                if (factoredCoeff != term.coeff) {
+                    term.coeff = factoredCoeff;
+                    validChangeHappened = true;
+                }
+            }
+
+            NodePtr groupedForm = Utilities::fromUnivariate(*freshPoly, context);
+            if (validChangeHappened || groupedForm != remainingSum) {
+                remainingSum = groupedForm;
+                return buildResult();
+            }
+
+        }
+
+
         return buildResult();
     }
 

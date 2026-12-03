@@ -71,7 +71,8 @@ namespace AST
         struct basePickingSettings
         {
             bool preferMin = true;
-            InfInt preferredMinimumDegree = 1;  
+            InfInt preferredMinimumDegree = 1;
+            bool preferComplexBases = false;  
         };
         static std::optional<UnivariatePolynomial> tryConvertToUnivariate(OpPtr addition,const NodeContext& context, basePickingSettings settings);
         static std::optional<UnivariatePolynomial> tryConvertToUnivariate(OpPtr addition,const NodeContext& context){return tryConvertToUnivariate(addition,context,basePickingSettings());}

@@ -586,34 +586,43 @@ std::optional<Utilities::UnivariatePolynomial> Utilities::tryConvertToUnivariate
             return currMeetsMin;
         }
 
+        
+
+        if (currDeg != bestDeg) {
+            if (currMeetsMin) // if both meet preferedMinimum, prefer smallest degree, then monic, then more complex structured base
+                {return currDeg < bestDeg;}
+            else // if neither meets preferedMinimum, prefer largest degree (closest to minimum), then monic, then more complex structured base
+                {return currDeg > bestDeg;}
+        }
         bool currMonic = (curr.terms[0].coeff == NodeFactory::One());
         bool bestMonic = (best.terms[0].coeff ==  NodeFactory::One());
-
-        // if both meet preferedMinimum, prefer smallest degree, then monic, then more complex structured base
-        if (currMeetsMin) {
-            if (currDeg != bestDeg) {
-                return currDeg < bestDeg;
-            }
-            if(currMonic != bestMonic)
-                return currMonic && !bestMonic;
-
-            if(Node::moreComplexStructure(curr.terms[0].coeff,best.terms[0].coeff))
-                return false;
-
-            if(curr.base->type() == NodeType::Variable && best.base->type() == NodeType::Variable)
-                return Node::canonicalLess(curr.base,best.base);
-
-            return Node::moreComplexStructure(curr.base,best.base);
-        }
-
-        // if neither meets preferedMinimum, prefer largest degree (closest to minimum), then monic, then more complex structured base
-        if (currDeg != bestDeg) {
-            return currDeg > bestDeg;
-        }
         if(currMonic != bestMonic)
             return currMonic && !bestMonic;
-        if(Node::moreComplexStructure(curr.terms[0].coeff,best.terms[0].coeff))
-            return false;
+    
+        if (settings.preferComplexBases) {
+            auto termCount = [](NodePtr n) -> size_t {
+                auto op = SoftCasting::toOperator(n);
+                return (op && op->getName() == "+") ? op->getArguments().size() : 1;
+            };
+
+            size_t currTerms = termCount(curr.terms[0].coeff);
+            size_t bestTerms = termCount(best.terms[0].coeff);
+            if (currTerms != bestTerms) {
+                return currTerms > bestTerms;
+            }
+
+            if (curr.base != best.base &&
+                (curr.base->type() != NodeType::Variable || best.base->type() != NodeType::Variable)) {
+                return Node::moreComplexStructure(curr.base, best.base);
+            }
+        }
+       
+            
+        if (curr.terms[0].coeff != best.terms[0].coeff) {
+            bool currCoeffMoreComplex = Node::moreComplexStructure(curr.terms[0].coeff, best.terms[0].coeff);
+            return settings.preferComplexBases ? currCoeffMoreComplex : !currCoeffMoreComplex;
+        }
+        
         if(curr.base->type() == NodeType::Variable && best.base->type() == NodeType::Variable)
             return Node::canonicalLess(curr.base,best.base);
 
@@ -694,7 +703,7 @@ std::optional<Utilities::UnivariatePolynomial> Utilities::factorByGrouping(const
                 NodePtr negatedGcd = OperatorNode::simplify(context.nodeFactory.makeOperator("*", {NodeFactory::NegOne(), gcd}),context);
                 gcdTerms.push_back(negatedGcd);
             }
-            else
+            else // if the slices no longer match, that means commit this 
             {
                 return std::nullopt; // slices dont match means exit
             }

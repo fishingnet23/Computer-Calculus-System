@@ -31,7 +31,7 @@ class Config
 {
 public:
     static const bool DEBUG_MODE = false;
-    static const bool LOG_TESTS = true;
+    static const bool LOG_TESTS = false;
     static constexpr int MAX_FIXED_POINT_ITERATIONS = 100;
 
     struct FactoringSettings
