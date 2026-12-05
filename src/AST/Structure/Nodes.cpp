@@ -199,8 +199,18 @@ namespace AST
             return rankA - rankB;
 
         if (polyA.node->type() == NodeType::ConcreteScalar)
-            return SoftCasting::toNumber(polyA.node)->compare(SoftCasting::toNumber(polyB.node));
+        {
+            int comp = SoftCasting::toNumber(polyA.node)->compare(SoftCasting::toNumber(polyB.node));
+            if (comp != 0) return comp;
 
+            comp = polyA.degree->compare(polyB.degree);
+            if (comp != 0) return comp;
+
+            comp = polyA.coeff->compare(polyB.coeff);
+            if (comp != 0) return comp;
+
+            return compareRaw(a, b, reverseAlphabet);
+        }
         if (polyA.node->type() == NodeType::Variable || polyA.node->type() == NodeType::SymbolicConstant)
         {
             int comp = polyA.degree->compare(polyB.degree);

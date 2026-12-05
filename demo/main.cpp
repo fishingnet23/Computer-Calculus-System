@@ -1,5 +1,7 @@
 #include <iostream>
-#include "../include/AlgebraSyntaxTree.hpp"
+#include "../include/Equation.hpp"
+#include "../src/AST/include/Utilities.hpp"
+
 #include <sstream>
 
 
@@ -34,11 +36,7 @@ AST::AlgebraExpression promptUserForExpression(const AST::NodeContext& context)
 
 
 
-std::string stripWhitespace(const std::string& str) {
-    auto start = std::find_if_not(str.begin(), str.end(), [](unsigned char ch) { return std::isspace(ch); });
-    auto end = std::find_if_not(str.rbegin(), str.rend(), [](unsigned char ch) { return std::isspace(ch); }).base();
-    return (start < end) ? std::string(start, end) : "";
-}
+
 
 void factorize(AST::AlgebraExpression& tree)
 {
@@ -72,7 +70,7 @@ void keepEvaluating(const AST::AlgebraExpression& tree)
         std::string vars;
         std::getline(std::cin, vars);
         
-        vars = stripWhitespace(vars);
+        vars = AST::Utilities::stripWhitespace(vars);
         if(vars == "exit")
             break;
         if(vars.empty())
@@ -84,10 +82,10 @@ void keepEvaluating(const AST::AlgebraExpression& tree)
 
         
         while (std::getline(ss, token, '=')) {
-            tokens.push_back(stripWhitespace(token));
+            tokens.push_back( AST::Utilities::stripWhitespace(token));
             
             if (std::getline(ss, token, ';')) {
-                tokens.push_back(stripWhitespace(token));
+                tokens.push_back(AST::Utilities::stripWhitespace(token));
             }
         }
         try
@@ -116,6 +114,7 @@ int promptForOption()
     std::cout << "2 - Evaluate the current expression" << std::endl;
     std::cout << "3 - Factorize the current expression" << std::endl;
     std::cout << "4 - Defactorize the current expression" << std::endl;
+    std::cout << "5 - Solve an equation" << std::endl;
     std::cout << "Enter your choice: ";
     int option;
 
@@ -123,6 +122,39 @@ int promptForOption()
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cout << "\n"<<std::endl;
     return option;
+}
+
+void keepSolving(AST::NodeContext& context)
+{
+    std::cout << "Enter an equation: (expression seperated by an '=' sign)"<<std::endl;
+
+    try
+    {
+        std::string eqString;
+        std::getline(std::cin,eqString);
+        AST::Equation equation(eqString,context);
+        std::cout << "Parsed equation: " << equation.toString() << std::endl;
+        std::cout << "Solve for: ";
+
+        std::string solveForString;
+        std::getline(std::cin,solveForString);
+
+        AST::NodePtr x = AST::Parser(solveForString).buildAST(context);
+
+        std::set<AST::Equation> results = AST::Equation::solveFor(x,context,equation);
+
+        int count = 1;
+        for(const auto& eq:results)
+        {
+            std::cout << "Solution #" + std::to_string(count) + " to the equation: " << eq.toString() << std::endl;
+            count++;
+        }
+    }
+    catch(const std::exception& e)
+    {
+        std::cerr << e.what() << '\n';
+    }
+    
 }
 
 int main() 
@@ -139,6 +171,8 @@ int main()
     {
         factory
     };
+
+    context.factoringSettings = {true,false};
 
 
     AST::AlgebraExpression tree(context);
@@ -168,6 +202,10 @@ int main()
         else if(option == 4)
         {
             cannonicalize(tree);
+        }
+        else if(option == 5)
+        {
+            keepSolving(context);
         }
     }
     while(true);

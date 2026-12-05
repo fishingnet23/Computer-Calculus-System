@@ -9,7 +9,7 @@
 
 
 
-static CanonizeTest testCannonizer(const AST::NodeContext& context,std::ostream& report)
+static CanonizeTest testCannonizer(AST::NodeContext& context,std::ostream& report)
 {
     CanonizeTest cannonize(context);
     // cannonize.hideDescriptions();
@@ -687,15 +687,13 @@ static InverseTest testInverses(const AST::NodeContext& context,std::ostream& re
     return inverses;
 }
 
-static FactorizerTest testFactorizer(const AST::NodeContext& context,std::ostream& report)
+static FactorizerTest testFactorizer(AST::NodeContext& context,std::ostream& report)
 {
     FactorizerTest factorizer(context);
 
     // inverses.hideDescriptions();
     factorizer.showDescriptions(); // uncomment to enable descriptions
 
-    AST::Config::FactoringSettings settings; // default
-    factorizer.setFactoringSettings(settings);
 
     factorizer.test("x y + x z", "x(y+z)", "basic variable extraction from two terms");
     factorizer.test("a b c - a b d", "a b (c - d)", "variable extraction leaving a difference");
@@ -783,10 +781,9 @@ static FactorizerTest testFactorizer(const AST::NodeContext& context,std::ostrea
 
     factorizer.test("a^n*x^2-4a^n+b^m*x^2-4b^m", "(a^n+b^m)*(x-2)*(x+2)", "Symbolic GCD plus quadratic formula hand-off");
 
-    settings.complex = false;
-    settings.selective = false;
+    context.factoringSettings.complex = false;
+    context.factoringSettings.selective = false;
 
-    factorizer.setFactoringSettings(settings);
 
     factorizer.test("x^2 - 2", "(x-2^(1/2))*(x+2^(1/2))", "Simple irrational difference of squares");
     factorizer.test("x^2 + 4*x + 1", "(x+2-3^(1/2))*(x+2+3^(1/2))", "Monic quadratic with shifted irrational roots");
@@ -812,10 +809,8 @@ static FactorizerTest testFactorizer(const AST::NodeContext& context,std::ostrea
         "(3(z+1)*(5derivative(y,x)+12)+(12x+5y+24z+18)*derivative(z,x))*(12x+5y+6z)^2",
         "implicit differentiation factoring from expanded");
     
-    settings.complex = true;
-    settings.selective = false;
-
-    factorizer.setFactoringSettings(settings);
+    context.factoringSettings.complex = true;
+    context.factoringSettings.selective = false;
 
     // complex conjugates
     factorizer.test("x^2 + 9", "(x-3*i)*(x+3*i)", "Pure imaginary conjugate roots");

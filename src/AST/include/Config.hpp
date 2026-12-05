@@ -39,6 +39,12 @@ public:
         bool complex = false; // whether or not to allow factorings that expand the field the expression works under (for real numbers, allows complex factoring: x^2+1 -> (x-i)(x+i))
         bool selective = true; // prefer factorings that don't bloat the tree
     };
+    struct BasePickingSettings
+    {
+        bool preferMin = true;
+        InfInt preferredMinimumDegree = 1;
+        bool preferComplexBases = false;  
+    };
 };
 
 struct LaTeXSettings {

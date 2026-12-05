@@ -530,7 +530,7 @@ std::optional<Utilities::UnivariatePolynomial> Utilities::toUnivariate(NodePtr i
     return std::nullopt;
 }
 
-std::optional<Utilities::UnivariatePolynomial> Utilities::tryConvertToUnivariate(OpPtr in,const NodeContext& context, basePickingSettings settings)
+std::optional<Utilities::UnivariatePolynomial> Utilities::tryConvertToUnivariate(OpPtr in,const NodeContext& context, Config::BasePickingSettings settings)
 {
     // not even a polynomial, just treat the whole expression as a trvial one
     if (in->getName() != "+")
@@ -574,7 +574,7 @@ std::optional<Utilities::UnivariatePolynomial> Utilities::tryConvertToUnivariate
     // but specific ones like quadratic formula get a better one
     size_t bestIdx = 0;
 
-    static auto isBetter = [](const UnivariatePolynomial &curr, const UnivariatePolynomial &best, const basePickingSettings& settings) -> bool {
+    static auto isBetter = [](const UnivariatePolynomial &curr, const UnivariatePolynomial &best, const Config::BasePickingSettings& settings) -> bool {
         const InfInt &currDeg = curr.terms[0].degree;
         const InfInt &bestDeg = best.terms[0].degree;
 

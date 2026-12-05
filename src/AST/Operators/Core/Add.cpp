@@ -297,7 +297,7 @@ namespace AST
 
         Utilities::UnivariatePolynomial mostComplexPolynomialView = std::move(*polynomialRemainder);
         if(auto op = SoftCasting::toOperator(remainingSum))
-            if(auto res = Utilities::tryConvertToUnivariate(op,context, Utilities::basePickingSettings{false}))
+            if(auto res = Utilities::tryConvertToUnivariate(op,context, Config::BasePickingSettings{false}))
                 mostComplexPolynomialView = *res;
 
        

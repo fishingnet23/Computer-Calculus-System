@@ -2,6 +2,7 @@
 #include "Config.hpp"
 #include <optional>
 #include "../Structure/Nodes.hpp"
+
 namespace AST
 {
     class Utilities
@@ -68,14 +69,8 @@ namespace AST
         
         static std::optional<UnivariatePolynomial> toUnivariate(NodePtr in, NodePtr base,const NodeContext& context);
 
-        struct basePickingSettings
-        {
-            bool preferMin = true;
-            InfInt preferredMinimumDegree = 1;
-            bool preferComplexBases = false;  
-        };
-        static std::optional<UnivariatePolynomial> tryConvertToUnivariate(OpPtr addition,const NodeContext& context, basePickingSettings settings);
-        static std::optional<UnivariatePolynomial> tryConvertToUnivariate(OpPtr addition,const NodeContext& context){return tryConvertToUnivariate(addition,context,basePickingSettings());}
+        static std::optional<UnivariatePolynomial> tryConvertToUnivariate(OpPtr addition,const NodeContext& context, Config::BasePickingSettings settings);
+        static std::optional<UnivariatePolynomial> tryConvertToUnivariate(OpPtr addition,const NodeContext& context){return tryConvertToUnivariate(addition,context,Config::BasePickingSettings());}
 
         // factors by grouping for all slice sizes smaller than the amount of terms in a that cleanly divide a
         // for example, when starting with slices of size 2, it factors x^3+2x^2+x+2 -> x^2(x+2) + 1(x+2) -> (x+2)(x^2+1) 
@@ -118,5 +113,11 @@ namespace AST
         static NodePtr quadraticFormula(const UnivariatePolynomial& quadratic,const NodeContext& context, Config::FactoringSettings settings);
 
 
+
+        static std::string stripWhitespace(const std::string& str) {
+            auto start = std::find_if_not(str.begin(), str.end(), [](unsigned char ch) { return std::isspace(ch); });
+            auto end = std::find_if_not(str.rbegin(), str.rend(), [](unsigned char ch) { return std::isspace(ch); }).base();
+            return (start < end) ? std::string(start, end) : "";
+        }
     };
 }

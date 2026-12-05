@@ -1,5 +1,6 @@
 #pragma once
 #include "AlgebraSyntaxTree.hpp"
+#include <set>
 namespace AST
 {
 class Equation {
@@ -7,11 +8,18 @@ class Equation {
 
     AlgebraExpression lhs;
     AlgebraExpression rhs;
+
+void peelLayerFor(NodePtr node,bool leftSide = true);
+static std::set<Equation> solveStep(NodePtr node, Equation& equation);
+
 public:
     Equation(const AlgebraExpression& lhs, const AlgebraExpression& rhs, const NodeContext& context) :context(context), lhs(lhs), rhs(rhs) {}
+    Equation(const NodePtr& lhs, const NodePtr& rhs, const NodeContext& context) :context(context), lhs(lhs,context), rhs(rhs,context) {}
+
     Equation(const std::string& lhs, const std::string& rhs, const NodeContext& context) :context(context), lhs(AlgebraExpression(lhs,context)), rhs(AlgebraExpression(rhs,context)) {}
     Equation(const vector<Token>& lhs, const vector<Token>& rhs, const NodeContext& context):context(context), lhs(AlgebraExpression(lhs,context)), rhs(AlgebraExpression(rhs,context)) {}
-    
+    Equation(const std::string& equation, const NodeContext& context);
+
     const AlgebraExpression& getLHS() const { return lhs; }
     const AlgebraExpression& getRHS() const { return rhs; }
     AlgebraExpression& getLHS() { return lhs; }
@@ -23,6 +31,10 @@ public:
     void setRHS(const AlgebraExpression& newRHS) { rhs.setRoot(newRHS.getRoot(), newRHS.getContext()); }
 
     std::string toString() const {return lhs.toString() + " = " + rhs.toString();}
+    std::string toLaTeX(const AST::LaTeXSettings &settings = {}) const {return lhs.toLaTeX(settings) + " = " + rhs.toLaTeX(settings);}
+
+
+    static std::set<Equation> solveFor(NodePtr node, const NodeContext& origin, Equation equation);
 
     static void swapSides(Equation& eq)
     {
@@ -33,24 +45,30 @@ public:
         eq.setRHS(lhs);
     }
 
+    inline static bool cannonicalEquationLess(const Equation& a, const Equation& b)
+    {
+        NodePtr aLhs = a.lhs.getRoot();
+        NodePtr bLhs = b.lhs.getRoot();
 
-    // Applies the specified operation to both sides of the equation.
-    // The operation is specified by its name and other arguments.
-    // the treeNewIndex parameter is used to specify which argument of the operation should be replaced by the current side of the equation.
-    void applyOperationToBothSides(const std::string& operation, const vector<NodePtr>& otherArgs, size_t treeNewIndex = 0);
+        if (Node::canonicalLess(aLhs, bLhs)) return true;
+        if (Node::canonicalLess(bLhs, aLhs)) return false;
 
-    // wrapper for the function below, just isolates the variable with the given name,
-    // if it exists in the equation.
-    void isolateVariable(const std::string& variableName);
-    
-    // This function locates all instances of the specified subtree within the equation
-    // Moves all the instances to the left side, and performs inverse operations on the right side to isolate the left hand side.
-    // Note that it doesn't fully isolate the subtree, it just moves all instances to the left side and applies inverse operations to the right side.
-    // for example, if the equation is "x^2 +3x +32 = 21 -3x" and the subtree is "3x",
-    // it will isolate all instances of "3x" to the left side,
-    // resulting in "6x = -x^2-53".
-    // If the sub tree was x, it would put all x expressions to the left, and all constants to the right
-    // resulting in "x^2 + 5x = -53".
-    void isolateSubTree(NodePtr subtreeRoot);
+        return Node::canonicalLess(a.rhs.getRoot(), b.rhs.getRoot());
+    }
+
+
+    inline bool operator< (const Equation& other) const
+    {
+        return cannonicalEquationLess(*this,other);
+    }
+
+    inline bool operator ==(const Equation& other) const
+    {
+        return this->lhs == other.lhs && this->rhs == other.rhs;
+    }
+    inline bool operator !=(const Equation& other) const
+    {
+        return !(*this == other);
+    }
 };
 }

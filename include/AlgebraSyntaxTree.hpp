@@ -210,7 +210,7 @@ public:
         }while(root && root != rootBefore && count < Config::MAX_FIXED_POINT_ITERATIONS); // pointer check
     }
 
-    void factorize(){factorize(Config::FactoringSettings());}
+    void factorize(){factorize(context.factoringSettings);}
     void factorize(Config::FactoringSettings settings)
     {
         if(!root)
@@ -265,8 +265,6 @@ public:
 
     //@brief inverse of .identical
     inline bool operator!=(const AlgebraExpression& other) const{return !this->identical(other);}
-
-    NodePtr findVariableNode(const std::string& variableName);
     
 };
 }

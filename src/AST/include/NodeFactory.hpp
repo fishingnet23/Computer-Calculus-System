@@ -1,6 +1,6 @@
 #pragma once
 #include "Config.hpp"
-#include "../Structure/OperatorDefinitions.hpp" 
+#include "../Structure/OperatorDefinitions.hpp"
 #include <variant>
 #include <vector>
 #include <string>
@@ -253,47 +253,11 @@ public:
 
 class NodeContext
 {
-
-private:
-    //@brief Manages the allocation and deallocation of a scratchResource used by NodeContext
-    struct ScratchPaper
-    {
-    private:
-        std::vector<std::byte> buffer = std::vector<std::byte>(64 * 1024);
-    public:
-        std::pmr::monotonic_buffer_resource resource{
-            buffer.data(),
-            buffer.size()
-        };
-    
-        
-        void clear()
-        {
-            resource.release();
-        }
-
-        ScratchPaper() = default;
-        ScratchPaper(const ScratchPaper&) = delete;
-        ScratchPaper& operator=(const ScratchPaper&) = delete;
-        ScratchPaper(ScratchPaper&&) = delete;
-        ScratchPaper& operator=(ScratchPaper&&) = delete;
-    };
-
-    ScratchPaper scratchPaper;
 public:
     NodeFactory& nodeFactory;
+    Config::FactoringSettings factoringSettings;
 
     NodeContext(NodeFactory& factory):nodeFactory(factory){}
-    std::pmr::memory_resource* scratch()
-    {
-        return &scratchPaper.resource;
-    }
-
-    void clearScratch()
-    {
-        scratchPaper.clear();
-    }
-    
 };
 
 
