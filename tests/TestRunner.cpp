@@ -9,9 +9,9 @@
 
 
 
-static CanonizeTest testCannonizer(AST::NodeContext& context,std::ostream& report)
+static CanonizeTest<AST::NodeKind::Number> testNumberCannonizer(AST::NodeContext& context,std::ostream& report)
 {
-    CanonizeTest cannonize(context);
+    CanonizeTest<AST::NodeKind::Number> cannonize(context);
     // cannonize.hideDescriptions();
     cannonize.showDescriptions(); // uncomment to enable descriptions
 
@@ -642,7 +642,112 @@ static CanonizeTest testCannonizer(AST::NodeContext& context,std::ostream& repor
     cannonize.test("derivative((x / y) / (y / x), x)", "2x*y^-2 + -2x^2*y^-3*derivative(y,x)", "Cyclic rational expansion termination test");
 
     report<<"\n";
-    cannonize.printStatus();
+    cannonize.printAnalytics();
+    report<<std::endl;
+
+    return cannonize;
+}
+
+static CanonizeTest<AST::NodeKind::Bool> testBoolCannonizer(AST::NodeContext& context,std::ostream& report)
+{
+    CanonizeTest<AST::NodeKind::Bool> cannonize(context,true);
+    // cannonize.hideDescriptions();
+    cannonize.showDescriptions(); // uncomment to enable descriptions
+
+
+    // Basic identities
+
+    cannonize.test("not F", "T", "Not's Definition");
+    cannonize.test("not(F)", "T", "Not's Definition");
+    cannonize.test("not T", "F", "Not's Definition");
+
+    cannonize.test("T and T", "T", "And Definition");
+    cannonize.test("T and T and T and T and T", "T", "And Definition");
+    cannonize.test("F and T", "F", "And Definition");
+    cannonize.test("T and F", "F", "And Definition");
+    cannonize.test("F and T and T and T and T", "F", "And Definition");
+    cannonize.test("p and F", "F", "And Definition");
+    cannonize.test("p and T", "p", "Redundant information");
+
+    cannonize.test("T or T", "T", "Or Definition");
+    cannonize.test("T or F", "T", "Or Definition");
+    cannonize.test("T or F or F or T or F", "T", "Or Definition");
+    cannonize.test("T or F or F or F or F", "T", "Or Definition");
+    cannonize.test("F or (F or (F or F)) or F", "F", "Or Definition");
+    cannonize.test("(F or F or F) or F or F", "F", "Or Definition");
+    cannonize.test("p or T", "T", "Or Definition");
+    cannonize.test("p or F", "p", "Redundant information");
+
+    cannonize.test("T and not F", "T", "Tautology");
+    cannonize.test("not(T and F)", "T", "Tautology");
+    cannonize.test("not(p and F)", "T", "Tautology");
+
+    cannonize.test("not(T or F)", "F", "Contradiction");
+
+    cannonize.test("not(p or q)", "not p and not q", "De Morgan's laws");
+    cannonize.test("not(p and q)", "not p or not q", "De Morgan's laws");
+
+    cannonize.test("p and not p", "F", "Contradiction");
+    cannonize.test("p and q and s and (y and not p and (z and p))", "F", "Contradiction");
+
+    cannonize.test("p or not p", "T", "Tautology");
+    cannonize.test("p or p", "p", "redundant");
+    cannonize.test("p or p or p or p or p", "p", "redundant");
+    cannonize.test("p and p", "p", "redundant");
+    cannonize.test("p and p and p and p and p", "p", "redundant");
+
+    cannonize.test("x or (x and y)", "x", "narrowing condition");
+    cannonize.test("(a and not b and d) or (e and d and not b and a)", "a and not b and d", "narrowing condition");
+
+
+    cannonize.test("(((a and not b) or (not a and b)) and (c or not c) and (d or (d and e))) or (not (a or b) and (not c or (c and d)) and (e or not d) and (c or d)) or ((a and b and c) or (a and b and not c and d) or (a and b and not c and not d)) or ((c and not d and e) and not (c and not d and e))",
+         "(a and b) or (a and d) or (b and d) or (d and e)", "DNF stress test");
+
+               // Double & Deep Negations (De Morgan nesting)
+    cannonize.test("not(not p)", "p", "Double negation");
+    cannonize.test("not(not(not p))", "not p", "Triple negation");
+    cannonize.test("not(not(p and not q))", "p and not q", "Nested negation with literal");
+    cannonize.test("not(not(p or q) or not(p or not q))", "p", "Deep De Morgan collapse");
+    cannonize.test("not(not(a and (b or not c)) or (not a and b and c))", "(a and b) or (a and not c)", "Mixed De Morgan and absorption");
+
+    // Complementary Absorption (p or (not p and q) <=> p or q, and dual)
+    cannonize.test("p or (not p and q)", "p or q", "Complementary absorption");
+    cannonize.test("not p or (p and q)", "not p or q", "Negated complementary absorption");
+    cannonize.test("p and (not p or q)", "p and q", "Dual complementary absorption");
+    cannonize.test("not p and (p or q)", "not p and q", "Negated dual complementary absorption");
+
+    // Adjacency & Consensus Theorem
+    cannonize.test("(a or b) and (a or not b)", "a", "CNF adjacency");
+    cannonize.test("(a and b) or (a and not b)", "a", "DNF adjacency");
+    cannonize.test("(a and b) or (not a and c) or (b and c)", "(a and b) or (not a and c) or (b and c)", "Blake canonical form (all prime implicants)");
+    cannonize.test("(a or b) and (not a or c) and (b or c)", "(a and c) or (not a and b) or (b and c)", "Dual consensus to Blake canonical form");
+    cannonize.test("not((p and q) or (not p and r) or (q and r))", "(p and not q) or (not p and not r) or (not q and not r)", "Negated consensus to Blake canonical form");
+
+    // Desugared XOR & Parity Chains (without xor keyword)
+    cannonize.test("((a and not b) or (not a and b)) and ((a and not b) or (not a and b))", "(a and not b) or (not a and b)", "XOR idempotence");
+    cannonize.test("((p and q) or (not p and not q)) and ((p and not q) or (not p and q))", "F", "XNOR and XOR contradiction");
+    cannonize.test("((p and q) or (not p and not q)) or ((p and not q) or (not p and q))", "T", "XNOR or XOR tautology");
+    cannonize.test("(((a and not b) or (not a and b)) and not c) or (not((a and not b) or (not a and b)) and c)",
+         "(a and not b and not c) or (not a and b and not c) or (a and b and c) or (not a and not b and c)", "3-variable desugared XOR parity");
+    cannonize.test("((a and not b) or (not a and b)) and ((b and not c) or (not b and c)) and ((a and not c) or (not a and c))",
+         "F", "Cyclic XOR contradiction (pigeonhole)");
+
+    // Symmetry, Majority & Cyclic Implications
+    cannonize.test("(a or b or c) and (a or b or not c) and (a or not b or c) and (a or not b or not c)", "a", "4-clause CNF cube collapse");
+    cannonize.test("(a and b) or (a and c) or (b and c) or (a and not b and not c) or (not a and b and not c) or (not a and not b and c)",
+         "a or b or c", "Majority plus one-hot minterms");
+    cannonize.test("((a or not b) and (b or not c) and (c or not a))",
+         "(a and b and c) or (not a and not b and not c)", "Cyclic implication equivalence");
+
+    // Multi-Variable Stress Tests
+    cannonize.test("not((a or b) and (not a or c)) or ((b and c) or (not b and not c))",
+         "(a and b) or (a and not c) or (not a and not b) or (not a and c) or (b and c) or (not b and not c)", "6-prime-implicant Blake canonical mix");
+    cannonize.test("(((p and q) or (not p and r)) and (not q or s)) or (not(p or r) and (q or s)) or (p and not q and not s)",
+         "(not p and s) or (q and s) or (p and not q and not s) or (not p and q and not r) or (not p and not q and r) or (not q and r and not s)", "4-variable Blake canonical stress test");
+
+
+    report<<"\n";
+    cannonize.printAnalytics();
     report<<std::endl;
 
     return cannonize;
@@ -681,7 +786,7 @@ static InverseTest testInverses(const AST::NodeContext& context,std::ostream& re
     inverses.test("x ^ (i / 2)", "NULL", "Complex fractional power safely rejects inversion");
 
     report<<"\n";
-    inverses.printStatus();
+    inverses.printAnalytics();
     report<<std::endl;
 
     return inverses;
@@ -831,44 +936,53 @@ static FactorizerTest testFactorizer(AST::NodeContext& context,std::ostream& rep
 
 
     report<<"\n";
-    factorizer.printStatus();
+    factorizer.printAnalytics();
     report<<std::endl;
 
     return factorizer;
 }
 
-int main() 
+void runFullSuite()
 {
-
-    std::cout << sizeof(AST::InfInt) << '\n';
-    std::cout << sizeof(AST::InfRational) << '\n';
-
     AST::NodeFactory factory(2*1024 * 1024); // suite wide NodeFactory
+    
+    for(int i=0;i<1;i++)
+    {
 
     AST::NodeContext context
     {
         factory
     };
 
-    std::ostringstream mainReport;
+    std::cout << i << std::endl;
+    std::cout << sizeof(AST::InfInt) << '\n';
+    std::cout << sizeof(AST::InfRational) << '\n';
+
+    
+
+    std::stringstream mainReport;
     Test::setOStream(mainReport);
 
     mainReport << "AUTOMATIC TESTING SUITE " << std::endl;
 
-    CanonizeTest canonizer = testCannonizer(context,mainReport);
+    CanonizeTest<AST::NodeKind::Number> canonizer = testNumberCannonizer(context,mainReport);
+    CanonizeTest<AST::NodeKind::Bool> canonizerBool = testBoolCannonizer(context,mainReport);
+
     InverseTest inverser = testInverses(context,mainReport);
     FactorizerTest factorizer = testFactorizer(context,mainReport);
-    std::ostringstream metricsReport;
+    std::stringstream metricsReport;
     Test::setOStream(metricsReport);
 
     metricsReport << "\n-----------Final results:-----------\n" << std::endl;
     canonizer.printAnalytics();
     metricsReport << "\n------------------------------------\n" << std::endl;
+    canonizerBool.printAnalytics();
+    metricsReport << "\n------------------------------------\n" << std::endl;
     inverser.printAnalytics();
     metricsReport << "\n------------------------------------\n" << std::endl;
     factorizer.printAnalytics();
     metricsReport << "\n------------------------------------\n" << std::endl;
-    metricsReport << "NodeFactory stats: ";
+    metricsReport << "Suite-wide NodeFactory Stats: ";
     factory.formatStats(metricsReport);
     metricsReport << std::endl;
     metricsReport << "Thank you for testing the program!" << std::endl; // :)
@@ -879,12 +993,12 @@ int main()
     std::filesystem::path root = PROJECT_ROOT;
     std::filesystem::path logsFolder = root / "logs";
 
-    std::ostringstream timestamp;
+    std::stringstream timestamp;
     timestamp << std::put_time(std::localtime(&time), "%Y-%m-%d_%H-%M-%S");
-    std::cout << timestamp.str() << "\n" <<mainReport.str() << metricsReport.str() << std::endl;
+    // std::cout << timestamp.rdbuf() << "\n" <<mainReport.rdbuf() << metricsReport.rdbuf() << std::endl;
     
     if(!AST::Config::LOG_TESTS)
-        return 0;
+        continue;
 
     std::filesystem::path nowLogFolder = logsFolder / timestamp.str();
 
@@ -905,7 +1019,16 @@ int main()
         throw std::runtime_error("Failed to create test reports");
     logFile << timestamp.str() << std::endl << mainReport.str() << std::endl;
     statsFile << timestamp.str() << std::endl << metricsReport.str() << std::endl;
+    }
+}
 
+int main() 
+{
+    runFullSuite();
+
+    // AST::NodeFactory dummyFactory;
+    // AST::NodeContext dummyCtx{dummyFactory};
+    // testBoolCannonizer(dummyCtx,std::cout);
     return 0;
 }
 

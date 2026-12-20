@@ -11,7 +11,7 @@ namespace mp = boost::multiprecision;
 // eliminated massive expression template bug with auto
 // I will never forget that it caused half of all test cases to fail on release mode
 using InfInt = mp::number<
-    mp::cpp_int_backend<128,0,mp::signed_magnitude,mp::unchecked>,
+    mp::cpp_int_backend<128,256,mp::signed_magnitude,mp::unchecked>,
     mp::et_off
 >;
 
@@ -30,8 +30,8 @@ using GuardFloat = mp::number<mp::cpp_dec_float<FLOAT_PRECISION + 20>,mp::et_off
 class Config
 {
 public:
-    static const bool DEBUG_MODE = false;
-    static const bool LOG_TESTS = false;
+    static constexpr bool DEBUG_MODE = true;
+    static constexpr bool LOG_TESTS = true;
     static constexpr int MAX_FIXED_POINT_ITERATIONS = 100;
 
     struct FactoringSettings

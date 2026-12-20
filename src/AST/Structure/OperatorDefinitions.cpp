@@ -1,25 +1,31 @@
 #include "OperatorDefinitions.hpp"
+#include "Nodes.hpp"
 #include "../include/NodeFactory.hpp"
 #include "../Parsing/Parser.hpp"
 namespace AST
 {
 
-bool AST::SyntaxRule::hasProperty(const OpProperty &property) const
+bool BaseMappingRule::hasProperty(const OpProperty &property) const
 {
     for(const auto& prop:properties)
         if(property == prop)
             return true;
     return false;
 }
-void SyntaxRule::addProperty(const OpProperty& property)
-    {
-        if(hasProperty(property))
-            return;
-        properties.push_back(property);    
-    }
-void SyntaxRule::removeProperty(const OpProperty& property) {properties.erase(std::remove(properties.begin(), properties.end(), property), properties.end());}
 
-std::string SyntaxRule::toLaTeX(const vector<NodePtr> &args, const LaTeXSettings &settings) const
+void BaseMappingRule::addProperty(const OpProperty& property)
+{
+    if(hasProperty(property))
+        return;
+    properties.push_back(property);    
+}
+
+void BaseMappingRule::removeProperty(const OpProperty& property)
+{
+    properties.erase(std::remove(properties.begin(), properties.end(), property), properties.end());
+}
+
+std::string BaseMappingRule::toLaTeX(const ArgRange<NodeKind::Any> &args, const LaTeXSettings &settings) const
 {
     auto format = getFormat();
     auto serializedName = VariableNode(getName()).toLaTeX(settings);
@@ -70,7 +76,7 @@ const SymbolDataAccumulator::SymbolData *SymbolDataAccumulator::getSymbol(const 
     if (it == map.end()) return nullptr;
     return &(it->second);
 }
-void SymbolDataAccumulator::insertOrAccumulate(const std::string &symbolName, SymbolPtr node, std::function<void(InfRational &, InfRational &)> transformation, InfRational originalCoeff, InfRational originalExp)
+void SymbolDataAccumulator::insertOrAccumulate(const std::string &symbolName, ScalarSymbolPtr node, std::function<void(InfRational &, InfRational &)> transformation, InfRational originalCoeff, InfRational originalExp)
 {
     auto& data = map[symbolName];
 
@@ -93,10 +99,11 @@ void SymbolDataAccumulator::set(const std::string &symbolName, InfRational coeff
     data->coeff=coeff;
     data->degree = degree;
 }
-vector<NodePtr> OpDefinition::reduceToSymbols(const OpPtr &op)
+
+vector<NodePtrOf<NodeKind::Any>> OpDefinition<NodeKind::Any>::reduceToSymbols(const OpPtrOf<NodeKind::Any> &op)
 {
-    const vector<NodePtr>& originalArgs = op->getArguments();
-    vector<NodePtr> args;
+    const auto& originalArgs = op->getArguments();
+    vector<NodePtrOf<NodeKind::Any>> args;
     args.reserve(originalArgs.size());
     for(size_t i=0;i<originalArgs.size();i++)
     {
@@ -106,5 +113,7 @@ vector<NodePtr> OpDefinition::reduceToSymbols(const OpPtr &op)
     }
     return args;
 }
+
+
 
 }

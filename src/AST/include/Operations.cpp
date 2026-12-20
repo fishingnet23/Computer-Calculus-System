@@ -1,56 +1,64 @@
 #include "Operations.hpp"
 
-#include "../Operators/Core/Add.hpp"
-#include "../Operators/Core/Multiply.hpp"
-#include "../Operators/Core/Exponentiate.hpp"
-#include "../Operators/Core/Logarithm.hpp"
-
-#include "../Operators/Trigonometry/Sin.hpp"
-#include "../Operators/Trigonometry/Cos.hpp"
-
-#include "../Operators/SyntaxFluff/ImplicitMul.hpp"
-#include "../Operators/SyntaxFluff/Divide.hpp"
-#include "../Operators/SyntaxFluff/Negate.hpp"
-#include "../Operators/SyntaxFluff/Subtract.hpp"
-#include "../Operators/SyntaxFluff/NaturalLog.hpp"
-#include "../Operators/SyntaxFluff/exp.hpp"
-#include "../Operators/SyntaxFluff/SquareRoot.hpp"
-#include "../Operators/SyntaxFluff/Root.hpp"
-
-#include "../Operators/General/Max.hpp"
-#include "../Operators/General/Min.hpp"
-
-#include "../Operators/Calculus/Derivative.hpp"
-
 namespace AST
 {
+
     void OpRegistry::initialize() {
         static bool initialized = false;
         if (initialized) return; // Prevent double-execution
         initialized = true;
 
+    // numbers
+        auto insertOp = [](auto& ops, std::unique_ptr<BaseOpDefinition> rule)
+        {
+            std::string_view nameView = rule->getName(); 
+            ops.emplace(nameView, std::move(rule));
+        };
+
+        auto insertFluff = [](auto& fluff, std::unique_ptr<BaseSyntaxFluff> rule)
+        {
+            std::string_view nameView = rule->getName(); 
+            fluff.emplace(nameView, std::move(rule));
+        };
+
         auto& ops = getMutableMap();
-        ops.emplace("+", std::make_unique<Add>());
-        ops.emplace("*", std::make_unique<Multiply>());
-        ops.emplace("^", std::make_unique<Exponentiate>());
-        ops.emplace("log", std::make_unique<Logarithm>());
-        ops.emplace("sin", std::make_unique<Sin>());
-        ops.emplace("cos", std::make_unique<Cos>());
-        ops.emplace("max", std::make_unique<Max>());
-        ops.emplace("min", std::make_unique<Min>());
-        ops.emplace("derivative", std::make_unique<Derivative>());
-        ops.emplace("p_derivative", std::make_unique<Derivative>(Derivative::DiffMode::PARTIAL));
+        insertOp(ops, std::make_unique<Add>());
+        insertOp(ops, std::make_unique<Multiply>());
+        insertOp(ops, std::make_unique<Exponentiate>());
+        insertOp(ops, std::make_unique<Logarithm>());
+        insertOp(ops, std::make_unique<Sin>());
+        insertOp(ops, std::make_unique<Cos>());
+        insertOp(ops, std::make_unique<Max>());
+        insertOp(ops, std::make_unique<Min>());
+        insertOp(ops, std::make_unique<Derivative>());
+        insertOp(ops, std::make_unique<Derivative>(Derivative::DiffMode::PARTIAL));
 
         auto& fluff = getMutableFluffyMap();
-        fluff.emplace("-", std::make_unique<Subtract>());
-        fluff.emplace("[implicit*]", std::make_unique<ImplicitMul>());
-        fluff.emplace("unary-", std::make_unique<Negate>());
-        fluff.emplace("/", std::make_unique<Divide>());
-        fluff.emplace("ln", std::make_unique<NaturalLog>());
-        fluff.emplace("exp", std::make_unique<Exp>());
-        fluff.emplace("sqrt", std::make_unique<SquareRoot>());
-        fluff.emplace("root", std::make_unique<Root>());
 
+        insertFluff(fluff, std::make_unique<Subtract>());
+        insertFluff(fluff, std::make_unique<ImplicitMul>());
+        insertFluff(fluff, std::make_unique<Negate>());
+        insertFluff(fluff, std::make_unique<Divide>());
+        insertFluff(fluff, std::make_unique<NaturalLog>());
+        insertFluff(fluff, std::make_unique<Exp>());
+        insertFluff(fluff, std::make_unique<SquareRoot>());
+        insertFluff(fluff, std::make_unique<Root>());
+
+    // booleans
+
+        insertOp(ops, std::make_unique<Not>());
+        insertOp(ops, std::make_unique<Or>());
+        insertOp(ops, std::make_unique<And>());
+
+        if(Config::DEBUG_MODE)
+        {
+            for (const auto& [k, v] : ops) {
+                std::cout << "Op key: [" << k << "]\n";
+            }
+            for (const auto& [k, v] : fluff) {
+                std::cout << "Fluff key: [" << k << "]\n";
+            }
+        }
     }
 }
 

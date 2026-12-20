@@ -16,7 +16,9 @@ std::string Test::formatTestData(const TestMetric& metric, bool shorten) const
         out += " [ " + metric.rawInput + " -> " + metric.rawExpectedOutput + " ]";
     
         // if the strings don't literally match, show the result, otherwise, don't because it's redundant
-        if(res.resultString != metric.rawExpectedOutput)
+        if(res.resultString == metric.rawExpectedOutput)
+            out += " | Result == Expected string";
+        else
             out += " | Result: [" + res.resultString + "]";
 
         if(!res.success)
@@ -145,9 +147,11 @@ void Test::printAnalytics() const
 
     *out << "\n\tPerformance Analytics" << std::endl;
 
+    auto ninetyFifth = percentile(0.95);
+
     *out << "Average: " << totalTime / totalTests << " ms | ";
     *out << "Median: " << median << " ms | ";
-    *out << "P95: " << percentile(0.95) << " ms | ";
+    *out << "P95: " << ninetyFifth << " ms | ";
     *out << "P99: " << percentile(0.99) << " ms | ";
     *out << "Maximum: " << sortedTests.back().timeTaken.count() << " ms\n";
 
@@ -168,21 +172,28 @@ void Test::printAnalytics() const
 
     if (!failures.empty())
     {
+        const short maximumFailsToShow = 20;
+
         *out << "\n\tFailing tests:\n";
+        short fails = 0;
         for (const auto& test : failures)
+        {
             *out << formatTestData(test) << std::endl;
+            fails++;
+            if(fails >= maximumFailsToShow)
+                break;
+        }
     }
-
-    if (aboveExpected > 0)
+    if (sortedTests[sortedTests.size()-1].timeTaken.count() > ninetyFifth && ninetyFifth > std::chrono::milliseconds(1).count())
     {
-        *out << "\n\tSlow tests from slowest to fastest:\n";
-
         const short maximumSlowsToShow = 20;
+        *out << "\n\tSlowest tests (Top " << maximumSlowsToShow << " 95th percentile and above) from slowest to fastest:\n";
+
         size_t count = 0;
 
         for (auto it = sortedTests.rbegin(); it != sortedTests.rend(); ++it)
         {
-            if (it->timeTaken <= maximumExpected ||
+            if (it->timeTaken.count() <= ninetyFifth||
                 count >= maximumSlowsToShow)
                 break;
 

@@ -3,38 +3,51 @@
 #include <set>
 namespace AST
 {
+
+template <NodeKind K = NodeKind::Number>
+
+// The equation baseclass cannot be used by external callers, use a concrete implementation
 class Equation {
+protected:
     const NodeContext& context;
 
-    AlgebraExpression lhs;
-    AlgebraExpression rhs;
-
-void peelLayerFor(NodePtr node,bool leftSide = true);
-static std::set<Equation> solveStep(NodePtr node, Equation& equation);
-
+    AlgebraExpression<K> lhs;
+    AlgebraExpression<K> rhs;
+    
 public:
-    Equation(const AlgebraExpression& lhs, const AlgebraExpression& rhs, const NodeContext& context) :context(context), lhs(lhs), rhs(rhs) {}
-    Equation(const NodePtr& lhs, const NodePtr& rhs, const NodeContext& context) :context(context), lhs(lhs,context), rhs(rhs,context) {}
+    Equation(const AlgebraExpression<K>& lhs, const AlgebraExpression<K>& rhs, const NodeContext& context) :context(context), lhs(lhs), rhs(rhs) {}
+    Equation(const NodePtrOf<K>& lhs, const NodePtrOf<K>& rhs, const NodeContext& context) :context(context), lhs(lhs,context), rhs(rhs,context) {}
 
     Equation(const std::string& lhs, const std::string& rhs, const NodeContext& context) :context(context), lhs(AlgebraExpression(lhs,context)), rhs(AlgebraExpression(rhs,context)) {}
     Equation(const vector<Token>& lhs, const vector<Token>& rhs, const NodeContext& context):context(context), lhs(AlgebraExpression(lhs,context)), rhs(AlgebraExpression(rhs,context)) {}
-    Equation(const std::string& equation, const NodeContext& context);
+    Equation(const std::string& equation, const NodeContext& context):context(context),lhs(NodePtrOf<K>(nullptr),context),rhs(NodePtrOf<K>(nullptr),context)
+    {
+        size_t index = equation.find('=');
 
-    const AlgebraExpression& getLHS() const { return lhs; }
-    const AlgebraExpression& getRHS() const { return rhs; }
-    AlgebraExpression& getLHS() { return lhs; }
-    AlgebraExpression& getRHS() { return rhs; }
-    AlgebraExpression getLHSCopy() const { return lhs; }
-    AlgebraExpression getRHSCopy() const { return rhs; }
+        if(index == std::string::npos)
+            throw std::runtime_error("Malformed equation! ");
 
-    void setLHS(const AlgebraExpression& newLHS) { lhs.setRoot(newLHS.getRoot(), newLHS.getContext()); }
-    void setRHS(const AlgebraExpression& newRHS) { rhs.setRoot(newRHS.getRoot(), newRHS.getContext()); }
+        std::string left = equation.substr(0,index);
+        std::string right = equation.substr(index+1,equation.size());
+        
+        lhs.rebuildFrom(left);
+        rhs.rebuildFrom(right);
+    }
+
+    Equation(const Equation&) = default;
+
+    const AlgebraExpression<K>& getLHS() const { return lhs; }
+    const AlgebraExpression<K>& getRHS() const { return rhs; }
+    AlgebraExpression<K>& getLHS() { return lhs; }
+    AlgebraExpression<K>& getRHS() { return rhs; }
+    AlgebraExpression<K> getLHSCopy() const { return lhs; }
+    AlgebraExpression<K> getRHSCopy() const { return rhs; }
+
+    void setLHS(const AlgebraExpression<K>& newLHS) { lhs.setRoot(newLHS.getRoot(), newLHS.getContext()); }
+    void setRHS(const AlgebraExpression<K>& newRHS) { rhs.setRoot(newRHS.getRoot(), newRHS.getContext()); }
 
     std::string toString() const {return lhs.toString() + " = " + rhs.toString();}
     std::string toLaTeX(const AST::LaTeXSettings &settings = {}) const {return lhs.toLaTeX(settings) + " = " + rhs.toLaTeX(settings);}
-
-
-    static std::set<Equation> solveFor(NodePtr node, const NodeContext& origin, Equation equation);
 
     static void swapSides(Equation& eq)
     {
@@ -47,16 +60,14 @@ public:
 
     inline static bool cannonicalEquationLess(const Equation& a, const Equation& b)
     {
-        NodePtr aLhs = a.lhs.getRoot();
-        NodePtr bLhs = b.lhs.getRoot();
+        NodePtrOf<K> aLhs = a.lhs.getRoot();
+        NodePtrOf<K> bLhs = b.lhs.getRoot();
 
         if (Node::canonicalLess(aLhs, bLhs)) return true;
         if (Node::canonicalLess(bLhs, aLhs)) return false;
 
         return Node::canonicalLess(a.rhs.getRoot(), b.rhs.getRoot());
     }
-
-
     inline bool operator< (const Equation& other) const
     {
         return cannonicalEquationLess(*this,other);
@@ -71,4 +82,18 @@ public:
         return !(*this == other);
     }
 };
+
+class NumberEquation : public Equation<NodeKind::Number>
+{
+void peelLayerFor(ScalarNodePtr node,bool leftSide = true);
+static std::set<NumberEquation> solveStep(ScalarNodePtr node, NumberEquation& equation);
+
+public:
+    using Equation<NodeKind::Number>::Equation;
+
+    static std::set<NumberEquation> solveFor(ScalarNodePtr node, const NodeContext& origin, NumberEquation equation);
+
+};
+
 }
+

@@ -1,0 +1,724 @@
+2026-12-20_06-12-00
+AUTOMATIC TESTING SUITE 
+1. [FAIL] [ x+0 -> x ] | Result: [x+0] | Expected: [x] | Time taken: 0.434041ms | Description: Right additive identity
+2. [FAIL] [ 0+x -> x ] | Result: [0+x] | Expected: [x] | Time taken: 0.014250ms | Description: Left additive identity
+3. [FAIL] [ x+(-x) -> 0 ] | Result: [x-x] | Expected: [0] | Time taken: 0.041291ms | Description: Additive inverse
+4. [FAIL] [ (-x)+x -> 0 ] | Result: [-x+x] | Expected: [0] | Time taken: 0.028042ms | Description: Additive inverse
+5. [FAIL] [ 2+3 -> 5 ] | Result: [2+3] | Expected: [5] | Time taken: 0.018750ms | Description: Constant addition
+6. [FAIL] [ 2+3+4 -> 9 ] | Result: [2+3+4] | Expected: [9] | Time taken: 0.026916ms | Description: N-ary constant addition
+7. [FAIL] [ x+2+3 -> x+5 ] | Result: [x+2+3] | Expected: [x+5] | Time taken: 0.027209ms | Description: Constant collection
+8. [FAIL] [ 2x+3x -> 5x ] | Result: [2x+3x] | Expected: [5x] | Time taken: 0.057583ms | Description: Like term collection
+9. [FAIL] [ 2x+3x+5x -> 10x ] | Result: [2x+3x+5x] | Expected: [10x] | Time taken: 0.082083ms | Description: Multiple like terms
+10. [FAIL] [ x+x -> 2x ] | Result: [x+x] | Expected: [2x] | Time taken: 0.033583ms | Description: Variable addition
+11. [FAIL] [ x+x+x -> 3x ] | Result: [x+x+x] | Expected: [3x] | Time taken: 0.071833ms | Description: N-ary variable addition
+12. [P] [ x+y -> x+y ] | Result == Expected string | Time taken: 0.039125ms | Description: Variable addition
+13. [FAIL] [ y+x -> x+y ] | Result: [y+x] | Expected: [x+y] | Time taken: 0.037542ms | Description: Addition commutativity
+14. [P] [ (x+y)+z -> x+y+z ] | Result == Expected string | Time taken: 0.040250ms | Description: Addition associativity
+15. [FAIL] [ x+(y+z) -> x+y+z ] | Result == Expected string | Expected: [x+y+z] | Time taken: 0.064833ms | Description: Addition flattening
+16. [FAIL] [ 2x+3y+4x -> 6x+3y ] | Result: [2x+3y+4x] | Expected: [6x+3y] | Time taken: 0.085000ms | Description: Multiple variable collection
+17. [FAIL] [ a+b+a+b -> 2a+2b ] | Result: [a+b+a+b] | Expected: [2a+2b] | Time taken: 0.064416ms | Description: Multiple like term collection
+18. [FAIL] [ 3x+2y+5x+7y -> 8x+9y ] | Result: [3x+2y+5x+7y] | Expected: [8x+9y] | Time taken: 0.178166ms | Description: Multiple variable collection
+19. [FAIL] [ 0x+5y -> 5y ] | Result: [0x+5y] | Expected: [5y] | Time taken: 0.073667ms | Description: Zero coefficient elimination
+20. [FAIL] [ -x+x+y -> y ] | Result: [-x+x+y] | Expected: [y] | Time taken: 0.033167ms | Description: Inverse cancellation
+21. [FAIL] [ (-2x)+5x -> 3x ] | Result: [-2*x+5x] | Expected: [3x] | Time taken: 0.072459ms | Description: Negative coefficient addition
+22. [FAIL] [ 2(x)+3(x) -> 5x ] | Result: [2x+3x] | Expected: [5x] | Time taken: 0.064917ms | Description: Parenthesized like terms
+23. [FAIL] [ x-0 -> x ] | Result: [x-0] | Expected: [x] | Time taken: 0.024292ms | Description: Right subtraction identity
+24. [FAIL] [ 0-x -> -x ] | Result: [0-x] | Expected: [-x] | Time taken: 0.030959ms | Description: Subtraction from zero
+25. [FAIL] [ x-x -> 0 ] | Result: [x-x] | Expected: [0] | Time taken: 0.026583ms | Description: Self subtraction
+26. [FAIL] [ x-(-x) -> 2x ] | Result: [x--x] | Expected: [2x] | Time taken: 0.038292ms | Description: Subtracting negative variable
+27. [FAIL] [ (-x)-x -> -2x ] | Result: [-x-x] | Expected: [-2*x] | Time taken: 0.038084ms | Description: Negative variable subtraction
+28. [FAIL] [ 5-3 -> 2 ] | Result: [5-3] | Expected: [2] | Time taken: 0.053875ms | Description: Constant subtraction
+29. [FAIL] [ 3-5 -> -2 ] | Result: [3-5] | Expected: [-2] | Time taken: 0.028083ms | Description: Negative constant subtraction
+30. [FAIL] [ x+5-3 -> x+2 ] | Result: [x+5-3] | Expected: [x+2] | Time taken: 0.027666ms | Description: Constant collection through subtraction
+31. [FAIL] [ 10-x-5 -> 5-x ] | Result: [10-x-5] | Expected: [5-x] | Time taken: 0.042417ms | Description: Multiple subtraction
+32. [FAIL] [ 5x-2x -> 3x ] | Result: [5x-2x] | Expected: [3x] | Time taken: 0.096125ms | Description: Like term subtraction
+33. [FAIL] [ 2x-5x -> -3x ] | Result: [2x-5x] | Expected: [-3*x] | Time taken: 0.178125ms | Description: Negative like term subtraction
+34. [FAIL] [ x-x+x -> x ] | Result: [x-x+x] | Expected: [x] | Time taken: 0.051625ms | Description: Partial cancellation
+35. [FAIL] [ 3x-2x-x -> 0 ] | Result: [3x-2x-x] | Expected: [0] | Time taken: 0.104042ms | Description: Complete cancellation
+36. [FAIL] [ 5x-2y-3x -> 2x-2y ] | Result: [5x-2y-3x] | Expected: [2x-2y] | Time taken: 0.088125ms | Description: Multiple variable subtraction
+37. [P] [ (x-y)-z -> x-y-z ] | Result == Expected string | Time taken: 0.082333ms | Description: Left associative subtraction
+38. [FAIL] [ x-(y-z) -> x-y+z ] | Result: [x-y-z] | Expected: [x-y+z] | Time taken: 0.088625ms | Description: Right grouped subtraction
+39. [FAIL] [ x-(y+z) -> x-y-z ] | Result: [x-y+z] | Expected: [x-y-z] | Time taken: 0.047625ms | Description: Subtraction distribution
+40. [P] [ (x+y)-z -> x+y-z ] | Result == Expected string | Time taken: 0.034708ms | Description: Subtraction of sum
+41. [FAIL] [ (x-y)-(z-w) -> x-y-z+w ] | Result: [x-y-z-w] | Expected: [x-y-z+w] | Time taken: 0.092500ms | Description: Nested subtraction
+42. [FAIL] [ 2x-(x+3) -> x-3 ] | Result: [2x-x+3] | Expected: [x-3] | Time taken: 0.076334ms | Description: Subtraction of polynomial
+43. [FAIL] [ (x+2)-(x-2) -> 4 ] | Result: [x+2-x-2] | Expected: [4] | Time taken: 0.062792ms | Description: Polynomial cancellation
+44. [FAIL] [ 3x+2-(x+5) -> 2x-3 ] | Result: [3x+2-x+5] | Expected: [2x-3] | Time taken: 0.064750ms | Description: Mixed polynomial subtraction
+45. [FAIL] [ -0 -> 0 ] | Result: [-0] | Expected: [0] | Time taken: 0.030833ms | Description: Negation of zero
+46. [P] [ -1 -> -1 ] | Result == Expected string | Time taken: 0.009208ms | Description: Negation of one
+47. [FAIL] [ --x -> x ] | Result: [--x] | Expected: [x] | Time taken: 0.033958ms | Description: Double negation
+48. [FAIL] [ ---x -> -x ] | Result: [---x] | Expected: [-x] | Time taken: 0.019291ms | Description: Triple negation
+49. [FAIL] [ ----x -> x ] | Result: [----x] | Expected: [x] | Time taken: 0.039000ms | Description: Quadruple negation
+50. [FAIL] [ -(-(-x)) -> -x ] | Result: [---x] | Expected: [-x] | Time taken: 0.051375ms | Description: Nested negation
+51. [FAIL] [ -(x+y) -> -x-y ] | Result: [-x+y] | Expected: [-x-y] | Time taken: 0.037750ms | Description: Negation distribution over addition
+52. [FAIL] [ -(x-y) -> -x+y ] | Result: [-x-y] | Expected: [-x+y] | Time taken: 0.047709ms | Description: Negation distribution over subtraction
+53. [FAIL] [ -(-x+y) -> x-y ] | Result: [--x+y] | Expected: [x-y] | Time taken: 0.040959ms | Description: Negation of mixed expression
+54. [FAIL] [ -(x+y+z) -> -x-y-z ] | Result: [-x+y+z] | Expected: [-x-y-z] | Time taken: 0.070500ms | Description: N-ary negation distribution
+55. [P] [ -2x -> -2x ] | Result: [-2*x] | Time taken: 0.032875ms | Description: Negative coefficient
+56. [FAIL] [ -(-2x) -> 2x ] | Result: [--2*x] | Expected: [2x] | Time taken: 0.069375ms | Description: Double negative coefficient
+57. [FAIL] [ -(-3x+2y) -> 3x-2y ] | Result: [--3*x+2y] | Expected: [3x-2y] | Time taken: 0.105250ms | Description: Negation of multiple terms
+58. [FAIL] [ -(2x-5y) -> -2x+5y ] | Result: [-2x-5y] | Expected: [-2*x+5y] | Time taken: 0.091166ms | Description: Negation of polynomial
+59. [FAIL] [ (-x)*(-y) -> x*y ] | Result: [-x*-y] | Expected: [x*y] | Time taken: 0.049041ms | Description: Two negative factors
+60. [P] [ (-x)*y -> -x*y ] | Result == Expected string | Time taken: 0.052834ms | Description: Single negative factor
+61. [FAIL] [ -(x*y) -> -x*y ] | Result == Expected string | Expected: [-x*y] | Time taken: 0.038875ms | Description: Negation of product
+62. [FAIL] [ -2*(-3x) -> 6x ] | Result: [-2*-3*x] | Expected: [6x] | Time taken: 0.074875ms | Description: Negative coefficient multiplication
+63. [FAIL] [ x*0 -> 0 ] | Result: [x*0] | Expected: [0] | Time taken: 0.024208ms | Description: Right zero annihilation
+64. [FAIL] [ 0*x -> 0 ] | Result: [0x] | Expected: [0] | Time taken: 0.017250ms | Description: Left zero annihilation
+65. [FAIL] [ x*1 -> x ] | Result == Expected string | Expected: [x] | Time taken: 0.018958ms | Description: Right multiplicative identity
+66. [FAIL] [ 1*x -> x ] | Result == Expected string | Expected: [x] | Time taken: 0.020583ms | Description: Left multiplicative identity
+67. [FAIL] [ x*(-1) -> -x ] | Result: [x*-1] | Expected: [-x] | Time taken: 0.031625ms | Description: Multiplication by negative one
+68. [FAIL] [ (-1)*x -> -x ] | Result: [-1*x] | Expected: [-x] | Time taken: 0.034417ms | Description: Negative one multiplication
+69. [FAIL] [ 2*3 -> 6 ] | Result: [2*3] | Expected: [6] | Time taken: 0.018375ms | Description: Constant multiplication
+70. [FAIL] [ 2*3*4 -> 24 ] | Result: [2*3*4] | Expected: [24] | Time taken: 0.030709ms | Description: N-ary constant multiplication
+71. [FAIL] [ 2*x*3 -> 6x ] | Result: [2x*3] | Expected: [6x] | Time taken: 0.050334ms | Description: Constant collection
+72. [FAIL] [ 2*3*x*y -> 6x*y ] | Result: [2*3*x*y] | Expected: [6x*y] | Time taken: 0.096209ms | Description: Multiple constant collection
+73. [FAIL] [ x*x -> x^2 ] | Result: [x*x] | Expected: [x^2] | Time taken: 0.022334ms | Description: Self multiplication
+74. [FAIL] [ x*x*x -> x^3 ] | Result: [x*x*x] | Expected: [x^3] | Time taken: 0.033875ms | Description: Repeated variable multiplication
+75. [P] [ x*y -> x y ] | Result: [x*y] | Time taken: 0.026041ms | Description: Variable multiplication
+76. [FAIL] [ y*x -> x y ] | Result: [y*x] | Expected: [x*y] | Time taken: 0.024375ms | Description: Multiplication commutativity
+77. [P] [ (x*y)*z -> x y z ] | Result: [x*y*z] | Time taken: 0.059792ms | Description: Multiplication associativity
+78. [FAIL] [ x*(y*z) -> x y z ] | Result: [x*y*z] | Expected: [x*y*z] | Time taken: 0.050542ms | Description: Multiplication flattening
+79. [FAIL] [ x^2*x^3 -> x^5 ] | Result: [x^2*x^3] | Expected: [x^5] | Time taken: 0.048625ms | Description: Same base exponent addition
+80. [FAIL] [ x^a*x^b -> x^(a+b) ] | Result: [x^a*x^b] | Expected: [x^a+b] | Time taken: 0.048083ms | Description: Symbolic exponent addition
+81. [FAIL] [ x^2*x -> x^3 ] | Result: [x^2*x] | Expected: [x^3] | Time taken: 0.071875ms | Description: Exponent one combination
+82. [FAIL] [ x^0*x^5 -> x^5 ] | Result: [x^0*x^5] | Expected: [x^5] | Time taken: 0.042000ms | Description: Degree zero combination
+83. [FAIL] [ x^-2*x^5 -> x^3 ] | Result: [1/x^-2*x^5] | Expected: [x^3] | Time taken: 0.093625ms | Description: Negative exponent combination
+84. [FAIL] [ 2x*3x -> 6x^2 ] | Result: [2x*3x] | Expected: [6*x^2] | Time taken: 0.121708ms | Description: Coefficient and degree multiplication
+85. [FAIL] [ 2x^2*3x^3 -> 6x^5 ] | Result: [2*x^2*3*x^3] | Expected: [6*x^5] | Time taken: 0.112042ms | Description: Coefficient and degree propagation
+86. [FAIL] [ (-2x)*3x -> -6x^2 ] | Result: [-2*x*3x] | Expected: [-6*x^2] | Time taken: 0.088792ms | Description: Negative coefficient propagation
+87. [FAIL] [ (-2x)*(-3x) -> 6x^2 ] | Result: [-2*x*-3*x] | Expected: [6*x^2] | Time taken: 1.091083ms | Description: Double negative coefficient propagation
+88. [FAIL] [ x*(y+z) -> x y+x z ] | Result: [x*y+z] | Expected: [x*y+x*z] | Time taken: 0.069958ms | Description: Right distributive property
+89. [FAIL] [ (x+y)*z -> x z+y z ] | Result: [x+y*z] | Expected: [x*z+y*z] | Time taken: 0.051250ms | Description: Left distributive property
+90. [FAIL] [ 2*(x+y) -> 2x+2y ] | Result: [2*x+y] | Expected: [2x+2y] | Time taken: 1.072542ms | Description: Scalar distribution
+91. [FAIL] [ (x+1)*2 -> 2x+2 ] | Result: [x+1*2] | Expected: [2x+2] | Time taken: 0.083291ms | Description: Right scalar distribution
+92. [FAIL] [ (x+y)*(a+b) -> x*a+x*b+y*a+y*b ] | Result: [x+y*a+b] | Expected: [x*a+x*b+y*a+y*b] | Time taken: 0.105833ms | Description: Binomial distribution
+93. [FAIL] [ (x+1)*(x+2) -> x^2+3x+2 ] | Result: [x+1*x+2] | Expected: [x^2+3x+2] | Time taken: 0.115375ms | Description: Polynomial multiplication
+94. [FAIL] [ (x+y)^2 -> x^2+2x*y+y^2 ] | Result: [x+y^2] | Expected: [x^2+2x*y+y^2] | Time taken: 0.145458ms | Description: Binomial square expansion
+95. [FAIL] [ (x+y)*(x-y) -> x^2-y^2 ] | Result: [x+y*x-y] | Expected: [x^2-y^2] | Time taken: 0.085292ms | Description: Difference of squares
+96. [FAIL] [ 0/x -> 0 ] | Result: [0*1/x] | Expected: [0] | Time taken: 0.017625ms | Description: Zero numerator
+97. [FAIL] [ x/1 -> x ] | Result: [x*1/1] | Expected: [x] | Time taken: 0.015916ms | Description: Division by one
+98. [FAIL] [ x/x -> 1 ] | Result: [x*1/x] | Expected: [1] | Time taken: 0.036584ms | Description: Self division
+99. [FAIL] [ 0/5 -> 0 ] | Result: [0*1/5] | Expected: [0] | Time taken: 0.009833ms | Description: Zero divided by constant
+100. [FAIL] [ 5/1 -> 5 ] | Result: [5*1/1] | Expected: [5] | Time taken: 0.026875ms | Description: Constant division identity
+101. [FAIL] [ 6/2 -> 3 ] | Result: [6*1/2] | Expected: [3] | Time taken: 0.068333ms | Description: Constant division
+102. [FAIL] [ 10/2 -> 5 ] | Result: [10*1/2] | Expected: [5] | Time taken: 0.043291ms | Description: Integer division
+103. [FAIL] [ 2/4 -> 1/2 ] | Result: [2*1/4] | Expected: [1/2] | Time taken: 0.136166ms | Description: Fractional constant division
+104. [FAIL] [ (-x)/y -> -(x/y) ] | Result: [-x*1/y] | Expected: [-x*1/y] | Time taken: 0.038958ms | Description: Negative numerator
+105. [FAIL] [ x/(-y) -> -(x/y) ] | Result: [x*1/(-y)] | Expected: [-x*1/y] | Time taken: 0.061209ms | Description: Negative denominator
+106. [FAIL] [ (-x)/(-y) -> x/y ] | Result: [-x*1/(-y)] | Expected: [x*1/y] | Time taken: 0.396750ms | Description: Double negative division
+107. [FAIL] [ (-6)/2 -> -3 ] | Result: [-6*1/2] | Expected: [-3] | Time taken: 0.107583ms | Description: Negative constant numerator
+108. [FAIL] [ 6/(-2) -> -3 ] | Result: [6*1/(-2)] | Expected: [-3] | Time taken: 0.020917ms | Description: Negative constant denominator
+109. [FAIL] [ 1/(1/x) -> x ] | Result: [1/1/x] | Expected: [x] | Time taken: 0.020167ms | Description: Reciprocal of reciprocal
+110. [FAIL] [ x*(1/x) -> 1 ] | Result: [x*1/x] | Expected: [1] | Time taken: 0.016084ms | Description: Multiplication by reciprocal
+111. [FAIL] [ (1/x)*x -> 1 ] | Result: [1/x*x] | Expected: [1] | Time taken: 0.024417ms | Description: Reciprocal multiplication
+112. [FAIL] [ x^-1 -> 1/x ] | Result: [1/x^-1] | Expected: [1/x] | Time taken: 0.120542ms | Description: Negative exponent to reciprocal
+113. [FAIL] [ 1/x^-1 -> x ] | Result: [1/1/x^-1] | Expected: [x] | Time taken: 0.050125ms | Description: Reciprocal of negative exponent
+114. [FAIL] [ x^5/x^2 -> x^3 ] | Result: [x^5*1/x^2] | Expected: [x^3] | Time taken: 0.043625ms | Description: Same base exponent subtraction
+115. [FAIL] [ x^2/x^5 -> x^-3 ] | Result: [x^2*1/x^5] | Expected: [1/x^-3] | Time taken: 0.063333ms | Description: Negative resulting exponent
+116. [FAIL] [ x^a/x^b -> x^(a-b) ] | Result: [x^a*1/x^b] | Expected: [x^a-b] | Time taken: 0.099333ms | Description: Symbolic exponent subtraction
+117. [FAIL] [ (x^2*y)/x -> x*y ] | Result: [x^2*y*1/x] | Expected: [x*y] | Time taken: 0.060416ms | Description: Partial factor cancellation
+118. [FAIL] [ (x*y)/x -> y ] | Result: [x*y*1/x] | Expected: [y] | Time taken: 0.035792ms | Description: Numerator factor cancellation
+119. [FAIL] [ (x*y)/(x*z) -> y/z ] | Result: [x*y*1/x*z] | Expected: [y*1/z] | Time taken: 0.056500ms | Description: Multiple factor cancellation
+120. [FAIL] [ (x/y)/z -> x/(y*z) ] | Result: [x*1/y*1/z] | Expected: [x*1/y*z] | Time taken: 0.090041ms | Description: Left associative division
+121. [FAIL] [ x/(y/z) -> x*z/y ] | Result: [x*1/y*1/z] | Expected: [x*z*1/y] | Time taken: 0.048833ms | Description: Right grouped division
+122. [FAIL] [ x/(y*y) -> x/y^2 ] | Result: [x*1/y*y] | Expected: [x*1/y^2] | Time taken: 0.042375ms | Description: Repeated denominator factor
+123. [FAIL] [ (x/y)*(y/z) -> x/z ] | Result: [x*1/y*y*1/z] | Expected: [x*1/z] | Time taken: 0.050625ms | Description: Cross multiplication cancellation
+124. [FAIL] [ 6x/3 -> 2x ] | Result: [6x*1/3] | Expected: [2x] | Time taken: 14.653625ms | Description: Coefficient division
+125. [FAIL] [ 6x/2x -> 3 ] | Result: [6x*1/2x] | Expected: [3] | Time taken: 0.053667ms | Description: Coefficient and variable cancellation
+126. [FAIL] [ 4x^3/2x -> 2x^2 ] | Result: [4*x^3*1/2x] | Expected: [2*x^2] | Time taken: 0.081667ms | Description: Coefficient and degree division
+127. [FAIL] [ 2x^2/4x^5 -> 1/(2x^3) ] | Result: [2*x^2*1/4*x^5] | Expected: [1/2*x^3] | Time taken: 0.092917ms | Description: Negative degree and coefficient propagation
+128. [FAIL] [ x^0 -> 1 ] | Result: [x^0] | Expected: [1] | Time taken: 0.016125ms | Description: Zero exponent
+129. [FAIL] [ x^1 -> x ] | Result: [x^1] | Expected: [x] | Time taken: 0.016208ms | Description: First power identity
+130. [FAIL] [ 1^x -> 1 ] | Result: [1^x] | Expected: [1] | Time taken: 0.024750ms | Description: Base one
+131. [FAIL] [ 0^x -> 0 ] | Result: [0^x] | Expected: [0] | Time taken: 0.012292ms | Description: Base zero
+132. [FAIL] [ 2^0 -> 1 ] | Result: [2^0] | Expected: [1] | Time taken: 0.016542ms | Description: Constant zero exponent
+133. [FAIL] [ 2^1 -> 2 ] | Result: [2^1] | Expected: [2] | Time taken: 0.021000ms | Description: Constant first power
+134. [FAIL] [ 2^3 -> 8 ] | Result: [2^3] | Expected: [8] | Time taken: 0.025125ms | Description: Constant exponentiation
+135. [FAIL] [ x^-1 -> 1/x ] | Result: [1/x^-1] | Expected: [1/x] | Time taken: 0.029583ms | Description: Negative first exponent
+136. [FAIL] [ x^-2 -> 1/x^2 ] | Result: [1/x^-2] | Expected: [1/x^2] | Time taken: 0.071083ms | Description: Negative exponent
+137. [FAIL] [ x^-3 -> 1/x^3 ] | Result: [1/x^-3] | Expected: [1/x^3] | Time taken: 0.070542ms | Description: Negative exponent conversion
+138. [FAIL] [ (x^2)^-1 -> 1/x^2 ] | Result: [1/x^2^-1] | Expected: [1/x^2] | Time taken: 0.076083ms | Description: Negative power of power
+139. [FAIL] [ x^2*x^3 -> x^5 ] | Result: [x^2*x^3] | Expected: [x^5] | Time taken: 0.068333ms | Description: Multiplication of equal bases
+140. [FAIL] [ x^5/x^2 -> x^3 ] | Result: [x^5*1/x^2] | Expected: [x^3] | Time taken: 0.060542ms | Description: Division of equal bases
+141. [FAIL] [ (x^2)^3 -> x^6 ] | Result: [x^2^3] | Expected: [x^6] | Time taken: 0.042625ms | Description: Power of a power
+142. [FAIL] [ (x^a)^b -> x^(a*b) ] | Result: [x^a^b] | Expected: [x^a*b] | Time taken: 0.069542ms | Description: Symbolic power of power
+143. [FAIL] [ x^(a+b) -> x^a*x^b ] | Result: [x^a+b] | Expected: [x^a*x^b] | Time taken: 0.067500ms | Description: Power of sum distribution
+144. [FAIL] [ x^(a-b) -> x^a/x^b ] | Result: [x^a-b] | Expected: [x^a*1/x^b] | Time taken: 0.141417ms | Description: Power of difference distribution
+145. [FAIL] [ (x*y)^2 -> x^2*y^2 ] | Result: [x*y^2] | Expected: [x^2*y^2] | Time taken: 0.204375ms | Description: Power of product
+146. [FAIL] [ (x*y)^3 -> x^3*y^3 ] | Result: [x*y^3] | Expected: [x^3*y^3] | Time taken: 0.078416ms | Description: Cubic power of product
+147. [FAIL] [ (2x)^2 -> 4x^2 ] | Result: [2x^2] | Expected: [4*x^2] | Time taken: 0.096417ms | Description: Coefficient exponentiation
+148. [FAIL] [ (3x)^3 -> 27x^3 ] | Result: [3x^3] | Expected: [27*x^3] | Time taken: 0.058417ms | Description: Coefficient cubic exponentiation
+149. [FAIL] [ (2x*y)^2 -> 4x^2y^2 ] | Result: [2x*y^2] | Expected: [4*x^2*y^2] | Time taken: 0.078042ms | Description: Multiple coefficient and degree propagation
+150. [FAIL] [ (x+1)^2 -> x^2+2x+1 ] | Result: [x+1^2] | Expected: [x^2+2x+1] | Time taken: 0.055959ms | Description: Binomial square
+151. [FAIL] [ (x+2)^2 -> x^2+4x+4 ] | Result: [x+2^2] | Expected: [x^2+4x+4] | Time taken: 0.064458ms | Description: Binomial square with coefficients
+152. [FAIL] [ (x+1)^3 -> x^3+3x^2+3x+1 ] | Result: [x+1^3] | Expected: [x^3+3*x^2+3x+1] | Time taken: 0.140375ms | Description: Binomial cube
+153. [FAIL] [ (x-1)^2 -> x^2-2x+1 ] | Result: [x-1^2] | Expected: [x^2-2x+1] | Time taken: 0.081875ms | Description: Negative binomial square
+154. [FAIL] [ (x-1)^3 -> x^3-3x^2+3x-1 ] | Result: [x-1^3] | Expected: [x^3-3*x^2+3x-1] | Time taken: 0.129625ms | Description: Negative binomial cube
+155. [FAIL] [ ((x+1)^2)^2 -> x^4+4x^3+6x^2+4x+1 ] | Result: [x+1^2^2] | Expected: [x^4+4*x^3+6*x^2+4x+1] | Time taken: 0.195375ms | Description: Nested polynomial powers
+156. [FAIL] [ (x^2+1)^2 -> x^4+2x^2+1 ] | Result: [x^2+1^2] | Expected: [x^4+2*x^2+1] | Time taken: 0.072917ms | Description: Power of polynomial
+157. [FAIL] [ 5*1/5*33^(1/2)*33^(1/3) -> 33^(5/6) ] | Result: [5*1/5*33^1/2*33^1/3] | Expected: [33^5*1/6] | Time taken: 0.170125ms | Description: Rational normalization
+158. [FAIL] [ 10^(1/5)*10^(1/5)*(1/10)^(-1/5)*10^(1/5)*(1/10)^(-1/5) -> 10 ] | Result: [10^1/5*10^1/5*1/10^-1*1/5*10^1/5*1/10^-1*1/5] | Expected: [10] | Time taken: 0.470750ms | Description: Nth root in rational form normalization
+159. [FAIL] [ ln(1) -> 0 ] | Result: [ln(1)] | Expected: [0] | Time taken: 0.015292ms | Description: Natural logarithm of one
+160. [FAIL] [ ln(e) -> 1 ] | Result: [ln(e)] | Expected: [1] | Time taken: 0.025542ms | Description: Natural logarithm of e
+161. [FAIL] [ log(1,2) -> 0 ] | Result: [log(1,2)] | Expected: [0] | Time taken: 0.030959ms | Description: Logarithm of one
+162. [FAIL] [ log(2,2) -> 1 ] | Result: [log(2,2)] | Expected: [1] | Time taken: 0.045333ms | Description: Logarithm of base
+163. [FAIL] [ log(3,3) -> 1 ] | Result: [log(3,3)] | Expected: [1] | Time taken: 0.038500ms | Description: Logarithm of base
+164. [FAIL] [ log(2^x,2) -> x ] | Result: [log(2^x,2)] | Expected: [x] | Time taken: 0.055583ms | Description: Logarithm and exponent inverse
+165. [FAIL] [ log(3^x,3) -> x ] | Result: [log(3^x,3)] | Expected: [x] | Time taken: 0.031500ms | Description: Logarithm and exponent inverse
+166. [FAIL] [ 2^log(x,2) -> x ] | Result: [2^log(x,2)] | Expected: [x] | Time taken: 0.038792ms | Description: Exponent and logarithm inverse
+167. [FAIL] [ 3^log(x,3) -> x ] | Result: [3^log(x,3)] | Expected: [x] | Time taken: 0.036583ms | Description: Exponent and logarithm inverse
+168. [FAIL] [ ln(exp(x)) -> x ] | Result: [ln(e^x)] | Expected: [x] | Time taken: 0.031250ms | Description: Natural logarithm inverse
+169. [FAIL] [ exp(ln(x)) -> x ] | Result: [e^ln(x)] | Expected: [x] | Time taken: 0.023208ms | Description: Natural exponential inverse
+170. [FAIL] [ log(x^2,2) -> 2*log(x,2) ] | Result: [log(x^2,2)] | Expected: [2*log(x,2)] | Time taken: 0.064334ms | Description: Logarithm power rule
+171. [FAIL] [ log(x^3,2) -> 3*log(x,2) ] | Result: [log(x^3,2)] | Expected: [3*log(x,2)] | Time taken: 0.058417ms | Description: Logarithm cubic power rule
+172. [FAIL] [ log(2^x,3) -> x*log(2,3) ] | Result: [log(2^x,3)] | Expected: [x*log(2,3)] | Time taken: 0.091542ms | Description: Symbolic exponent extraction
+173. [FAIL] [ log(3^x,2) -> x*log(3,2) ] | Result: [log(3^x,2)] | Expected: [x*log(3,2)] | Time taken: 0.057875ms | Description: Symbolic exponent extraction
+174. [FAIL] [ log(x^6,x^2) -> 3 ] | Result: [log(x^6,x^2)] | Expected: [3] | Time taken: 0.045541ms | Description: Base shifting logarithm
+175. [FAIL] [ log(x^12,x^4) -> 3 ] | Result: [log(x^12,x^4)] | Expected: [3] | Time taken: 0.089042ms | Description: Base shifting logarithm
+176. [FAIL] [ log(x,x^3) -> 1/3 ] | Result: [log(x,x^3)] | Expected: [1/3] | Time taken: 0.045292ms | Description: Base shifting logarithm
+177. [FAIL] [ ln(x^2) -> 2*ln(x) ] | Result: [ln(x^2)] | Expected: [2*ln(x)] | Time taken: 0.077958ms | Description: Natural logarithm power rule
+178. [FAIL] [ log(x*y,2) -> log(x,2)+log(y,2) ] | Result: [log(x*y,2)] | Expected: [log(x,2)+log(y,2)] | Time taken: 0.059625ms | Description: Logarithm product rule
+179. [FAIL] [ log(x/y,2) -> log(x,2)-log(y,2) ] | Result: [log(x*1/y,2)] | Expected: [log(x,2)-log(y,2)] | Time taken: 0.044959ms | Description: Logarithm quotient rule
+180. [FAIL] [ ln(x*y) -> ln(x)+ln(y) ] | Result: [ln(x*y)] | Expected: [ln(x)+ln(y)] | Time taken: 0.069917ms | Description: Natural logarithm product rule
+181. [FAIL] [ ln(x/y) -> ln(x)-ln(y) ] | Result: [ln(x*1/y)] | Expected: [ln(x)-ln(y)] | Time taken: 0.083291ms | Description: Natural logarithm quotient rule
+182. [FAIL] [ (x+2)^log(5,x+2) -> 5 ] | Result: [x+2^log(5,x+2)] | Expected: [5] | Time taken: 0.062750ms | Description: Nested logarithm and exponent inverse
+183. [FAIL] [ (x+2)^log(5x,x+2) -> 5x ] | Result: [x+2^log(5x,x+2)] | Expected: [5x] | Time taken: 0.074416ms | Description: Nested expression logarithm inverse
+184. [FAIL] [ log((x+1)^2, x+1) -> 2 ] | Result: [log(x+1^2,x+1)] | Expected: [2] | Time taken: 0.071959ms | Description: Nested logarithm simplification
+185. [FAIL] [ sqrt(0) -> 0 ] | Result: [sqrt(0)] | Expected: [0] | Time taken: 0.019250ms | Description: Square root of zero
+186. [FAIL] [ sqrt(1) -> 1 ] | Result: [sqrt(1)] | Expected: [1] | Time taken: 0.016916ms | Description: Square root of one
+187. [FAIL] [ sqrt(4) -> 2 ] | Result: [sqrt(4)] | Expected: [2] | Time taken: 0.022167ms | Description: Square root of perfect square
+188. [FAIL] [ sqrt(9) -> 3 ] | Result: [sqrt(9)] | Expected: [3] | Time taken: 0.027042ms | Description: Square root of perfect square
+189. [FAIL] [ sqrt(16) -> 4 ] | Result: [sqrt(16)] | Expected: [4] | Time taken: 0.058541ms | Description: Square root of perfect square
+190. [FAIL] [ sqrt(25) -> 5 ] | Result: [sqrt(25)] | Expected: [5] | Time taken: 0.030250ms | Description: Square root of perfect square
+191. [FAIL] [ sqrt(x) -> x^(1/2) ] | Result: [sqrt(x)] | Expected: [x^1/2] | Time taken: 0.052666ms | Description: Square root to fractional exponent
+192. [FAIL] [ sqrt(x^2) -> x ] | Result: [sqrt(x^2)] | Expected: [x] | Time taken: 0.031875ms | Description: Square root of squared variable
+193. [FAIL] [ sqrt(x^4) -> x^2 ] | Result: [sqrt(x^4)] | Expected: [x^2] | Time taken: 0.056834ms | Description: Square root of fourth power
+194. [FAIL] [ sqrt(x^6) -> x^3 ] | Result: [sqrt(x^6)] | Expected: [x^3] | Time taken: 0.036000ms | Description: Square root of sixth power
+195. [FAIL] [ sqrt(sqrt(x)) -> x^(1/4) ] | Result: [sqrt(sqrt(x))] | Expected: [x^1/4] | Time taken: 0.056708ms | Description: Nested square roots
+196. [FAIL] [ sqrt(x^2*y^2) -> x*y ] | Result: [sqrt(x^2*y^2)] | Expected: [x*y] | Time taken: 0.054375ms | Description: Square root of product of squares
+197. [FAIL] [ sqrt(x)*sqrt(x) -> x ] | Result: [sqrt(x)*sqrt(x)] | Expected: [x] | Time taken: 0.030042ms | Description: Square root multiplication
+198. [FAIL] [ sqrt(4x^2) -> 2x ] | Result: [sqrt(4*x^2)] | Expected: [2x] | Time taken: 0.051791ms | Description: Coefficient and degree propagation
+199. [FAIL] [ sqrt(9x^4) -> 3x^2 ] | Result: [sqrt(9*x^4)] | Expected: [3*x^2] | Time taken: 0.052125ms | Description: Square root of coefficient and degree
+200. [FAIL] [ sqrt(16x^6) -> 4x^3 ] | Result: [sqrt(16*x^6)] | Expected: [4*x^3] | Time taken: 0.077792ms | Description: Square root of higher degree
+201. [FAIL] [ sqrt(x)^2 -> x ] | Result: [sqrt(x)^2] | Expected: [x] | Time taken: 0.032541ms | Description: Square root squared
+202. [FAIL] [ sqrt(x^2)^2 -> x^2 ] | Result: [sqrt(x^2)^2] | Expected: [x^2] | Time taken: 0.040667ms | Description: Nested square root and power
+203. [FAIL] [ 500*2*e*e*pi/2 -> 500e^2*pi ] | Result: [500*2*e*e*pi*1/2] | Expected: [500*e^2*pi] | Time taken: 0.108708ms | Description: Treat constants as variables and collect coeffecients
+204. [FAIL] [ (x+e)^2 -> x^2 + 2e*x + e^2 ] | Result: [x+e^2] | Expected: [x^2+2e*x+e^2] | Time taken: 0.151125ms | Description: Polynomial expansion with e
+205. [FAIL] [ sqrt(-1)sqrt(-1) -> -1 ] | Result: [sqrt(-1)*sqrt(-1)] | Expected: [-1] | Time taken: 0.252834ms | Description: complex root bypass, infamous i^2 = -1
+206. [FAIL] [ sqrt(-1)sqrt(-1)sqrt(-1)sqrt(-1) -> 1 ] | Result: [sqrt(-1)*sqrt(-1)*sqrt(-1)*sqrt(-1)] | Expected: [1] | Time taken: 0.189333ms | Description: complex root bypass ,i^4 = 1
+207. [FAIL] [ sqrt(-5) -> sqrt(5)*i ] | Result: [sqrt(-5)] | Expected: [sqrt(5)*i] | Time taken: 12.962500ms | Description: Applying definition of i
+208. [FAIL] [ sqrt(-25) -> 5*i ] | Result: [sqrt(-25)] | Expected: [5i] | Time taken: 0.122333ms | Description: Applying definition of i
+209. [FAIL] [ sqrt(-125) -> 5^(3/2)*i ] | Result: [sqrt(-125)] | Expected: [5^3*1/2*i] | Time taken: 0.110083ms | Description: Applying definition of i
+210. [FAIL] [ sqrt(-16) -> 4i ] | Result: [sqrt(-16)] | Expected: [4i] | Time taken: 0.035625ms | Description: Applying definition of i
+211. [FAIL] [ (5i)^3 -> -125i ] | Result: [5i^3] | Expected: [-125*i] | Time taken: 0.053875ms | Description: Applying definition of i
+212. [FAIL] [ (a+b*i)(c+d*i) -> a*c - b*d + a*d*i + b*c*i ] | Result: [a+b*i*c+d*i] | Expected: [a*c-b*d+a*d*i+b*c*i] | Time taken: 0.182167ms | Description: Complex number multiplication definition
+213. [FAIL] [ (a+b*i)(a-b*i) -> a^2 + b^2 ] | Result: [a+b*i*a-b*i] | Expected: [a^2+b^2] | Time taken: 0.157625ms | Description: Multiplying complex number by its conjugate
+214. [FAIL] [ (a+b*i)^2 -> a^2 + 2*a*b*i -b^2 ] | Result: [a+b*i^2] | Expected: [a^2+2a*b*i-b^2] | Time taken: 0.123500ms | Description: squaring a complex number
+215. [FAIL] [ sin(0) -> 0 ] | Result: [sin(0)] | Expected: [0] | Time taken: 0.015917ms | Description: Sine of zero
+216. [FAIL] [ sin(-x) -> -sin(x) ] | Result: [sin(-x)] | Expected: [-sin(x)] | Time taken: 0.040750ms | Description: Sine odd symmetry
+217. [FAIL] [ sin(-(-x)) -> sin(x) ] | Result: [sin(--x)] | Expected: [sin(x)] | Time taken: 0.046208ms | Description: Nested negative argument
+218. [P] [ sin(x) -> sin(x) ] | Result == Expected string | Time taken: 0.035750ms | Description: Sine preservation
+219. [FAIL] [ sin(0) -> 0 ] | Result: [sin(0)] | Expected: [0] | Time taken: 0.022542ms | Description: Constant sine evaluation
+220. [FAIL] [ sin(pi/2) -> 1 ] | Result: [sin(pi*1/2)] | Expected: [1] | Time taken: 0.038958ms | Description: Sine of pi over two
+221. [FAIL] [ sin(pi) -> 0 ] | Result: [sin(pi)] | Expected: [0] | Time taken: 0.022875ms | Description: Sine of pi
+222. [FAIL] [ sin(3*pi/2) -> -1 ] | Result: [sin(3pi*1/2)] | Expected: [-1] | Time taken: 0.049291ms | Description: Sine of three pi over two
+223. [FAIL] [ sin(-cos(x)) -> -sin(cos(x)) ] | Result: [sin(-cos(x))] | Expected: [-sin(cos(x))] | Time taken: 0.065583ms | Description: Negated nested cosine
+224. [FAIL] [ sin(cos(-x)) -> sin(cos(x)) ] | Result: [sin(cos(-x))] | Expected: [sin(cos(x))] | Time taken: 0.117958ms | Description: Nested even function
+225. [FAIL] [ sin(sin(-x)) -> -sin(sin(x)) ] | Result: [sin(sin(-x))] | Expected: [-sin(sin(x))] | Time taken: 0.062250ms | Description: Nested odd functions
+226. [FAIL] [ sin(x)^1 -> sin(x) ] | Result: [sin(x)^1] | Expected: [sin(x)] | Time taken: 0.041750ms | Description: Sine first power
+227. [FAIL] [ sin(x)^0 -> 1 ] | Result: [sin(x)^0] | Expected: [1] | Time taken: 0.025417ms | Description: Sine zero power
+228. [P] [ 2*sin(x) -> 2sin(x) ] | Result: [2*sin(x)] | Time taken: 0.072000ms | Description: Sine coefficient
+229. [FAIL] [ sin(x)*sin(x) -> sin(x)^2 ] | Result: [sin(x)*sin(x)] | Expected: [sin(x)^2] | Time taken: 0.044833ms | Description: Sine self multiplication
+230. [FAIL] [ cos(0) -> 1 ] | Result: [cos(0)] | Expected: [1] | Time taken: 0.023708ms | Description: Cosine of zero
+231. [FAIL] [ cos(-x) -> cos(x) ] | Result: [cos(-x)] | Expected: [cos(x)] | Time taken: 0.016250ms | Description: Cosine even symmetry
+232. [FAIL] [ cos(-(-x)) -> cos(x) ] | Result: [cos(--x)] | Expected: [cos(x)] | Time taken: 0.028166ms | Description: Nested negative argument
+233. [P] [ cos(x) -> cos(x) ] | Result == Expected string | Time taken: 0.012083ms | Description: Cosine preservation
+234. [FAIL] [ cos(0) -> 1 ] | Result: [cos(0)] | Expected: [1] | Time taken: 0.009000ms | Description: Constant cosine evaluation
+235. [FAIL] [ cos(pi/2) -> 0 ] | Result: [cos(pi*1/2)] | Expected: [0] | Time taken: 0.022000ms | Description: Cosine of pi over two
+236. [FAIL] [ cos(pi) -> -1 ] | Result: [cos(pi)] | Expected: [-1] | Time taken: 0.012250ms | Description: Cosine of pi
+237. [FAIL] [ cos(2*pi) -> 1 ] | Result: [cos(2pi)] | Expected: [1] | Time taken: 0.031917ms | Description: Cosine of two pi
+238. [FAIL] [ cos(-sin(x)) -> cos(sin(x)) ] | Result: [cos(-sin(x))] | Expected: [cos(sin(x))] | Time taken: 0.054958ms | Description: Even symmetry of nested sine
+239. [FAIL] [ cos(cos(-x)) -> cos(cos(x)) ] | Result: [cos(cos(-x))] | Expected: [cos(cos(x))] | Time taken: 0.081417ms | Description: Nested even functions
+240. [FAIL] [ cos(sin(-x)) -> cos(sin(x)) ] | Result: [cos(sin(-x))] | Expected: [cos(sin(x))] | Time taken: 0.051542ms | Description: Nested odd function
+241. [FAIL] [ cos(x)^1 -> cos(x) ] | Result: [cos(x)^1] | Expected: [cos(x)] | Time taken: 0.035208ms | Description: Cosine first power
+242. [FAIL] [ cos(x)^0 -> 1 ] | Result: [cos(x)^0] | Expected: [1] | Time taken: 0.029875ms | Description: Cosine zero power
+243. [FAIL] [ cos(x)*cos(x) -> cos(x)^2 ] | Result: [cos(x)*cos(x)] | Expected: [cos(x)^2] | Time taken: 0.039708ms | Description: Cosine self multiplication
+244. [FAIL] [ sin(x)^2 -> 1-cos(x)^2 ] | Result: [sin(x)^2] | Expected: [1-cos(x)^2] | Time taken: 0.055542ms | Description: Basis change
+245. [FAIL] [ 1-sin(x)^2 -> cos(x)^2 ] | Result: [1-sin(x)^2] | Expected: [cos(x)^2] | Time taken: 0.106125ms | Description: Basis change
+246. [FAIL] [ sin(x)^2+cos(x)^2 -> 1 ] | Result: [sin(x)^2+cos(x)^2] | Expected: [1] | Time taken: 0.060417ms | Description: Pythagoras
+247. [FAIL] [ derivative(0,x) -> 0 ] | Result: [derivative(0,x)] | Expected: [0] | Time taken: 0.019125ms | Description: Derivative of zero
+248. [FAIL] [ derivative(1,x) -> 0 ] | Result: [derivative(1,x)] | Expected: [0] | Time taken: 0.058459ms | Description: Derivative of one
+249. [FAIL] [ derivative(5,x) -> 0 ] | Result: [derivative(5,x)] | Expected: [0] | Time taken: 0.026125ms | Description: Derivative of constant
+250. [FAIL] [ derivative(213123,t) -> 0 ] | Result: [derivative(213123,t)] | Expected: [0] | Time taken: 0.035458ms | Description: Derivative of constant
+251. [FAIL] [ derivative(pi,x) -> 0 ] | Result: [derivative(pi,x)] | Expected: [0] | Time taken: 0.037042ms | Description: Derivative of constant symbol
+252. [FAIL] [ derivative(x,x) -> 1 ] | Result: [derivative(x,x)] | Expected: [1] | Time taken: 0.028000ms | Description: Derivative of variable
+253. [P] [ derivative(y,x) -> derivative(y,x) ] | Result == Expected string | Time taken: 0.043708ms | Description: Derivative of independent variable
+254. [P] [ derivative(x,y) -> derivative(x,y) ] | Result == Expected string | Time taken: 0.043125ms | Description: Derivative with respect to another variable
+255. [FAIL] [ derivative(x,x) -> 1 ] | Result: [derivative(x,x)] | Expected: [1] | Time taken: 0.036042ms | Description: Matching differentiation variable
+256. [FAIL] [ derivative(x^2,x) -> 2x ] | Result: [derivative(x^2,x)] | Expected: [2x] | Time taken: 0.097708ms | Description: Power rule
+257. [FAIL] [ derivative(x^3,x) -> 3x^2 ] | Result: [derivative(x^3,x)] | Expected: [3*x^2] | Time taken: 0.043833ms | Description: Cubic power rule
+258. [FAIL] [ derivative(x^4,x) -> 4x^3 ] | Result: [derivative(x^4,x)] | Expected: [4*x^3] | Time taken: 0.050167ms | Description: Fourth power rule
+259. [FAIL] [ derivative(x^10,x) -> 10x^9 ] | Result: [derivative(x^10,x)] | Expected: [10*x^9] | Time taken: 0.039584ms | Description: Higher power rule
+260. [FAIL] [ derivative(x^-1,x) -> -1/x^2 ] | Result: [derivative(1/x^-1,x)] | Expected: [-1*1/x^2] | Time taken: 0.092083ms | Description: Negative power rule
+261. [FAIL] [ derivative(x^-2,x) -> -2/x^3 ] | Result: [derivative(1/x^-2,x)] | Expected: [-2*1/x^3] | Time taken: 0.074167ms | Description: Negative exponent rule
+262. [FAIL] [ derivative(2x,x) -> 2 ] | Result: [derivative(2x,x)] | Expected: [2] | Time taken: 0.029959ms | Description: Coefficient differentiation
+263. [FAIL] [ derivative(5x,x) -> 5 ] | Result: [derivative(5x,x)] | Expected: [5] | Time taken: 0.044667ms | Description: Scalar multiplication rule
+264. [FAIL] [ derivative(3x^2,x) -> 6x ] | Result: [derivative(3*x^2,x)] | Expected: [6x] | Time taken: 0.056333ms | Description: Coefficient power rule
+265. [FAIL] [ derivative(7x^3,x) -> 21x^2 ] | Result: [derivative(7*x^3,x)] | Expected: [21*x^2] | Time taken: 0.086417ms | Description: Higher coefficient power rule
+266. [FAIL] [ derivative(-2x^2,x) -> -4x ] | Result: [derivative(-2*x^2,x)] | Expected: [-4*x] | Time taken: 0.086792ms | Description: Negative coefficient differentiation
+267. [FAIL] [ derivative(x+y,x) -> 1+derivative(y,x) ] | Result: [derivative(x+y,x)] | Expected: [1+derivative(y,x)] | Time taken: 0.047292ms | Description: Sum rule
+268. [FAIL] [ derivative(x^2+y^2,x) -> 2x+2y*derivative(y,x) ] | Result: [derivative(x^2+y^2,x)] | Expected: [2x+2y*derivative(y,x)] | Time taken: 0.117000ms | Description: Sum of powers
+269. [FAIL] [ derivative(x^2+3x+7,x) -> 2x+3 ] | Result: [derivative(x^2+3x+7,x)] | Expected: [2x+3] | Time taken: 0.122375ms | Description: Polynomial differentiation
+270. [FAIL] [ derivative(x^4+3x^2+7,x) -> 4x^3+6x ] | Result: [derivative(x^4+3*x^2+7,x)] | Expected: [4*x^3+6x] | Time taken: 0.145542ms | Description: Polynomial sum differentiation
+271. [FAIL] [ derivative(5x+2y+3z,x) -> 5+2derivative(y,x)+3derivative(z,x) ] | Result: [derivative(5x+2y+3z,x)] | Expected: [5+2*derivative(y,x)+3*derivative(z,x)] | Time taken: 0.154209ms | Description: N-ary sum differentiation
+272. [FAIL] [ derivative(x-y,x) -> 1-derivative(y,x) ] | Result: [derivative(x-y,x)] | Expected: [1-derivative(y,x)] | Time taken: 0.086166ms | Description: Difference rule
+273. [FAIL] [ derivative(x^2-y^2,x) -> 2x-2y*derivative(y,x) ] | Result: [derivative(x^2-y^2,x)] | Expected: [2x-2y*derivative(y,x)] | Time taken: 0.124292ms | Description: Difference of powers
+274. [FAIL] [ derivative(5x-3,x) -> 5 ] | Result: [derivative(5x-3,x)] | Expected: [5] | Time taken: 0.072500ms | Description: Constant subtraction
+275. [FAIL] [ derivative(x^3-2x^2+x,x) -> 3x^2-4x+1 ] | Result: [derivative(x^3-2*x^2+x,x)] | Expected: [3*x^2-4x+1] | Time taken: 0.145125ms | Description: Polynomial difference differentiation
+276. [FAIL] [ derivative(-x,x) -> -1 ] | Result: [derivative(-x,x)] | Expected: [-1] | Time taken: 0.031375ms | Description: Negation differentiation
+277. [FAIL] [ derivative(-x^2,x) -> -2x ] | Result: [derivative(-x^2,x)] | Expected: [-2*x] | Time taken: 0.093500ms | Description: Negative power differentiation
+278. [FAIL] [ derivative(-(x+y),x) -> -1-derivative(y,x) ] | Result: [derivative(-x+y,x)] | Expected: [-1-derivative(y,x)] | Time taken: 0.074666ms | Description: Negated sum differentiation
+279. [FAIL] [ derivative(-5x^3,x) -> -15x^2 ] | Result: [derivative(-5*x^3,x)] | Expected: [-15*x^2] | Time taken: 0.095709ms | Description: Negative coefficient power rule
+280. [FAIL] [ derivative(x*y,x) -> x*derivative(y,x)+y ] | Result: [derivative(x*y,x)] | Expected: [x*derivative(y,x)+y] | Time taken: 0.059583ms | Description: Product rule
+281. [FAIL] [ derivative(x*y,z) -> x*derivative(y,z)+y*derivative(x,z) ] | Result: [derivative(x*y,z)] | Expected: [x*derivative(y,z)+y*derivative(x,z)] | Time taken: 0.092583ms | Description: Implicit product rule
+282. [FAIL] [ derivative(x*x,x) -> 2x ] | Result: [derivative(x*x,x)] | Expected: [2x] | Time taken: 0.038709ms | Description: Self product rule
+283. [FAIL] [ derivative(x*x^2,x) -> 3x^2 ] | Result: [derivative(x*x^2,x)] | Expected: [3*x^2] | Time taken: 0.062291ms | Description: Product of powers
+284. [FAIL] [ derivative(2*x,x) -> 2 ] | Result: [derivative(2x,x)] | Expected: [2] | Time taken: 0.067166ms | Description: Constant product rule
+285. [FAIL] [ derivative(5*x^2,x) -> 10x ] | Result: [derivative(5*x^2,x)] | Expected: [10x] | Time taken: 10.170209ms | Description: Constant coefficient product rule
+286. [FAIL] [ derivative(3*x*y,x) -> 3x*derivative(y,x)+3y ] | Result: [derivative(3x*y,x)] | Expected: [3x*derivative(y,x)+3y] | Time taken: 0.130250ms | Description: Coefficient product rule
+287. [FAIL] [ derivative(x*y*z,x) -> x*y*derivative(z,x)+x*z*derivative(y,x)+y*z ] | Result: [derivative(x*y*z,x)] | Expected: [x*y*derivative(z,x)+x*z*derivative(y,x)+y*z] | Time taken: 0.197959ms | Description: Three factor product rule
+288. [FAIL] [ derivative(x*y*z,t) -> x*y*derivative(z,t)+x*z*derivative(y,t)+y*z*derivative(x,t) ] | Result: [derivative(x*y*z,t)] | Expected: [x*y*derivative(z,t)+x*z*derivative(y,t)+y*z*derivative(x,t)] | Time taken: 0.248083ms | Description: Three variable implicit product rule
+289. [FAIL] [ derivative((x+1)*(x+2),x) -> 2x+3 ] | Result: [derivative(x+1*x+2,x)] | Expected: [2x+3] | Time taken: 0.114209ms | Description: Product rule with binomials
+290. [FAIL] [ derivative(x*(x^2+1),x) -> 3x^2+1 ] | Result: [derivative(x*x^2+1,x)] | Expected: [3*x^2+1] | Time taken: 0.187291ms | Description: Product rule with polynomial
+291. [FAIL] [ derivative((x^2+1)*(x^2-1),x) -> 4x^3 ] | Result: [derivative(x^2+1*x^2-1,x)] | Expected: [4*x^3] | Time taken: 0.102459ms | Description: Product rule with two polynomials
+292. [FAIL] [ derivative(x/y,x) -> (y-x*derivative(y,x))/y^2 ] | Result: [derivative(x*1/y,x)] | Expected: [y-x*derivative(y,x)*1/y^2] | Time taken: 0.110250ms | Description: Quotient rule
+293. [FAIL] [ derivative(x/y,z) -> (y*derivative(x,z)-x*derivative(y,z))/y^2 ] | Result: [derivative(x*1/y,z)] | Expected: [y*derivative(x,z)-x*derivative(y,z)*1/y^2] | Time taken: 0.166541ms | Description: Implicit quotient rule
+294. [FAIL] [ derivative(x/2,x) -> 1/2 ] | Result: [derivative(x*1/2,x)] | Expected: [1/2] | Time taken: 0.052167ms | Description: Constant denominator
+295. [FAIL] [ derivative(x^2/2,x) -> x ] | Result: [derivative(x^2*1/2,x)] | Expected: [x] | Time taken: 0.057083ms | Description: Polynomial divided by constant
+296. [FAIL] [ derivative(5x/3,x) -> 5/3 ] | Result: [derivative(5x*1/3,x)] | Expected: [5*1/3] | Time taken: 0.198667ms | Description: Coefficient divided by constant
+297. [FAIL] [ derivative(1/x,x) -> -1/x^2 ] | Result: [derivative(1/x,x)] | Expected: [-1*1/x^2] | Time taken: 0.050542ms | Description: Reciprocal rule
+298. [FAIL] [ derivative(1/x^2,x) -> -2/x^3 ] | Result: [derivative(1/x^2,x)] | Expected: [-2*1/x^3] | Time taken: 0.081125ms | Description: Reciprocal power rule
+299. [FAIL] [ derivative(1/(x+1),x) -> -1/(x+1)^2 ] | Result: [derivative(1/x+1,x)] | Expected: [-1*1/x+1^2] | Time taken: 0.080250ms | Description: Reciprocal of sum
+300. [FAIL] [ derivative(1/(x^2+1),x) -> -2x/(x^2+1)^2 ] | Result: [derivative(1/x^2+1,x)] | Expected: [-2*x*1/x^2+1^2] | Time taken: 0.119000ms | Description: Reciprocal of polynomial
+301. [FAIL] [ derivative(x/(x+1),x) -> (x+1)^-1 - x*(x+1)^-2 ] | Result: [derivative(x*1/x+1,x)] | Expected: [1/x+1^-1-x*1/x+1^-2] | Time taken: 0.152667ms | Description: Quotient derivative
+302. [FAIL] [ derivative((x+1)/(x-1),x) -> (x-1)^-1 - (x+1)*(x-1)^-2 ] | Result: [derivative(x+1*1/x-1,x)] | Expected: [1/x-1^-1-x+1*1/x-1^-2] | Time taken: 0.420708ms | Description: Quotient of linear polynomials
+303. [FAIL] [ derivative(x^2,x) -> 2x ] | Result: [derivative(x^2,x)] | Expected: [2x] | Time taken: 0.048250ms | Description: Power rule
+304. [FAIL] [ derivative(x^3,x) -> 3x^2 ] | Result: [derivative(x^3,x)] | Expected: [3*x^2] | Time taken: 0.045958ms | Description: Cubic power rule
+305. [FAIL] [ derivative(x^5,x) -> 5x^4 ] | Result: [derivative(x^5,x)] | Expected: [5*x^4] | Time taken: 0.058292ms | Description: Higher power rule
+306. [FAIL] [ derivative(x^0,x) -> 0 ] | Result: [derivative(x^0,x)] | Expected: [0] | Time taken: 0.068792ms | Description: Zero exponent differentiation
+307. [FAIL] [ derivative(x^1,x) -> 1 ] | Result: [derivative(x^1,x)] | Expected: [1] | Time taken: 0.076916ms | Description: First exponent differentiation
+308. [FAIL] [ derivative(x^-1,x) -> -1/x^2 ] | Result: [derivative(1/x^-1,x)] | Expected: [-1*1/x^2] | Time taken: 0.102334ms | Description: Negative exponent differentiation
+309. [FAIL] [ derivative(x^-3,x) -> -3/x^4 ] | Result: [derivative(1/x^-3,x)] | Expected: [-3*1/x^4] | Time taken: 0.065416ms | Description: Negative cubic exponent differentiation
+310. [FAIL] [ derivative(x^(1/2),x) -> 1/(2*sqrt(x)) ] | Result: [derivative(x^1/2,x)] | Expected: [1/2*sqrt(x)] | Time taken: 0.118041ms | Description: Fractional exponent differentiation
+311. [FAIL] [ derivative(x^(1/3),x) -> 1/3*x^(-2/3) ] | Result: [derivative(x^1/3,x)] | Expected: [1/3*x^-2*1/3] | Time taken: 0.140167ms | Description: Fractional exponent differentiation
+312. [FAIL] [ derivative(2x^3,x) -> 6x^2 ] | Result: [derivative(2*x^3,x)] | Expected: [6*x^2] | Time taken: 0.078625ms | Description: Coefficient power differentiation
+313. [FAIL] [ derivative(5x^5,x) -> 25x^4 ] | Result: [derivative(5*x^5,x)] | Expected: [25*x^4] | Time taken: 0.066667ms | Description: Higher coefficient power differentiation
+314. [FAIL] [ derivative(2^x,x) -> 2^x*ln(2) ] | Result: [derivative(2^x,x)] | Expected: [2^x*ln(2)] | Time taken: 0.133708ms | Description: Constant base variable exponent
+315. [FAIL] [ derivative(x^x,x) -> x^x*(ln(x)+1) ] | Result: [derivative(x^x,x)] | Expected: [x^x*ln(x)+1] | Time taken: 0.172625ms | Description: Variable base and exponent
+316. [FAIL] [ derivative(x^y,x) -> y*x^(y-1)+x^y*ln(x)*derivative(y,x) ] | Result: [derivative(x^y,x)] | Expected: [y*x^y-1+x^y*ln(x)*derivative(y,x)] | Time taken: 0.173792ms | Description: Variable base constant exponent implicit differentiation
+317. [FAIL] [ derivative(x^y,z) -> y*x^(y-1)*derivative(x,z)+x^y*ln(x)*derivative(y,z) ] | Result: [derivative(x^y,z)] | Expected: [y*x^y-1*derivative(x,z)+x^y*ln(x)*derivative(y,z)] | Time taken: 0.140000ms | Description: General power rule
+318. [FAIL] [ derivative(x^x,x) -> x*x^(x-1)+x^x*ln(x) ] | Result: [derivative(x^x,x)] | Expected: [x*x^x-1+x^x*ln(x)] | Time taken: 0.125583ms | Description: General power rule expansion
+319. [FAIL] [ derivative(ln(x),x) -> 1/x ] | Result: [derivative(ln(x),x)] | Expected: [1/x] | Time taken: 0.094625ms | Description: Natural logarithm derivative
+320. [FAIL] [ derivative(ln(x^2),x) -> 2/x ] | Result: [derivative(ln(x^2),x)] | Expected: [2*1/x] | Time taken: 0.070666ms | Description: Natural logarithm of power
+321. [FAIL] [ derivative(ln(5x),x) -> 1/x ] | Result: [derivative(ln(5x),x)] | Expected: [1/x] | Time taken: 0.070875ms | Description: Natural logarithm of coefficient product
+322. [FAIL] [ derivative(ln(x+1),x) -> 1/(x+1) ] | Result: [derivative(ln(x+1),x)] | Expected: [1/x+1] | Time taken: 0.102041ms | Description: Natural logarithm chain rule
+323. [FAIL] [ derivative(ln(x^2+1),x) -> 2x/(x^2+1) ] | Result: [derivative(ln(x^2+1),x)] | Expected: [2x*1/x^2+1] | Time taken: 0.139958ms | Description: Natural logarithm of polynomial
+324. [FAIL] [ derivative(log(x,2),x) -> 1/(x*ln(2)) ] | Result: [derivative(log(x,2),x)] | Expected: [1/x*ln(2)] | Time taken: 0.083500ms | Description: Logarithm derivative
+325. [FAIL] [ derivative(log(x,10),x) -> 1/(x*ln(10)) ] | Result: [derivative(log(x),x)] | Expected: [1/x*ln(10)] | Time taken: 0.107041ms | Description: Common logarithm derivative
+326. [FAIL] [ derivative(log(x,a),x) -> (a*ln(a)-x*ln(x)*derivative(a,x))/(a*x*(ln(a))^2) ] | Result: [derivative(log(x,a),x)] | Expected: [a*ln(a)-x*ln(x)*derivative(a,x)*1/a*x*ln(a)^2] | Time taken: 0.211458ms | Description: Symbolic base logarithm derivative using implicit differentiation and produce rule
+327. [FAIL] [ p_derivative(log(x,a),x) -> 1/x(ln(a)) ] | Result: [p_derivative(log(x,a),x)] | Expected: [1/x*ln(a)] | Time taken: 0.102375ms | Description: Symbolic base logarithm partial derivative (treat a as a constant) producing the textbook derivative
+328. [FAIL] [ derivative(log(x^2,2),x) -> 2/(x*ln(2)) ] | Result: [derivative(log(x^2,2),x)] | Expected: [2*1/x*ln(2)] | Time taken: 0.093250ms | Description: Logarithm of power differentiation
+329. [FAIL] [ derivative(log(x+1,2),x) -> 1/(x+1)*1/ln(2) ] | Result: [derivative(log(x+1,2),x)] | Expected: [1/x+1*1/ln(2)] | Time taken: 0.269833ms | Description: Logarithm chain rule
+330. [FAIL] [ derivative(sqrt(x),x) -> 1/(2*sqrt(x)) ] | Result: [derivative(sqrt(x),x)] | Expected: [1/2*sqrt(x)] | Time taken: 0.088875ms | Description: Square root derivative
+331. [FAIL] [ derivative(sqrt(x^2),x) -> x/sqrt(x^2) ] | Result: [derivative(sqrt(x^2),x)] | Expected: [x*1/sqrt(x^2)] | Time taken: 1.461750ms | Description: Square root chain rule
+332. [FAIL] [ derivative(sqrt(x^3),x) -> 3x^2/(2*sqrt(x^3)) ] | Result: [derivative(sqrt(x^3),x)] | Expected: [3*x^2*1/2*sqrt(x^3)] | Time taken: 0.177833ms | Description: Square root of power
+333. [FAIL] [ derivative(sqrt(x+1),x) -> 1/(2*sqrt(x+1)) ] | Result: [derivative(sqrt(x+1),x)] | Expected: [1/2*sqrt(x+1)] | Time taken: 0.101625ms | Description: Square root of sum
+334. [FAIL] [ derivative(sqrt(2x),x) -> 1/sqrt(2x) ] | Result: [derivative(sqrt(2x),x)] | Expected: [1/sqrt(2x)] | Time taken: 0.101667ms | Description: Square root coefficient chain rule
+335. [FAIL] [ derivative(sqrt(x^2+1),x) -> x/sqrt(x^2+1) ] | Result: [derivative(sqrt(x^2+1),x)] | Expected: [x*1/sqrt(x^2+1)] | Time taken: 0.108417ms | Description: Square root of polynomial
+336. [FAIL] [ derivative(sqrt(x^4+1),x) -> 2x^3/sqrt(x^4+1) ] | Result: [derivative(sqrt(x^4+1),x)] | Expected: [2*x^3*1/sqrt(x^4+1)] | Time taken: 10.218709ms | Description: Higher degree square root
+337. [FAIL] [ derivative(sin(x),x) -> cos(x) ] | Result: [derivative(sin(x),x)] | Expected: [cos(x)] | Time taken: 0.038584ms | Description: Sine derivative
+338. [FAIL] [ derivative(sin(2x),x) -> 2cos(2x) ] | Result: [derivative(sin(2x),x)] | Expected: [2*cos(2x)] | Time taken: 0.084125ms | Description: Sine chain rule
+339. [FAIL] [ derivative(sin(x^2),x) -> 2x*cos(x^2) ] | Result: [derivative(sin(x^2),x)] | Expected: [2x*cos(x^2)] | Time taken: 0.110333ms | Description: Sine of power
+340. [FAIL] [ derivative(sin(x^3),x) -> 3x^2*cos(x^3) ] | Result: [derivative(sin(x^3),x)] | Expected: [3*x^2*cos(x^3)] | Time taken: 0.081042ms | Description: Sine of cubic
+341. [FAIL] [ derivative(sin(x+1),x) -> cos(x+1) ] | Result: [derivative(sin(x+1),x)] | Expected: [cos(x+1)] | Time taken: 0.078583ms | Description: Sine of sum
+342. [FAIL] [ derivative(sin(-x),x) -> -cos(x) ] | Result: [derivative(sin(-x),x)] | Expected: [-cos(x)] | Time taken: 0.075791ms | Description: Sine negative argument differentiation
+343. [FAIL] [ derivative(cos(x),x) -> -sin(x) ] | Result: [derivative(cos(x),x)] | Expected: [-sin(x)] | Time taken: 0.072125ms | Description: Cosine derivative
+344. [FAIL] [ derivative(cos(2x),x) -> -2sin(2x) ] | Result: [derivative(cos(2x),x)] | Expected: [-2*sin(2x)] | Time taken: 0.128917ms | Description: Cosine chain rule
+345. [FAIL] [ derivative(cos(x^2),x) -> -2x*sin(x^2) ] | Result: [derivative(cos(x^2),x)] | Expected: [-2*x*sin(x^2)] | Time taken: 0.165375ms | Description: Cosine of power
+346. [FAIL] [ derivative(cos(x^3),x) -> -3x^2*sin(x^3) ] | Result: [derivative(cos(x^3),x)] | Expected: [-3*x^2*sin(x^3)] | Time taken: 0.240750ms | Description: Cosine of cubic
+347. [FAIL] [ derivative(cos(x+1),x) -> -sin(x+1) ] | Result: [derivative(cos(x+1),x)] | Expected: [-sin(x+1)] | Time taken: 0.074750ms | Description: Cosine of sum
+348. [FAIL] [ derivative(cos(-x),x) -> -sin(x) ] | Result: [derivative(cos(-x),x)] | Expected: [-sin(x)] | Time taken: 0.052750ms | Description: Cosine negative argument differentiation
+349. [FAIL] [ derivative(sin(cos(x)),x) -> -sin(x)*cos(cos(x)) ] | Result: [derivative(sin(cos(x)),x)] | Expected: [-sin(x)*cos(cos(x))] | Time taken: 0.086583ms | Description: Nested sine and cosine
+350. [FAIL] [ derivative(cos(sin(x)),x) -> -cos(x)*sin(sin(x)) ] | Result: [derivative(cos(sin(x)),x)] | Expected: [-cos(x)*sin(sin(x))] | Time taken: 0.060459ms | Description: Nested cosine and sine
+351. [FAIL] [ derivative(sin(sin(x)),x) -> cos(x)*cos(sin(x)) ] | Result: [derivative(sin(sin(x)),x)] | Expected: [cos(x)*cos(sin(x))] | Time taken: 0.104250ms | Description: Nested sine
+352. [FAIL] [ derivative(cos(cos(x)),x) -> sin(x)*sin(cos(x)) ] | Result: [derivative(cos(cos(x)),x)] | Expected: [sin(x)*sin(cos(x))] | Time taken: 0.072292ms | Description: Nested cosine
+353. [FAIL] [ derivative(sin(x^2),x) -> 2x*cos(x^2) ] | Result: [derivative(sin(x^2),x)] | Expected: [2x*cos(x^2)] | Time taken: 0.082125ms | Description: Polynomial sine chain rule
+354. [FAIL] [ derivative(cos(x^2),x) -> -2x*sin(x^2) ] | Result: [derivative(cos(x^2),x)] | Expected: [-2*x*sin(x^2)] | Time taken: 0.113667ms | Description: Polynomial cosine chain rule
+355. [FAIL] [ derivative(sin(x^3+2x),x) -> (3x^2+2)*cos(x^3+2x) ] | Result: [derivative(sin(x^3+2x),x)] | Expected: [3*x^2+2*cos(x^3+2x)] | Time taken: 0.231792ms | Description: Complex sine chain rule
+356. [FAIL] [ derivative(cos(x^3+2x),x) -> -(3x^2+2)*sin(x^3+2x) ] | Result: [derivative(cos(x^3+2x),x)] | Expected: [-3*x^2+2*sin(x^3+2x)] | Time taken: 0.172791ms | Description: Complex cosine chain rule
+357. [FAIL] [ derivative(sin(cos(x^2)),x) -> -2x*sin(x^2)*cos(cos(x^2)) ] | Result: [derivative(sin(cos(x^2)),x)] | Expected: [-2*x*sin(x^2)*cos(cos(x^2))] | Time taken: 0.167292ms | Description: Three-level chain rule
+358. [FAIL] [ derivative(cos(sin(x^2)),x) -> -2x*cos(x^2)*sin(sin(x^2)) ] | Result: [derivative(cos(sin(x^2)),x)] | Expected: [-2*x*cos(x^2)*sin(sin(x^2))] | Time taken: 0.221125ms | Description: Three-level chain rule
+359. [FAIL] [ derivative(sin(cos(sin(x))),x) -> -cos(x)*cos(cos(sin(x)))*sin(sin(x)) ] | Result: [derivative(sin(cos(sin(x))),x)] | Expected: [-cos(x)*cos(cos(sin(x)))*sin(sin(x))] | Time taken: 0.175834ms | Description: Deeply nested chain rule
+360. [FAIL] [ derivative(ln(x^2+1),x) -> 2x/(x^2+1) ] | Result: [derivative(ln(x^2+1),x)] | Expected: [2x*1/x^2+1] | Time taken: 0.108500ms | Description: Logarithm chain rule
+361. [FAIL] [ derivative(sin(ln(x)),x) -> cos(ln(x))/x ] | Result: [derivative(sin(ln(x)),x)] | Expected: [cos(ln(x))*1/x] | Time taken: 0.062250ms | Description: Logarithm inside sine
+362. [FAIL] [ derivative(cos(ln(x)),x) -> -sin(ln(x))/x ] | Result: [derivative(cos(ln(x)),x)] | Expected: [-sin(ln(x))*1/x] | Time taken: 0.073625ms | Description: Logarithm inside cosine
+363. [FAIL] [ derivative(ln(sin(x)),x) -> cos(x)/sin(x) ] | Result: [derivative(ln(sin(x)),x)] | Expected: [cos(x)*1/sin(x)] | Time taken: 0.118083ms | Description: Sine inside logarithm
+364. [FAIL] [ derivative(derivative(x^2,x),x) -> 2 ] | Result: [derivative(derivative(x^2,x),x)] | Expected: [2] | Time taken: 0.061708ms | Description: Second derivative of quadratic
+365. [FAIL] [ derivative(derivative(x^3,x),x) -> 6x ] | Result: [derivative(derivative(x^3,x),x)] | Expected: [6x] | Time taken: 0.052625ms | Description: Second derivative of cubic
+366. [FAIL] [ derivative(derivative(x^4,x),x) -> 12x^2 ] | Result: [derivative(derivative(x^4,x),x)] | Expected: [12*x^2] | Time taken: 0.145375ms | Description: Second derivative of quartic
+367. [FAIL] [ derivative(derivative(sin(x),x),x) -> -sin(x) ] | Result: [derivative(derivative(sin(x),x),x)] | Expected: [-sin(x)] | Time taken: 0.059833ms | Description: Second derivative of sine
+368. [FAIL] [ derivative(derivative(cos(x),x),x) -> -cos(x) ] | Result: [derivative(derivative(cos(x),x),x)] | Expected: [-cos(x)] | Time taken: 0.071583ms | Description: Second derivative of cosine
+369. [FAIL] [ derivative(derivative(derivative(x^3,x),x),x) -> 6 ] | Result: [derivative(derivative(derivative(x^3,x),x),x)] | Expected: [6] | Time taken: 0.079083ms | Description: Third derivative of cubic
+370. [FAIL] [ derivative(derivative(derivative(x^4,x),x),x) -> 24x ] | Result: [derivative(derivative(derivative(x^4,x),x),x)] | Expected: [24x] | Time taken: 0.110917ms | Description: Third derivative of quartic
+371. [FAIL] [ derivative(derivative(derivative(sin(x),x),x),x) -> -cos(x) ] | Result: [derivative(derivative(derivative(sin(x),x),x),x)] | Expected: [-cos(x)] | Time taken: 0.109834ms | Description: Third derivative of sine
+372. [FAIL] [ derivative(derivative(5,x),x) -> 0 ] | Result: [derivative(derivative(5,x),x)] | Expected: [0] | Time taken: 0.050583ms | Description: Second derivative of constant
+373. [FAIL] [ derivative(derivative(x,x),x) -> 0 ] | Result: [derivative(derivative(x,x),x)] | Expected: [0] | Time taken: 0.036042ms | Description: Second derivative of linear variable
+374. [FAIL] [ (x+1)*(x+2)+x -> x^2+4x+2 ] | Result: [x+1*x+2+x] | Expected: [x^2+4x+2] | Time taken: 0.149791ms | Description: Polynomial expansion and addition
+375. [FAIL] [ 2*(x+1)+3*(x+2) -> 5x+8 ] | Result: [2*x+1+3*x+2] | Expected: [5x+8] | Time taken: 0.104625ms | Description: Multiple scalar distributions
+376. [FAIL] [ (x+y)*(x+y) -> x^2+2x*y+y^2 ] | Result: [x+y*x+y] | Expected: [x^2+2x*y+y^2] | Time taken: 0.105166ms | Description: Repeated binomial expansion
+377. [FAIL] [ (2x*3y)/(6x) -> y ] | Result: [2x*3y*1/6x] | Expected: [y] | Time taken: 0.062709ms | Description: Coefficient and factor cancellation
+378. [FAIL] [ (x^2*y^3)/(x*y) -> x*y^2 ] | Result: [x^2*y^3*1/x*y] | Expected: [x*y^2] | Time taken: 0.063166ms | Description: Multiple exponent cancellation
+379. [FAIL] [ (2x^3)/(4x) -> x^2/2 ] | Result: [2*x^3*1/4x] | Expected: [x^2*1/2] | Time taken: 0.075250ms | Description: Coefficient and degree division
+380. [FAIL] [ (-x)^2 -> x^2 ] | Result: [(-x)^2] | Expected: [x^2] | Time taken: 0.044875ms | Description: Even power of negative expression
+381. [FAIL] [ (-x)^3 -> -x^3 ] | Result: [(-x)^3] | Expected: [-x^3] | Time taken: 0.051625ms | Description: Odd power of negative expression
+382. [FAIL] [ (-2x)^2 -> 4x^2 ] | Result: [(-2*x)^2] | Expected: [4*x^2] | Time taken: 11.062792ms | Description: Negative coefficient squared
+383. [FAIL] [ (-2x)^3 -> -8x^3 ] | Result: [(-2*x)^3] | Expected: [-8*x^3] | Time taken: 0.084959ms | Description: Negative coefficient cubed
+384. [FAIL] [ log(x^2,2) -> 2*log(x,2) ] | Result: [log(x^2,2)] | Expected: [2*log(x,2)] | Time taken: 0.148959ms | Description: Power and logarithm interaction
+385. [FAIL] [ 2^log(x,2) -> x ] | Result: [2^log(x,2)] | Expected: [x] | Time taken: 0.050125ms | Description: Exponent and logarithm cancellation
+386. [FAIL] [ (x+1)^log(3,x+1) -> 3 ] | Result: [x+1^log(3,x+1)] | Expected: [3] | Time taken: 0.062875ms | Description: Nested power and logarithm cancellation
+387. [FAIL] [ sin(-x)+cos(-x) -> -sin(x)+cos(x) ] | Result: [sin(-x)+cos(-x)] | Expected: [-sin(x)+cos(x)] | Time taken: 0.095125ms | Description: Trigonometric parity and addition
+388. [FAIL] [ 2sin(-x)+3cos(-x) -> -2sin(x)+3cos(x) ] | Result: [2*sin(-x)+3*cos(-x)] | Expected: [-2*sin(x)+3*cos(x)] | Time taken: 0.226834ms | Description: Trigonometric parity with coefficients
+389. [FAIL] [ sin(x)*cos(x)+sin(x)*cos(x) -> 2sin(x)cos(x) ] | Result: [sin(x)*cos(x)+sin(x)*cos(x)] | Expected: [2*sin(x)*cos(x)] | Time taken: 0.154750ms | Description: Trigonometric like term collection
+390. [FAIL] [ derivative((x+1)^2,x) -> 2x+2 ] | Result: [derivative(x+1^2,x)] | Expected: [2x+2] | Time taken: 0.127750ms | Description: Derivative and binomial expansion
+391. [FAIL] [ derivative((x+1)^3,x) -> 3x^2+6x+3 ] | Result: [derivative(x+1^3,x)] | Expected: [3*x^2+6x+3] | Time taken: 0.085625ms | Description: Derivative and cubic expansion
+392. [FAIL] [ derivative((x+1)*(x+2),x) -> 2x+3 ] | Result: [derivative(x+1*x+2,x)] | Expected: [2x+3] | Time taken: 0.070000ms | Description: Derivative and polynomial multiplication
+393. [FAIL] [ derivative(2*(x^2+3x+1),x) -> 4x+6 ] | Result: [derivative(2*x^2+3x+1,x)] | Expected: [4x+6] | Time taken: 0.129250ms | Description: Derivative and scalar distribution
+394. [FAIL] [ derivative(sin(x^2+1),x) -> 2x*cos(x^2+1) ] | Result: [derivative(sin(x^2+1),x)] | Expected: [2x*cos(x^2+1)] | Time taken: 0.105083ms | Description: Derivative and nested addition
+395. [FAIL] [ derivative((x^2+1)^2,x) -> 4x*(x^2+1) ] | Result: [derivative(x^2+1^2,x)] | Expected: [4x*x^2+1] | Time taken: 0.092792ms | Description: Derivative and general chain rule
+396. [FAIL] [ derivative((x^2+1)/x,x) -> 1-1/x^2 ] | Result: [derivative(x^2+1*1/x,x)] | Expected: [1-1/x^2] | Time taken: 0.077417ms | Description: Derivative and quotient simplification
+397. [FAIL] [ derivative(ln(x^2),x) -> 2/x ] | Result: [derivative(ln(x^2),x)] | Expected: [2*1/x] | Time taken: 0.048041ms | Description: Derivative and logarithm simplification
+398. [FAIL] [ derivative(ln(x^2+1),x) -> 2x/(x^2+1) ] | Result: [derivative(ln(x^2+1),x)] | Expected: [2x*1/x^2+1] | Time taken: 0.144417ms | Description: Derivative and polynomial logarithm
+399. [FAIL] [ derivative(sin(2x+1),x) -> 2cos(2x+1) ] | Result: [derivative(sin(2x+1),x)] | Expected: [2*cos(2x+1)] | Time taken: 0.146083ms | Description: Derivative and linear chain rule
+400. [FAIL] [ derivative(cos(3x^2),x) -> -6x*sin(3x^2) ] | Result: [derivative(cos(3*x^2),x)] | Expected: [-6*x*sin(3*x^2)] | Time taken: 0.164833ms | Description: Derivative and nonlinear chain rule
+401. [FAIL] [ derivative(sin(x)*cos(x),x) -> cos(x)^2-sin(x)^2 ] | Result: [derivative(sin(x)*cos(x),x)] | Expected: [cos(x)^2-sin(x)^2] | Time taken: 0.115208ms | Description: Derivative of trigonometric product
+402. [FAIL] [ (x^2 - x^2) + 3x^2(x^0 + 4) - 15x^2 -> 0 ] | Result: [x^2-x^2+3*x^2*x^0+4-15*x^2] | Expected: [0] | Time taken: 0.163458ms | Description: Legacy test case 1
+403. [FAIL] [ 1 / 2x / 3x^2 / (1 / 4x) -> 2/(3x^2) ] | Result: [1/2x*1/3*x^2*1/1/4x] | Expected: [2*1/3*x^2] | Time taken: 0.190750ms | Description: Legacy test case 2
+404. [FAIL] [ (2x^2)^3^2 - 512x^18 -> 0 ] | Result: [2*x^2^3^2-512*x^18] | Expected: [0] | Time taken: 0.104250ms | Description: Legacy test case 3
+405. [FAIL] [ sin(x) / cos(x) -x ^ 0 * sin(x) / cos(x) -> 0 ] | Result: [sin(x)*1/cos(x)-x^0*sin(x)*1/cos(x)] | Expected: [0] | Time taken: 0.103791ms | Description: Legacy test case 4
+406. [FAIL] [ x - -2x^2 - (3x^2 - -x) -> -x^2 ] | Result: [x--2*x^2-3*x^2--x] | Expected: [-x^2] | Time taken: 0.100208ms | Description: Legacy test case 5
+407. [FAIL] [ x+(x+(x+(x+(x+(x+(x+(x+(x+(x+(x+(x+(x+(x+(x+(x+(x+x)))))))))))))))) -> 18x ] | Result: [x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x+x] | Expected: [18x] | Time taken: 0.385834ms | Description: Deeply nested right-associative flattening stress test
+408. [FAIL] [ -(-(-(-(-(-(-(-(-(-(-(-(-(-(x)))))))))))))) -> x ] | Result: [--------------x] | Expected: [x] | Time taken: 0.292709ms | Description: Extreme deep unary negation traversal
+409. [FAIL] [ (-1)^(2/6) -> (-1)^(1/3) ] | Result: [(-1)^2*1/6] | Expected: [(-1)^1/3] | Time taken: 0.115833ms | Description: Rational exponent reduction with negative base boundary
+410. [FAIL] [ derivative((x / y) / (y / x), x) -> 2x*y^-2 + -2x^2*y^-3*derivative(y,x) ] | Result: [derivative(x*1/y*1/y*1/x,x)] | Expected: [2x*1/y^-2-2*x^2*1/y^-3*derivative(y,x)] | Time taken: 0.351208ms | Description: Cyclic rational expansion termination test
+
+'Cannonize Test {Kind: Number}' success: 14 / 410 (3%)
+
+	Performance Analytics
+Average: 0.232257 ms | Median: 0.066125 ms | P95: 0.226834 ms | P99: 10.1702 ms | Maximum: 14.6536 ms
+
+	Execution Distribution
+Under 1 ms: 402 (98.0488%) | Within expected maximum (5 ms): 405 (98.7805%) | Above expected maximum: 5 (1.21951%)
+
+	Failing tests:
+1. [FAIL] [ x+0 -> x ] | Result: [x+0] | Expected: [x] | Time taken: 0.434041ms | Description: Right additive identity
+2. [FAIL] [ 0+x -> x ] | Result: [0+x] | Expected: [x] | Time taken: 0.014250ms | Description: Left additive identity
+3. [FAIL] [ x+(-x) -> 0 ] | Result: [x-x] | Expected: [0] | Time taken: 0.041291ms | Description: Additive inverse
+4. [FAIL] [ (-x)+x -> 0 ] | Result: [-x+x] | Expected: [0] | Time taken: 0.028042ms | Description: Additive inverse
+5. [FAIL] [ 2+3 -> 5 ] | Result: [2+3] | Expected: [5] | Time taken: 0.018750ms | Description: Constant addition
+6. [FAIL] [ 2+3+4 -> 9 ] | Result: [2+3+4] | Expected: [9] | Time taken: 0.026916ms | Description: N-ary constant addition
+7. [FAIL] [ x+2+3 -> x+5 ] | Result: [x+2+3] | Expected: [x+5] | Time taken: 0.027209ms | Description: Constant collection
+8. [FAIL] [ 2x+3x -> 5x ] | Result: [2x+3x] | Expected: [5x] | Time taken: 0.057583ms | Description: Like term collection
+9. [FAIL] [ 2x+3x+5x -> 10x ] | Result: [2x+3x+5x] | Expected: [10x] | Time taken: 0.082083ms | Description: Multiple like terms
+10. [FAIL] [ x+x -> 2x ] | Result: [x+x] | Expected: [2x] | Time taken: 0.033583ms | Description: Variable addition
+11. [FAIL] [ x+x+x -> 3x ] | Result: [x+x+x] | Expected: [3x] | Time taken: 0.071833ms | Description: N-ary variable addition
+13. [FAIL] [ y+x -> x+y ] | Result: [y+x] | Expected: [x+y] | Time taken: 0.037542ms | Description: Addition commutativity
+15. [FAIL] [ x+(y+z) -> x+y+z ] | Result == Expected string | Expected: [x+y+z] | Time taken: 0.064833ms | Description: Addition flattening
+16. [FAIL] [ 2x+3y+4x -> 6x+3y ] | Result: [2x+3y+4x] | Expected: [6x+3y] | Time taken: 0.085000ms | Description: Multiple variable collection
+17. [FAIL] [ a+b+a+b -> 2a+2b ] | Result: [a+b+a+b] | Expected: [2a+2b] | Time taken: 0.064416ms | Description: Multiple like term collection
+18. [FAIL] [ 3x+2y+5x+7y -> 8x+9y ] | Result: [3x+2y+5x+7y] | Expected: [8x+9y] | Time taken: 0.178166ms | Description: Multiple variable collection
+19. [FAIL] [ 0x+5y -> 5y ] | Result: [0x+5y] | Expected: [5y] | Time taken: 0.073667ms | Description: Zero coefficient elimination
+20. [FAIL] [ -x+x+y -> y ] | Result: [-x+x+y] | Expected: [y] | Time taken: 0.033167ms | Description: Inverse cancellation
+21. [FAIL] [ (-2x)+5x -> 3x ] | Result: [-2*x+5x] | Expected: [3x] | Time taken: 0.072459ms | Description: Negative coefficient addition
+22. [FAIL] [ 2(x)+3(x) -> 5x ] | Result: [2x+3x] | Expected: [5x] | Time taken: 0.064917ms | Description: Parenthesized like terms
+
+1. [FAIL] [ not F -> T ] | Result: [not F] | Expected: [T] | Time taken: 0.020166ms | Description: Not's Definition
+2. [FAIL] [ not(F) -> T ] | Result: [not F] | Expected: [T] | Time taken: 0.016000ms | Description: Not's Definition
+3. [FAIL] [ not T -> F ] | Result: [not T] | Expected: [F] | Time taken: 0.006542ms | Description: Not's Definition
+4. [FAIL] [ T and T -> T ] | Result: [T and T] | Expected: [T] | Time taken: 0.020125ms | Description: And Definition
+5. [FAIL] [ T and T and T and T and T -> T ] | Result: [T and T and T and T and T] | Expected: [T] | Time taken: 0.073708ms | Description: And Definition
+6. [FAIL] [ F and T -> F ] | Result: [F and T] | Expected: [F] | Time taken: 0.034792ms | Description: And Definition
+7. [FAIL] [ T and F -> F ] | Result: [T and F] | Expected: [F] | Time taken: 0.008333ms | Description: And Definition
+8. [FAIL] [ F and T and T and T and T -> F ] | Result: [F and T and T and T and T] | Expected: [F] | Time taken: 0.082000ms | Description: And Definition
+9. [FAIL] [ p and F -> F ] | Result: [p and F] | Expected: [F] | Time taken: 0.025375ms | Description: And Definition
+10. [FAIL] [ p and T -> p ] | Result: [p and T] | Expected: [p] | Time taken: 0.010833ms | Description: Redundant information
+11. [FAIL] [ T or T -> T ] | Result: [T or T] | Expected: [T] | Time taken: 0.048083ms | Description: Or Definition
+12. [FAIL] [ T or F -> T ] | Result: [T or F] | Expected: [T] | Time taken: 0.087500ms | Description: Or Definition
+13. [FAIL] [ T or F or F or T or F -> T ] | Result: [T or F or F or T or F] | Expected: [T] | Time taken: 0.140209ms | Description: Or Definition
+14. [FAIL] [ T or F or F or F or F -> T ] | Result: [T or F or F or F or F] | Expected: [T] | Time taken: 0.035417ms | Description: Or Definition
+15. [FAIL] [ F or (F or (F or F)) or F -> F ] | Result: [F or F or F or F or F] | Expected: [F] | Time taken: 0.106583ms | Description: Or Definition
+16. [FAIL] [ (F or F or F) or F or F -> F ] | Result: [F or F or F or F or F] | Expected: [F] | Time taken: 0.079416ms | Description: Or Definition
+17. [FAIL] [ p or T -> T ] | Result: [p or T] | Expected: [T] | Time taken: 0.031375ms | Description: Or Definition
+18. [FAIL] [ p or F -> p ] | Result: [p or F] | Expected: [p] | Time taken: 0.034208ms | Description: Redundant information
+19. [FAIL] [ T and not F -> T ] | Result: [T and not F] | Expected: [T] | Time taken: 0.033875ms | Description: Tautology
+20. [FAIL] [ not(T and F) -> T ] | Result: [not(T and F)] | Expected: [T] | Time taken: 0.025083ms | Description: Tautology
+21. [FAIL] [ not(p and F) -> T ] | Result: [not(p and F)] | Expected: [T] | Time taken: 0.051500ms | Description: Tautology
+22. [FAIL] [ not(T or F) -> F ] | Result: [not(T or F)] | Expected: [F] | Time taken: 0.032375ms | Description: Contradiction
+23. [FAIL] [ not(p or q) -> not p and not q ] | Result: [not(p or q)] | Expected: [not p and not q] | Time taken: 0.031250ms | Description: De Morgan's laws
+24. [FAIL] [ not(p and q) -> not p or not q ] | Result: [not(p and q)] | Expected: [not p or not q] | Time taken: 0.047959ms | Description: De Morgan's laws
+25. [FAIL] [ p and not p -> F ] | Result: [p and not p] | Expected: [F] | Time taken: 0.016958ms | Description: Contradiction
+26. [FAIL] [ p and q and s and (y and not p and (z and p)) -> F ] | Result: [p and q and s and y and not p and z and p] | Expected: [F] | Time taken: 0.166958ms | Description: Contradiction
+27. [FAIL] [ p or not p -> T ] | Result: [p or not p] | Expected: [T] | Time taken: 0.019250ms | Description: Tautology
+28. [FAIL] [ p or p -> p ] | Result: [p or p] | Expected: [p] | Time taken: 0.021292ms | Description: redundant
+29. [FAIL] [ p or p or p or p or p -> p ] | Result: [p or p or p or p or p] | Expected: [p] | Time taken: 0.055959ms | Description: redundant
+30. [FAIL] [ p and p -> p ] | Result: [p and p] | Expected: [p] | Time taken: 0.018000ms | Description: redundant
+31. [FAIL] [ p and p and p and p and p -> p ] | Result: [p and p and p and p and p] | Expected: [p] | Time taken: 0.059708ms | Description: redundant
+32. [FAIL] [ x or (x and y) -> x ] | Result: [x or x and y] | Expected: [x] | Time taken: 1.215417ms | Description: narrowing condition
+33. [FAIL] [ (a and not b and d) or (e and d and not b and a) -> a and not b and d ] | Result: [a and not b and d or e and d and not b and a] | Expected: [a and not b and d] | Time taken: 0.174500ms | Description: narrowing condition
+34. [FAIL] [ (((a and not b) or (not a and b)) and (c or not c) and (d or (d and e))) or (not (a or b) and (not c or (c and d)) and (e or not d) and (c or d)) or ((a and b and c) or (a and b and not c and d) or (a and b and not c and not d)) or ((c and not d and e) and not (c and not d and e)) -> (a and b) or (a and d) or (b and d) or (d and e) ] | Result: [a and not b or not a and b and c or not c and d or d and e or not(a or b) and not c or c and d and e or not d and c or d or a and b and c or a and b and not c and d or a and b and not c and not d or c and not d and e and not(c and not d and e)] | Expected: [a and b or a and d or b and d or d and e] | Time taken: 10.829458ms | Description: DNF stress test
+35. [FAIL] [ not(not p) -> p ] | Result: [not(not p)] | Expected: [p] | Time taken: 0.022250ms | Description: Double negation
+36. [FAIL] [ not(not(not p)) -> not p ] | Result: [not(not(not p))] | Expected: [not p] | Time taken: 0.033000ms | Description: Triple negation
+37. [FAIL] [ not(not(p and not q)) -> p and not q ] | Result: [not(not(p and not q))] | Expected: [p and not q] | Time taken: 0.071542ms | Description: Nested negation with literal
+38. [FAIL] [ not(not(p or q) or not(p or not q)) -> p ] | Result: [not(not(p or q) or not(p or not q))] | Expected: [p] | Time taken: 0.093792ms | Description: Deep De Morgan collapse
+39. [FAIL] [ not(not(a and (b or not c)) or (not a and b and c)) -> (a and b) or (a and not c) ] | Result: [not(not(a and b or not c) or not a and b and c)] | Expected: [a and b or a and not c] | Time taken: 0.127625ms | Description: Mixed De Morgan and absorption
+40. [FAIL] [ p or (not p and q) -> p or q ] | Result: [p or not p and q] | Expected: [p or q] | Time taken: 0.041041ms | Description: Complementary absorption
+41. [FAIL] [ not p or (p and q) -> not p or q ] | Result: [not p or p and q] | Expected: [not p or q] | Time taken: 0.052042ms | Description: Negated complementary absorption
+42. [FAIL] [ p and (not p or q) -> p and q ] | Result: [p and not p or q] | Expected: [p and q] | Time taken: 0.061417ms | Description: Dual complementary absorption
+43. [FAIL] [ not p and (p or q) -> not p and q ] | Result: [not p and p or q] | Expected: [not p and q] | Time taken: 0.049291ms | Description: Negated dual complementary absorption
+44. [FAIL] [ (a or b) and (a or not b) -> a ] | Result: [a or b and a or not b] | Expected: [a] | Time taken: 0.070834ms | Description: CNF adjacency
+45. [FAIL] [ (a and b) or (a and not b) -> a ] | Result: [a and b or a and not b] | Expected: [a] | Time taken: 0.055334ms | Description: DNF adjacency
+46. [P] [ (a and b) or (not a and c) or (b and c) -> (a and b) or (not a and c) or (b and c) ] | Result: [a and b or not a and c or b and c] | Time taken: 0.176125ms | Description: Blake canonical form (all prime implicants)
+47. [FAIL] [ (a or b) and (not a or c) and (b or c) -> (a and c) or (not a and b) or (b and c) ] | Result: [a or b and not a or c and b or c] | Expected: [a and c or not a and b or b and c] | Time taken: 0.395792ms | Description: Dual consensus to Blake canonical form
+48. [FAIL] [ not((p and q) or (not p and r) or (q and r)) -> (p and not q) or (not p and not r) or (not q and not r) ] | Result: [not(p and q or not p and r or q and r)] | Expected: [p and not q or not p and not r or not q and not r] | Time taken: 0.198500ms | Description: Negated consensus to Blake canonical form
+49. [FAIL] [ ((a and not b) or (not a and b)) and ((a and not b) or (not a and b)) -> (a and not b) or (not a and b) ] | Result: [a and not b or not a and b and a and not b or not a and b] | Expected: [a and not b or not a and b] | Time taken: 0.234209ms | Description: XOR idempotence
+50. [FAIL] [ ((p and q) or (not p and not q)) and ((p and not q) or (not p and q)) -> F ] | Result: [p and q or not p and not q and p and not q or not p and q] | Expected: [F] | Time taken: 0.168666ms | Description: XNOR and XOR contradiction
+51. [FAIL] [ ((p and q) or (not p and not q)) or ((p and not q) or (not p and q)) -> T ] | Result: [p and q or not p and not q or p and not q or not p and q] | Expected: [T] | Time taken: 0.154917ms | Description: XNOR or XOR tautology
+52. [FAIL] [ (((a and not b) or (not a and b)) and not c) or (not((a and not b) or (not a and b)) and c) -> (a and not b and not c) or (not a and b and not c) or (a and b and c) or (not a and not b and c) ] | Result: [a and not b or not a and b and not c or not(a and not b or not a and b) and c] | Expected: [a and not b and not c or not a and b and not c or a and b and c or not a and not b and c] | Time taken: 0.298083ms | Description: 3-variable desugared XOR parity
+53. [FAIL] [ ((a and not b) or (not a and b)) and ((b and not c) or (not b and c)) and ((a and not c) or (not a and c)) -> F ] | Result: [a and not b or not a and b and b and not c or not b and c and a and not c or not a and c] | Expected: [F] | Time taken: 0.193459ms | Description: Cyclic XOR contradiction (pigeonhole)
+54. [FAIL] [ (a or b or c) and (a or b or not c) and (a or not b or c) and (a or not b or not c) -> a ] | Result: [a or b or c and a or b or not c and a or not b or c and a or not b or not c] | Expected: [a] | Time taken: 0.196125ms | Description: 4-clause CNF cube collapse
+55. [FAIL] [ (a and b) or (a and c) or (b and c) or (a and not b and not c) or (not a and b and not c) or (not a and not b and c) -> a or b or c ] | Result: [a and b or a and c or b and c or a and not b and not c or not a and b and not c or not a and not b and c] | Expected: [a or b or c] | Time taken: 0.236250ms | Description: Majority plus one-hot minterms
+56. [FAIL] [ ((a or not b) and (b or not c) and (c or not a)) -> (a and b and c) or (not a and not b and not c) ] | Result: [a or not b and b or not c and c or not a] | Expected: [a and b and c or not a and not b and not c] | Time taken: 0.159042ms | Description: Cyclic implication equivalence
+57. [FAIL] [ not((a or b) and (not a or c)) or ((b and c) or (not b and not c)) -> (a and b) or (a and not c) or (not a and not b) or (not a and c) or (b and c) or (not b and not c) ] | Result: [not(a or b and not a or c) or b and c or not b and not c] | Expected: [a and b or a and not c or not a and not b or not a and c or b and c or not b and not c] | Time taken: 0.358542ms | Description: 6-prime-implicant Blake canonical mix
+58. [FAIL] [ (((p and q) or (not p and r)) and (not q or s)) or (not(p or r) and (q or s)) or (p and not q and not s) -> (not p and s) or (q and s) or (p and not q and not s) or (not p and q and not r) or (not p and not q and r) or (not q and r and not s) ] | Result: [p and q or not p and r and not q or s or not(p or r) and q or s or p and not q and not s] | Expected: [not p and s or q and s or p and not q and not s or not p and q and not r or not p and not q and r or not q and r and not s] | Time taken: 0.616250ms | Description: 4-variable Blake canonical stress test
+
+'Cannonize Test {Kind: Bool}' success: 1 / 58 (1%)
+
+	Performance Analytics
+Average: 0.305592 ms | Median: 0.0578335 ms | P95: 0.61625 ms | P99: 10.8295 ms | Maximum: 10.8295 ms
+
+	Execution Distribution
+Under 1 ms: 56 (96.5517%) | Within expected maximum (5 ms): 57 (98.2759%) | Above expected maximum: 1 (1.72414%)
+
+	Failing tests:
+1. [FAIL] [ not F -> T ] | Result: [not F] | Expected: [T] | Time taken: 0.020166ms | Description: Not's Definition
+2. [FAIL] [ not(F) -> T ] | Result: [not F] | Expected: [T] | Time taken: 0.016000ms | Description: Not's Definition
+3. [FAIL] [ not T -> F ] | Result: [not T] | Expected: [F] | Time taken: 0.006542ms | Description: Not's Definition
+4. [FAIL] [ T and T -> T ] | Result: [T and T] | Expected: [T] | Time taken: 0.020125ms | Description: And Definition
+5. [FAIL] [ T and T and T and T and T -> T ] | Result: [T and T and T and T and T] | Expected: [T] | Time taken: 0.073708ms | Description: And Definition
+6. [FAIL] [ F and T -> F ] | Result: [F and T] | Expected: [F] | Time taken: 0.034792ms | Description: And Definition
+7. [FAIL] [ T and F -> F ] | Result: [T and F] | Expected: [F] | Time taken: 0.008333ms | Description: And Definition
+8. [FAIL] [ F and T and T and T and T -> F ] | Result: [F and T and T and T and T] | Expected: [F] | Time taken: 0.082000ms | Description: And Definition
+9. [FAIL] [ p and F -> F ] | Result: [p and F] | Expected: [F] | Time taken: 0.025375ms | Description: And Definition
+10. [FAIL] [ p and T -> p ] | Result: [p and T] | Expected: [p] | Time taken: 0.010833ms | Description: Redundant information
+11. [FAIL] [ T or T -> T ] | Result: [T or T] | Expected: [T] | Time taken: 0.048083ms | Description: Or Definition
+12. [FAIL] [ T or F -> T ] | Result: [T or F] | Expected: [T] | Time taken: 0.087500ms | Description: Or Definition
+13. [FAIL] [ T or F or F or T or F -> T ] | Result: [T or F or F or T or F] | Expected: [T] | Time taken: 0.140209ms | Description: Or Definition
+14. [FAIL] [ T or F or F or F or F -> T ] | Result: [T or F or F or F or F] | Expected: [T] | Time taken: 0.035417ms | Description: Or Definition
+15. [FAIL] [ F or (F or (F or F)) or F -> F ] | Result: [F or F or F or F or F] | Expected: [F] | Time taken: 0.106583ms | Description: Or Definition
+16. [FAIL] [ (F or F or F) or F or F -> F ] | Result: [F or F or F or F or F] | Expected: [F] | Time taken: 0.079416ms | Description: Or Definition
+17. [FAIL] [ p or T -> T ] | Result: [p or T] | Expected: [T] | Time taken: 0.031375ms | Description: Or Definition
+18. [FAIL] [ p or F -> p ] | Result: [p or F] | Expected: [p] | Time taken: 0.034208ms | Description: Redundant information
+19. [FAIL] [ T and not F -> T ] | Result: [T and not F] | Expected: [T] | Time taken: 0.033875ms | Description: Tautology
+20. [FAIL] [ not(T and F) -> T ] | Result: [not(T and F)] | Expected: [T] | Time taken: 0.025083ms | Description: Tautology
+
+1. [FAIL] [ x^2 + x^3 -> -x^2 - x^3 ] | Result: [x^2+x^3] | Expected: [Expected an operator at the root!] | Time taken: 0.087083ms | Description: Inverse with respect to addition of expression
+2. [FAIL] [ 5*x*y -> 1/5 * 1/x * 1/y ] | Result: [5x*y] | Expected: [Expected an operator at the root!] | Time taken: 0.128292ms | Description: Inverse with respect to multiplication of expression
+3. [FAIL] [ x^2 + x^3 -> -x^2 - x^3 ] | Result: [x^2+x^3] | Expected: [Expected an operator at the root!] | Time taken: 12.449375ms | Description: Inverse with respect to addition of expression
+4. [FAIL] [ x^2 - x^3 -> -x^2 + x^3 ] | Result: [x^2-x^3] | Expected: [Expected an operator at the root!] | Time taken: 0.060250ms | Description: Inverse with respect to subtraction of expression
+5. [FAIL] [ 3*x^2 + 2*x + 5 -> -3*x^2 - 2*x - 5 ] | Result: [3*x^2+2x+5] | Expected: [Expected an operator at the root!] | Time taken: 0.199375ms | Description: Inverse with respect to addition of multi-term polynomial
+6. [FAIL] [ sin(x) + cos(y) -> -sin(x) - cos(y) ] | Result: [sin(x)+cos(y)] | Expected: [Expected an operator at the root!] | Time taken: 0.084209ms | Description: Inverse with respect to addition of transcendental terms
+7. [FAIL] [ x / y -> y / x ] | Result: [x*1/y] | Expected: [Expected an operator at the root!] | Time taken: 0.068042ms | Description: Inverse with respect to division
+8. [FAIL] [ -4 * z -> -1/4 * 1/z ] | Result: [-4*z] | Expected: [Expected an operator at the root!] | Time taken: 0.096291ms | Description: Inverse with respect to multiplication with negative coefficient
+9. [FAIL] [ a / b / c -> b * c / a ] | Result: [a*1/b*1/c] | Expected: [Expected an operator at the root!] | Time taken: 0.044041ms | Description: Inverse with respect to chained division
+10. [FAIL] [ (x + 2) * (y - 3) -> 1/(x + 2) * 1/(y - 3) ] | Result: [x+2*y-3] | Expected: [Expected an operator at the root!] | Time taken: 0.107916ms | Description: Inverse with respect to multiplication of grouped terms
+11. [FAIL] [ (x + y) / (z + 1) -> (z + 1) / (x + y) ] | Result: [x+y*1/z+1] | Expected: [Expected an operator at the root!] | Time taken: 0.082916ms | Description: Inverse of grouped rational expression
+12. [FAIL] [ 3 * (x^2 + x) -> 1/3 * 1/(x^2 + x) ] | Result: [3*x^2+x] | Expected: [Expected an operator at the root!] | Time taken: 0.100417ms | Description: Inverse of constant multiplied by polynomial group
+13. [FAIL] [ (x + 1)^2 * y -> (x + 1)^-2 * 1/y ] | Result: [x+1^2*y] | Expected: [Expected an operator at the root!] | Time taken: 0.123792ms | Description: Inverse of multiplication involving power groups
+14. [FAIL] [ (a * b) + (c * d) -> -(a * b) - (c * d) ] | Result: [a*b+c*d] | Expected: [Expected an operator at the root!] | Time taken: 0.108541ms | Description: Inverse of addition of products
+15. [FAIL] [ (-2 * x * y) + z -> (2 * x * y) - z ] | Result: [-2*x*y+z] | Expected: [Expected an operator at the root!] | Time taken: 0.111583ms | Description: Inverse of addition with a negative product term
+16. [FAIL] [ (a / b) - (c / d) -> -(a / b) + (c / d) ] | Result: [a*1/b-c*1/d] | Expected: [Expected an operator at the root!] | Time taken: 0.221166ms | Description: Inverse of subtraction of fractions
+17. [FAIL] [ ln(x) + exp(y) -> -ln(x) - exp(y) ] | Result: [ln(x)+e^y] | Expected: [Expected an operator at the root!] | Time taken: 0.097791ms | Description: Inverse of addition with functional children
+18. [FAIL] [ (a / b) - (c / d) -> -(a / b) + (c / d) ] | Result: [a*1/b-c*1/d] | Expected: [Expected an operator at the root!] | Time taken: 0.113792ms | Description: Inverse of subtraction of fractional terms
+19. [FAIL] [ (-5 * a * b) + (c * d) -> (5 * a * b) - (c * d) ] | Result: [-5*a*b+c*d] | Expected: [Expected an operator at the root!] | Time taken: 0.099125ms | Description: Inverse of addition with a negative leading term
+20. [FAIL] [ (x + y) / (z + 1) -> (z + 1) / (x + y) ] | Result: [x+y*1/z+1] | Expected: [Expected an operator at the root!] | Time taken: 0.079459ms | Description: Inverse of division with grouped polynomial terms
+21. [FAIL] [ 3 * (x^2 + x) -> 1/3 * 1/(x^2 + x) ] | Result: [3*x^2+x] | Expected: [Expected an operator at the root!] | Time taken: 0.128542ms | Description: Inverse of multiplication with an internal addition cluster
+22. [FAIL] [ (x + 1)^2 * y -> (x + 1)^-2 * 1/y ] | Result: [x+1^2*y] | Expected: [Expected an operator at the root!] | Time taken: 0.112375ms | Description: Inverse of multiplication with an exponential group child
+23. [FAIL] [ x ^ y -> NULL ] | Result: [x^y] | Expected: [Expected an operator at the root!] | Time taken: 0.012125ms | Description: Exponentiation lacks a two-sided identity element
+24. [FAIL] [ x ^ (i / 2) -> NULL ] | Result: [x^i*1/2] | Expected: [Expected an operator at the root!] | Time taken: 0.053791ms | Description: Complex fractional power safely rejects inversion
+
+'Inverse Test' success: 0 / 24 (0%)
+
+	Performance Analytics
+Average: 0.615429 ms | Median: 0.099771 ms | P95: 0.221166 ms | P99: 12.4494 ms | Maximum: 12.4494 ms
+
+	Execution Distribution
+Under 1 ms: 23 (95.8333%) | Within expected maximum (5 ms): 23 (95.8333%) | Above expected maximum: 1 (4.16667%)
+
+	Failing tests:
+1. [FAIL] [ x^2 + x^3 -> -x^2 - x^3 ] | Result: [x^2+x^3] | Expected: [Expected an operator at the root!] | Time taken: 0.087083ms | Description: Inverse with respect to addition of expression
+2. [FAIL] [ 5*x*y -> 1/5 * 1/x * 1/y ] | Result: [5x*y] | Expected: [Expected an operator at the root!] | Time taken: 0.128292ms | Description: Inverse with respect to multiplication of expression
+3. [FAIL] [ x^2 + x^3 -> -x^2 - x^3 ] | Result: [x^2+x^3] | Expected: [Expected an operator at the root!] | Time taken: 12.449375ms | Description: Inverse with respect to addition of expression
+4. [FAIL] [ x^2 - x^3 -> -x^2 + x^3 ] | Result: [x^2-x^3] | Expected: [Expected an operator at the root!] | Time taken: 0.060250ms | Description: Inverse with respect to subtraction of expression
+5. [FAIL] [ 3*x^2 + 2*x + 5 -> -3*x^2 - 2*x - 5 ] | Result: [3*x^2+2x+5] | Expected: [Expected an operator at the root!] | Time taken: 0.199375ms | Description: Inverse with respect to addition of multi-term polynomial
+6. [FAIL] [ sin(x) + cos(y) -> -sin(x) - cos(y) ] | Result: [sin(x)+cos(y)] | Expected: [Expected an operator at the root!] | Time taken: 0.084209ms | Description: Inverse with respect to addition of transcendental terms
+7. [FAIL] [ x / y -> y / x ] | Result: [x*1/y] | Expected: [Expected an operator at the root!] | Time taken: 0.068042ms | Description: Inverse with respect to division
+8. [FAIL] [ -4 * z -> -1/4 * 1/z ] | Result: [-4*z] | Expected: [Expected an operator at the root!] | Time taken: 0.096291ms | Description: Inverse with respect to multiplication with negative coefficient
+9. [FAIL] [ a / b / c -> b * c / a ] | Result: [a*1/b*1/c] | Expected: [Expected an operator at the root!] | Time taken: 0.044041ms | Description: Inverse with respect to chained division
+10. [FAIL] [ (x + 2) * (y - 3) -> 1/(x + 2) * 1/(y - 3) ] | Result: [x+2*y-3] | Expected: [Expected an operator at the root!] | Time taken: 0.107916ms | Description: Inverse with respect to multiplication of grouped terms
+11. [FAIL] [ (x + y) / (z + 1) -> (z + 1) / (x + y) ] | Result: [x+y*1/z+1] | Expected: [Expected an operator at the root!] | Time taken: 0.082916ms | Description: Inverse of grouped rational expression
+12. [FAIL] [ 3 * (x^2 + x) -> 1/3 * 1/(x^2 + x) ] | Result: [3*x^2+x] | Expected: [Expected an operator at the root!] | Time taken: 0.100417ms | Description: Inverse of constant multiplied by polynomial group
+13. [FAIL] [ (x + 1)^2 * y -> (x + 1)^-2 * 1/y ] | Result: [x+1^2*y] | Expected: [Expected an operator at the root!] | Time taken: 0.123792ms | Description: Inverse of multiplication involving power groups
+14. [FAIL] [ (a * b) + (c * d) -> -(a * b) - (c * d) ] | Result: [a*b+c*d] | Expected: [Expected an operator at the root!] | Time taken: 0.108541ms | Description: Inverse of addition of products
+15. [FAIL] [ (-2 * x * y) + z -> (2 * x * y) - z ] | Result: [-2*x*y+z] | Expected: [Expected an operator at the root!] | Time taken: 0.111583ms | Description: Inverse of addition with a negative product term
+16. [FAIL] [ (a / b) - (c / d) -> -(a / b) + (c / d) ] | Result: [a*1/b-c*1/d] | Expected: [Expected an operator at the root!] | Time taken: 0.221166ms | Description: Inverse of subtraction of fractions
+17. [FAIL] [ ln(x) + exp(y) -> -ln(x) - exp(y) ] | Result: [ln(x)+e^y] | Expected: [Expected an operator at the root!] | Time taken: 0.097791ms | Description: Inverse of addition with functional children
+18. [FAIL] [ (a / b) - (c / d) -> -(a / b) + (c / d) ] | Result: [a*1/b-c*1/d] | Expected: [Expected an operator at the root!] | Time taken: 0.113792ms | Description: Inverse of subtraction of fractional terms
+19. [FAIL] [ (-5 * a * b) + (c * d) -> (5 * a * b) - (c * d) ] | Result: [-5*a*b+c*d] | Expected: [Expected an operator at the root!] | Time taken: 0.099125ms | Description: Inverse of addition with a negative leading term
+20. [FAIL] [ (x + y) / (z + 1) -> (z + 1) / (x + y) ] | Result: [x+y*1/z+1] | Expected: [Expected an operator at the root!] | Time taken: 0.079459ms | Description: Inverse of division with grouped polynomial terms
+
+1. [FAIL] [ x y + x z -> x(y+z) ] | Result: [x*y+x*z] | Expected: [x*y+z] | Time taken: 0.118625ms | Description: basic variable extraction from two terms
+2. [FAIL] [ a b c - a b d -> a b (c - d) ] | Result: [a*b*c-a*b*d] | Expected: [a*b*c-d] | Time taken: 0.157916ms | Description: variable extraction leaving a difference
+3. [FAIL] [ x^2 + x -> x*(x + 1) ] | Result: [x^2+x] | Expected: [x*x+1] | Time taken: 0.094834ms | Description: extracting a variable from an implicit power of 1
+4. [FAIL] [ y^5 - y^3 -> y^3*(y-1)*(y+1) ] | Result: [y^5-y^3] | Expected: [y^3*y-1*y+1] | Time taken: 0.143459ms | Description: extracting a lower explicit power leaving a polynomial
+5. [FAIL] [ 6x + 9y -> 3(2x + 3y) ] | Result: [6x+9y] | Expected: [3*2x+3y] | Time taken: 0.088625ms | Description: integer coefficient extraction
+6. [FAIL] [ 4x y - 2x -> 2x(2y - 1) ] | Result: [4x*y-2x] | Expected: [2x*2y-1] | Time taken: 0.139292ms | Description: variable and integer coefficient extraction
+7. [FAIL] [ (1/2)x + (1/4)y -> (1/4)(2x+y) ] | Result: [1/2*x+1/4*y] | Expected: [1/4*2x+y] | Time taken: 0.149334ms | Description: Rational fraction extraction clearing internal denominators
+8. [FAIL] [ (3/2)x^2 + 6x -> (3/2)x(x + 4) ] | Result: [3*1/2*x^2+6x] | Expected: [3*1/2*x*x+4] | Time taken: 0.153125ms | Description: Mixed rational coefficient and variable power extraction
+9. [FAIL] [ (x + 1)^2 * y + (x + 1)^3 * z -> (x + 1)^2 * (z(x+1)+y) ] | Result: [x+1^2*y+x+1^3*z] | Expected: [x+1^2*z*x+1+y] | Time taken: 0.226791ms | Description: Factoring out a composite base in nonstandard order
+10. [FAIL] [ (a + b) * x + (a + b) * y -> (a + b) * (x + y) ] | Result: [a+b*x+a+b*y] | Expected: [a+b*x+y] | Time taken: 0.114125ms | Description: leaving monomials
+11. [FAIL] [ (x^2 + 1)^3 - (x^2 + 1)^2 -> x^2*(x^2+1)^2 ] | Result: [x^2+1^3-x^2+1^2] | Expected: [x^2*x^2+1^2] | Time taken: 0.139542ms | Description: Composite base extraction leaving an unsimplified internal constant difference
+12. [FAIL] [ x^(n + 1) + x^n -> x^n * (x + 1) ] | Result: [x^n+1+x^n] | Expected: [x^n*x+1] | Time taken: 0.124334ms | Description: Symbolic exponent extraction using linear delta subtraction
+13. [FAIL] [ y^(2 * n + 5) - y^(2 * n - 3) -> (y-1)*(y+1)*(y^2+1)*(y^4+1)*y^(2n-3) ] | Result: [y^2n+5-y^2n-3] | Expected: [y-1*y+1*y^2+1*y^4+1*y^2n-3] | Time taken: 0.271875ms | Description: Symbolic linear offset extraction opening root discovery
+14. [FAIL] [ x^a * y + x^a * z -> x^a * (y + z) ] | Result: [x^a*y+x^a*z] | Expected: [x^a*y+z] | Time taken: 0.064625ms | Description: Factoring out a purely symbolic power term
+15. [FAIL] [ x^3 * y^3 + x^2 * y^4 + x^5 * y^2 -> x^2 * y^2 * (x * y + y^2 + x^3) ] | Result: [x^3*y^3+x^2*y^4+x^5*y^2] | Expected: [x^2*y^2*x*y+y^2+x^3] | Time taken: 0.309500ms | Description: Three-term sequential variable extraction
+16. [FAIL] [ 12 * x^2 * y^2 + 18 * x * z + 6 -> 6 * (2 * x^2 * y^2 + 3 * x * z + 1) ] | Result: [12*x^2*y^2+18x*z+6] | Expected: [6*2*x^2*y^2+3x*z+1] | Time taken: 0.144167ms | Description: Complete variable evacuation leading to a trailing constant of 1
+17. [FAIL] [ (4/3) * x^n * (y + 1)^2 + (8/9) * x^(n + 2) * (y + 1) -> (4/9) * x^n * (y + 1) * (3(y+1)+ 2 * x^2) ] | Result: [4*1/3*x^n*y+1^2+8*1/9*x^n+2*y+1] | Expected: [4*1/9*x^n*y+1*3*y+1+2*x^2] | Time taken: 0.376458ms | Description: Extreme structural integration of fractions, symbolic exponents, and composite bases
+18. [FAIL] [ x + y + z -> 1 * (x + y + z) ] | Result: [x+y+z] | Expected: [x+y+z] | Time taken: 0.049750ms | Description: Completely coprime addition expression leaves everything inside
+19. [FAIL] [ x^a + x^b -> 1 * (x^a + x^b) ] | Result: [x^a+x^b] | Expected: [x^a+x^b] | Time taken: 0.095208ms | Description: Unresolvable symbolic exponent difference falls back to a GCD of 1
+20. [FAIL] [ x^x * y + x^y * z -> 1 * (x^x * y + x^y * z) ] | Result: [x^x*y+x^y*z] | Expected: [x^x*y+x^y*z] | Time taken: 0.230459ms | Description: Boundary check for mismatched x^x and x^y bases preventing extraction
+21. [FAIL] [ x^(n + 3) * y^(m + 1) + x^(n + 1) * y^(m + 2) -> x^(n + 1) * y^(m + 1) * (x^2 + y) ] | Result: [x^n+3*y^m+1+x^n+1*y^m+2] | Expected: [x^n+1*y^m+1*x^2+y] | Time taken: 1.454083ms | Description: Basic multi-variable symbolic exponent tracking
+22. [FAIL] [ a^(3 * n - 1) * b^(2 * m + 4) - a^(3 * n - 5) * b^(2 * m - 1) -> (b^5 * a^4 + -1) * a^(3 * n - 5) * b^(2 * m - 1) ] | Result: [a^3n-1*b^2m+4-a^3n-5*b^2m-1] | Expected: [b^5*a^4-1*a^3n-5*b^2m-1] | Time taken: 0.399791ms | Description: Intersecting positive and negative symbolic loops
+23. [FAIL] [ a^(2x) - a^x -> a^x(a^x-1) ] | Result: [a^2x-a^x] | Expected: [a^x*a^x-1] | Time taken: 9.981542ms | Description: Factor out exponent multiple
+24. [FAIL] [ (1/3) * x^2 + (1/6) * x + (5/12) -> (1/12) * (4 * x^2 + 2 * x + 5) ] | Result: [1/3*x^2+1/6*x+5*1/12] | Expected: [1/12*4*x^2+2x+5] | Time taken: 0.459667ms | Description: Three-term rational fraction extraction
+25. [FAIL] [ (5/2) * x^n - (15/4) * x^(n + 1) -> (5/4) * (-3 * x + 2) * x^n ] | Result: [5*1/2*x^n-15*1/4*x^n+1] | Expected: [5*1/4*-3*x+2*x^n] | Time taken: 0.243458ms | Description: Mixed rational coefficient and symbolic power extraction
+26. [FAIL] [ (x + y)^5 + (x + y)^4 -> (x + y + 1) * (x + y)^4 ] | Result: [x+y^5+x+y^4] | Expected: [x+y+1*x+y^4] | Time taken: 0.139125ms | Description: Naked composite base extraction leaving trailing constants
+27. [FAIL] [ (x + 1)^2 * y + (x - 1)^3 * z -> y * (x + 1)^2 + z * (x - 1)^3 ] | Result: [x+1^2*y+x-1^3*z] | Expected: [y*x+1^2+z*x-1^3] | Time taken: 0.185917ms | Description: Mismatched composite bases testing coprime limits
+28. [FAIL] [ (x^2 + 2 * x + 1)^3 * y - (x^2 + 2 * x + 1)^2 * z -> (x+1)^4*(y*(x+1)^2-z) ] | Result: [x^2+2x+1^3*y-x^2+2x+1^2*z] | Expected: [x+1^4*y*x+1^2-z] | Time taken: 0.297500ms | Description: Multi-nested composite block extraction
+29. [FAIL] [ a * b * c * d + a * b * c + a * b + a -> a *(b*(c*(d+1)+1)+1) ] | Result: [a*b*c*d+a*b*c+a*b+a] | Expected: [a*b*c*d+1+1+1] | Time taken: 0.330084ms | Description: Four-term sequential variable evacuation
+30. [FAIL] [ x^3 * y^2 * z + x^2 * y^3 * z^2 + x^4 * y * z^3 -> x^2 * y * z * (x * y + y^2 * z + x^2 * z^2) ] | Result: [x^3*y^2*z+x^2*y^3*z^2+x^4*y*z^3] | Expected: [x^2*y*z*x*y+y^2*z+x^2*z^2] | Time taken: 0.360250ms | Description: Interleaved variables forcing extensive sorting
+31. [FAIL] [ (2/3) * x^n * (a + b)^3 + (4/9) * x^(n + 1) * (a + b)^2 -> (2/9)(b+a)^2*(3(b+a)+2x)*x^n ] | Result: [2*1/3*x^n*a+b^3+4*1/9*x^n+1*a+b^2] | Expected: [2*1/9*b+a^2*3*b+a+2x*x^n] | Time taken: 0.451458ms | Description: Fractional multi-factoring
+32. [FAIL] [ -3x - 6y -> 3(-x -2y) ] | Result: [-3*x-6y] | Expected: [3*-x-2y] | Time taken: 0.084834ms | Description: Sign factorization, always pick absolute value
+33. [FAIL] [ x^a * y^b + x^(a + 2) * y^(b - 1) -> (y + x^2) * x^a * y^(b - 1) ] | Result: [x^a*y^b+x^a+2*y^b-1] | Expected: [y+x^2*x^a*y^b-1] | Time taken: 0.255875ms | Description: Purely symbolic variable-based powers without coefficients
+34. [FAIL] [ (x^2)^n + (x^2)^(n + 1) -> (x^2 + 1) * (x^2)^n ] | Result: [x^2^n+x^2^n+1] | Expected: [x^2+1*x^2^n] | Time taken: 0.135083ms | Description: Base matching where base itself is a power
+35. [FAIL] [ (6/5) * a^n * b^m * (x + 1)^2 + (9/10) * a^(n + 1) * b^(m - 1) * (x + 1) -> (3/10)(x+1)*(4b*(x+1)+3a)*a^n*b^(m-1) ] | Result: [6*1/5*a^n*b^m*x+1^2+9*1/10*a^n+1*b^m-1*x+1] | Expected: [3*1/10*x+1*4b*x+1+3a*a^n*b^m-1] | Time taken: 0.598458ms | Description: structural breakdown
+36. [FAIL] [ x^(2 * n + 1) * y^(3 * m) + x^(2 * n - 1) * y^(3 * m + 2) -> x^(2 * n - 1) * y^(3 * m) * (x^2 + y^2) ] | Result: [x^2n+1*y^3m+x^2n-1*y^3m+2] | Expected: [x^2n-1*y^3m*x^2+y^2] | Time taken: 0.339584ms | Description: Simultaneous double variable offset crossover extraction
+37. [FAIL] [ (3/5) * x^3 + (6/25) * x^2 + (9/10) * x -> (3/50)x * (10 * x^2 + 4 * x + 15) ] | Result: [3*1/5*x^3+6*1/25*x^2+9*1/10*x] | Expected: [3*1/50*x*10*x^2+4x+15] | Time taken: 0.328458ms | Description: Three term fractional extraction with large coprimality scaling
+38. [FAIL] [ (x^2 + y^2)^4 + (x^2 + y^2)^3 * z -> (x^2 + y^2 + z) * (x^2 + y^2)^3 ] | Result: [x^2+y^2^4+x^2+y^2^3*z] | Expected: [x^2+y^2+z*x^2+y^2^3] | Time taken: 0.199250ms | Description: Composite quadratic base extraction leaving a trailing variable sum
+39. [FAIL] [ (a + b + c)^3 * x + (a + b + c)^2 * y + (a + b + c) * z -> ((x*(a+b+c)+y)*(a+b+c)+z)*(a+b+c) ] | Result: [a+b+c^3*x+a+b+c^2*y+a+b+c*z] | Expected: [x*a+b+c+y*a+b+c+z*a+b+c] | Time taken: 0.275750ms | Description: Multi term cascading evaluation of deeply nested multi node bases
+40. [FAIL] [ x^5 * y^4 * z^3 + x^4 * y^5 * z^2 + x^3 * y^6 * z^4 -> x^3 * y^4 * z^2 * (x^2 * z + x * y + y^2 * z^2) ] | Result: [x^5*y^4*z^3+x^4*y^5*z^2+x^3*y^6*z^4] | Expected: [x^3*y^4*z^2*x^2*z+x*y+y^2*z^2] | Time taken: 0.439916ms | Description: Three term wide variable power scanning and intersection
+41. [FAIL] [ (3/4) * x^n * (a - b)^2 - (9/16) * x^(n + 1) * (a - b) -> (3/16)(-b+a)*(4(-b+a)-3x)*x^n ] | Result: [3*1/4*x^n*a-b^2-9*1/16*x^n+1*a-b] | Expected: [3*1/16*-b+a*4*-b+a-3x*x^n] | Time taken: 1.421584ms | Description: Complete structural unification challenge with distributed negative components
+42. [FAIL] [ -5 * x - 10 * y - 15 * z -> 5 * (-3 * z + -2 * y + -1 * x) ] | Result: [-5*x-10y-15z] | Expected: [5*-3*z-2*y-1*x] | Time taken: 0.166833ms | Description: Three term negative integer complete sign matching enforcement
+43. [FAIL] [ x^a * y^b * z^c + x^(a + 1) * y^(b + 1) * z^(c + 1) -> (x * y * z + 1) * x^a * y^b * z^c ] | Result: [x^a*y^b*z^c+x^a+1*y^b+1*z^c+1] | Expected: [x*y*z+1*x^a*y^b*z^c] | Time taken: 0.639375ms | Description: Three variable purely symbolic exponent offset extraction
+44. [FAIL] [ (x^3)^n + (x^3)^(n + 2) -> (x^6 + 1) * (x^3)^n ] | Result: [x^3^n+x^3^n+2] | Expected: [x^6+1*x^3^n] | Time taken: 0.325875ms | Description: Nested base evaluation where inner token is a cubic power
+45. [FAIL] [ (10/3) * a^n * b^m * (x + 2)^3 - (5/6) * a^(n + 2) * b^(m - 1) * (x + 2)^2 -> (5/6)(x+2)^2*(4b*(x+2)-a^2)*a^n*b^(m-1) ] | Result: [10*1/3*a^n*b^m*x+2^3-5*1/6*a^n+2*b^m-1*x+2^2] | Expected: [5*1/6*x+2^2*4b*x+2-a^2*a^n*b^m-1] | Time taken: 8.778333ms | Description: Complete stress limits integration spanning every architectural capability
+46. [FAIL] [ a^(n + 2) * b^n - a^n * b^(n + 2) -> (a+b)*(a-b)*a^n*b^n ] | Result: [a^n+2*b^n-a^n*b^n+2] | Expected: [a+b*a-b*a^n*b^n] | Time taken: 0.183084ms | Description: Symmetric variable exponent difference leaving a difference of squares
+47. [FAIL] [ (3/5) * x^3 + (6/25) * x^2 + (9/10) * x -> (3/50)x*(10x^2+4x+15) ] | Result: [3*1/5*x^3+6*1/25*x^2+9*1/10*x] | Expected: [3*1/50*x*10*x^2+4x+15] | Time taken: 0.293000ms | Description: Three term fractional extraction with large coprimality scaling
+48. [FAIL] [ (x + 2)^2 * y^2 - (x + 2)^2 * z^2 -> (x+2)^2*(z+y)*(y-z) ] | Result: [x+2^2*y^2-x+2^2*z^2] | Expected: [x+2^2*z+y*y-z] | Time taken: 0.324208ms | Description: Complete composite evacuation leading to an internal difference of squares
+49. [FAIL] [ a * b * c * d * e + a * b * c * d + a * b * c + a * b + a -> a*(b*(c*(d(e+1)+1)+1)+1) ] | Result: [a*b*c*d*e+a*b*c*d+a*b*c+a*b+a] | Expected: [a*b*c*d*e+1+1+1+1] | Time taken: 0.256750ms | Description: Five term deep sequential variable extraction
+50. [FAIL] [ x^5 * y^4 * z^3 + x^4 * y^5 * z^2 + x^3 * y^6 * z^4 -> x^3 * y^4 * z^2 * (x^2 * z + x * y + y^2 * z^2) ] | Result: [x^5*y^4*z^3+x^4*y^5*z^2+x^3*y^6*z^4] | Expected: [x^3*y^4*z^2*x^2*z+x*y+y^2*z^2] | Time taken: 0.425542ms | Description: Three term wide variable power scanning and intersection
+51. [FAIL] [ -5 * x - 10 * y - 15 * z -> 5 * (-3 * z + -2 * y + -1 * x) ] | Result: [-5*x-10y-15z] | Expected: [5*-3*z-2*y-1*x] | Time taken: 0.159250ms | Description: Three term negative integer complete sign matching enforcement
+52. [FAIL] [ x^a * y^b * z^c + x^(a + 1) * y^(b + 1) * z^(c + 1) -> (x * y * z + 1) * x^a * y^b * z^c ] | Result: [x^a*y^b*z^c+x^a+1*y^b+1*z^c+1] | Expected: [x*y*z+1*x^a*y^b*z^c] | Time taken: 0.285083ms | Description: Three variable purely symbolic exponent offset extraction
+53. [FAIL] [ (x^3)^n + (x^3)^(n + 2) -> (x^6 + 1) * (x^3)^n ] | Result: [x^3^n+x^3^n+2] | Expected: [x^6+1*x^3^n] | Time taken: 0.148458ms | Description: Nested base evaluation where inner token is a cubic power
+54. [FAIL] [ x^2+2x+1 -> (x+1)^2 ] | Result: [x^2+2x+1] | Expected: [x+1^2] | Time taken: 0.177625ms | Description: Repeated quadratic
+55. [FAIL] [ x^2+2x-3 -> (x+3)(x-1) ] | Result: [x^2+2x-3] | Expected: [x+3*x-1] | Time taken: 0.098291ms | Description: Quadratic formula
+56. [FAIL] [ 5x^2+10x-15 -> 5(x+3)(x-1) ] | Result: [5*x^2+10x-15] | Expected: [5*x+3*x-1] | Time taken: 0.153458ms | Description: Quadratic formula
+57. [FAIL] [ 15x^2+19x+6 -> (3x+2)*(5x+3) ] | Result: [15*x^2+19x+6] | Expected: [3x+2*5x+3] | Time taken: 0.123458ms | Description: Quadratic formula
+58. [FAIL] [ a^2-b^2 -> (a+b)(a-b) ] | Result: [a^2-b^2] | Expected: [a+b*a-b] | Time taken: 0.096000ms | Description: Difference of squares
+59. [FAIL] [ a^2 +2*a*b+b^2 -> (a+b)^2 ] | Result: [a^2+2a*b+b^2] | Expected: [a+b^2] | Time taken: 0.127708ms | Description: Square of sum
+60. [FAIL] [ a^2 -2*a*b+b^2 -> (a-b)^2 ] | Result: [a^2-2a*b+b^2] | Expected: [a-b^2] | Time taken: 0.101584ms | Description: Square of difference
+61. [FAIL] [ a^2*x^2+b^2+2a*b*x -> (a*x+b)^2 ] | Result: [a^2*x^2+b^2+2a*b*x] | Expected: [a*x+b^2] | Time taken: 0.129125ms | Description: Square of binomial with x
+62. [FAIL] [ a^5*x^5+b^5+5b*a^4*x^4+5a*x*b^4+10b^2*a^3*x^3+10a^2*x^2*b^3 -> (a*x+b)^5 ] | Result: [a^5*x^5+b^5+5b*a^4*x^4+5a*x*b^4+10*b^2*a^3*x^3+10*a^2*x^2*b^3] | Expected: [a*x+b^5] | Time taken: 0.449916ms | Description: general linear factor raised to the 5
+63. [FAIL] [ c^3*a^5*x^8+5b*c^3*a^4*x^7+3d*c^2*a^5*x^7+15b*d*c^2*a^4*x^6+10b^2*a^3*c^3*x^6+3c*d^2*a^5*x^6+30d*b^2*c^2*a^3*x^5+15b*c*d^2*a^4*x^5+10a^2*b^3*c^3*x^5+d^3*a^5*x^5+3d*c^2*x^2*b^5+3c*x*d^2*b^5+c^3*x^3*b^5+d^3*b^5+30d*a^2*c^2*b^3*x^4+30c*b^2*d^2*a^3*x^4+5b*d^3*a^4*x^4+5a*c^3*b^4*x^4+15a*d*c^2*x^3*b^4+15a*c*d^2*x^2*b^4+5a*x*d^3*b^4+30c*a^2*d^2*b^3*x^3+10b^2*a^3*d^3*x^3+10a^2*x^2*b^3*d^3 -> (a*x+b)^5*(c*x+d)^3 ] | Result: [c^3*a^5*x^8+5b*c^3*a^4*x^7+3d*c^2*a^5*x^7+15b*d*c^2*a^4*x^6+10*b^2*a^3*c^3*x^6+3c*d^2*a^5*x^6+30d*b^2*c^2*a^3*x^5+15b*c*d^2*a^4*x^5+10*a^2*b^3*c^3*x^5+d^3*a^5*x^5+3d*c^2*x^2*b^5+3c*x*d^2*b^5+c^3*x^3*b^5+d^3*b^5+30d*a^2*c^2*b^3*x^4+30c*b^2*d^2*a^3*x^4+5b*d^3*a^4*x^4+5a*c^3*b^4*x^4+15a*d*c^2*x^3*b^4+15a*c*d^2*x^2*b^4+5a*x*d^3*b^4+30c*a^2*d^2*b^3*x^3+10*b^2*a^3*d^3*x^3+10*a^2*x^2*b^3*d^3] | Expected: [a*x+b^5*c*x+d^3] | Time taken: 15.320583ms | Description: general linear factor raised to the 5 with another general factor raised to the 3
+64. [FAIL] [ 9x^2-24x+16 -> (3x-4)^2 ] | Result: [9*x^2-24x+16] | Expected: [3x-4^2] | Time taken: 0.103584ms | Description: double factoring
+65. [FAIL] [ x^5-8x^4+24x^3-34x^2+23x-6 -> (x-1)^3*(x-2)*(x-3) ] | Result: [x^5-8*x^4+24*x^3-34*x^2+23x-6] | Expected: [x-1^3*x-2*x-3] | Time taken: 0.346000ms | Description: repeated linear plus quadratic remainder
+66. [FAIL] [ x^4+2x^2*y+y^2 -> (x^2+y)^2 ] | Result: [x^4+2*x^2*y+y^2] | Expected: [x^2+y^2] | Time taken: 0.120458ms | Description: lower-degree base selection
+67. [FAIL] [ x^3+3x^2+2x+6 -> (x+3)(x^2+2) ] | Result: [x^3+3*x^2+2x+6] | Expected: [x+3*x^2+2] | Time taken: 0.130208ms | Description: factor by grouping
+68. [FAIL] [ 12x^3+2x^2-30x-5 -> (6x+1)(2x^2-5) ] | Result: [12*x^3+2*x^2-30x-5] | Expected: [6x+1*2*x^2-5] | Time taken: 0.191666ms | Description: factor by grouping
+69. [FAIL] [ a^n*x^2-4a^n+b^m*x^2-4b^m -> (a^n+b^m)*(x-2)*(x+2) ] | Result: [a^n*x^2-4*a^n+b^m*x^2-4*b^m] | Expected: [a^n+b^m*x-2*x+2] | Time taken: 0.331875ms | Description: Symbolic GCD plus quadratic formula hand-off
+70. [FAIL] [ x^2 - 2 -> (x-2^(1/2))*(x+2^(1/2)) ] | Result: [x^2-2] | Expected: [x-2^1/2*x+2^1/2] | Time taken: 0.095417ms | Description: Simple irrational difference of squares
+71. [FAIL] [ x^2 + 4*x + 1 -> (x+2-3^(1/2))*(x+2+3^(1/2)) ] | Result: [x^2+4x+1] | Expected: [x+2-3^1/2*x+2+3^1/2] | Time taken: 0.229625ms | Description: Monic quadratic with shifted irrational roots
+72. [FAIL] [ 2*x^2 + 6*x + 1 -> (1/2)*(2*x+3-7^(1/2))*(2*x+3+7^(1/2)) ] | Result: [2*x^2+6x+1] | Expected: [1/2*2x+3-7^1/2*2x+3+7^1/2] | Time taken: 0.270709ms | Description: Non-monic quadratic with irrational roots
+73. [FAIL] [ (5/6)*x^2 + (5/3)*x - (5/12) -> (5/24)*(2*x+2-6^(1/2))*(2*x+2+6^(1/2)) ] | Result: [5*1/6*x^2+5*1/3*x-5*1/12] | Expected: [5*1/24*2x+2-6^1/2*2x+2+6^1/2] | Time taken: 0.352500ms | Description: Rational prefactor clearing before radical quadratic split
+74. [FAIL] [ (3/5)*x^(n + 2) + (6/5)*x^(n + 1) - (3/10)*x^n -> (3/20)*x^n*(2*x+2-6^(1/2))*(2*x+2+6^(1/2)) ] | Result: [3*1/5*x^n+2+6*1/5*x^n+1-3*1/10*x^n] | Expected: [3*1/20*x^n*2x+2-6^1/2*2x+2+6^1/2] | Time taken: 0.541334ms | Description: Symbolic exponent shift + fractional clearing + radical roots
+75. [P] [ x^4+1 -> x^4+1 ] | Result == Expected string | Time taken: 0.040459ms | Description: irreducable over R
+76. [P] [ x^3-2 -> x^3-2 ] | Result == Expected string | Time taken: 0.048125ms | Description: irreducable reducable over R
+77. [FAIL] [ x^2 - y -> (x-y^(1/2))*(x+y^(1/2)) ] | Result: [x^2-y] | Expected: [x-y^1/2*x+y^1/2] | Time taken: 0.179708ms | Description: Symbolic radical difference of squares
+78. [FAIL] [ a*x^2 - b -> (sqrt(a)*x-sqrt(b))*(sqrt(a)*x+sqrt(b)) ] | Result: [a*x^2-b] | Expected: [sqrt(a)*x-sqrt(b)*sqrt(a)*x+sqrt(b)] | Time taken: 0.197000ms | Description: Non-monic symbolic radical split
+79. [FAIL] [ x^2 + 2*a*x + a^2 - b -> (x+a-b^(1/2))*(x+a+b^(1/2)) ] | Result: [x^2+2a*x+a^2-b] | Expected: [x+a-b^1/2*x+a+b^1/2] | Time taken: 0.224083ms | Description: Shifted symbolic radical quadratic
+80. [FAIL] [ x^4 - 4*x^2 + 4 -> (x-2^(1/2))^2*(x+2^(1/2))^2 ] | Result: [x^4-4*x^2+4] | Expected: [x-2^1/2^2*x+2^1/2^2] | Time taken: 0.329041ms | Description: repeated irreducible quadratic over Q split over R
+81. [FAIL] [ (x^2 + 2*x - 1)^2 * (x^2 - 5) -> (x+1-2^(1/2))^2*(x+1+2^(1/2))^2*(x-5^(1/2))*(x+5^(1/2)) ] | Result: [x^2+2x-1^2*x^2-5] | Expected: [x+1-2^1/2^2*x+1+2^1/2^2*x-5^1/2*x+5^1/2] | Time taken: 0.433333ms | Description: mixed powers of irrational quadratics
+82. [P] [ x^2 + 4*x + 13 -> x^2+4*x+13 ] | Result: [x^2+4x+13] | Time taken: 0.083958ms | Description: Irreducible over R stays unfactored when complex = false
+83. [FAIL] [ (x^2 + 1)^2 * (x^2 - 2) -> (x^2+1)^2*(x-2^(1/2))*(x+2^(1/2)) ] | Result: [x^2+1^2*x^2-2] | Expected: [x^2+1^2*x-2^1/2*x+2^1/2] | Time taken: 0.863000ms | Description: extracts complex quadratic power while splitting real quadratic
+84. [FAIL] [ x^6+3x^4+3x^2+1 -> (x^2+1)^3 ] | Result: [x^6+3*x^4+3*x^2+1] | Expected: [x^2+1^3] | Time taken: 0.296375ms | Description: Degree substitution but not complex, so disallows quadratic formula 
+85. [FAIL] [ x^20+10x^18+45x^16+120x^14+210x^12+252x^10+210x^8+120x^6+45x^4+10x^2+1 -> (x^2+1)^10 ] | Result: [x^20+10*x^18+45*x^16+120*x^14+210*x^12+252*x^10+210*x^8+120*x^6+45*x^4+10*x^2+1] | Expected: [x^2+1^10] | Time taken: 9.291458ms | Description: Higher degree substitution but not complex, so disallows quadratic formula 
+86. [FAIL] [ 5184z*x^2*derivative(z,x)+4320x*y*z*derivative(z,x)+3888x*z^2*derivative(z,x)+2592x*z*derivative(z,x)+2592x^2*derivative(z,x)+2160y*x^2*derivative(z,x)+2160x*y*derivative(z,x)+1728x^3*derivative(z,x)+1620y*z^2*derivative(z,x)+1080y*z*derivative(z,x)+900z*y^2*derivative(z,x)+900x*y^2*derivative(z,x)+864z^3*derivative(z,x)+648z^2*derivative(z,x)+450y^2*derivative(z,x)+125y^3*derivative(z,x)+2160z*x^2*derivative(y,x)+2160x*z^2*derivative(y,x)+2160x*z*derivative(y,x)+2160x^2*derivative(y,x)+1800x*y*z*derivative(y,x)+1800x*y*derivative(y,x)+900y*z^2*derivative(y,x)+900y*z*derivative(y,x)+540z^3*derivative(y,x)+540z^2*derivative(y,x)+375z*y^2*derivative(y,x)+375y^2*derivative(y,x)+1296z^3+5184x*z^2+2160y*z^2+1296z^2+900z*y^2+900y^2+5184z*x^2+5184x^2+5184x*z+4320x*y*z+2160y*z+4320x*y -> (3(z+1)*(5derivative(y,x)+12)+(12x+5y+24z+18)*derivative(z,x))*(12x+5y+6z)^2 ] | Result: [5184z*x^2*derivative(z,x)+4320x*y*z*derivative(z,x)+3888x*z^2*derivative(z,x)+2592x*z*derivative(z,x)+2592*x^2*derivative(z,x)+2160y*x^2*derivative(z,x)+2160x*y*derivative(z,x)+1728*x^3*derivative(z,x)+1620y*z^2*derivative(z,x)+1080y*z*derivative(z,x)+900z*y^2*derivative(z,x)+900x*y^2*derivative(z,x)+864*z^3*derivative(z,x)+648*z^2*derivative(z,x)+450*y^2*derivative(z,x)+125*y^3*derivative(z,x)+2160z*x^2*derivative(y,x)+2160x*z^2*derivative(y,x)+2160x*z*derivative(y,x)+2160*x^2*derivative(y,x)+1800x*y*z*derivative(y,x)+1800x*y*derivative(y,x)+900y*z^2*derivative(y,x)+900y*z*derivative(y,x)+540*z^3*derivative(y,x)+540*z^2*derivative(y,x)+375z*y^2*derivative(y,x)+375*y^2*derivative(y,x)+1296*z^3+5184x*z^2+2160y*z^2+1296*z^2+900z*y^2+900*y^2+5184z*x^2+5184*x^2+5184x*z+4320x*y*z+2160y*z+4320x*y] | Expected: [3*z+1*5*derivative(y,x)+12+12x+5y+24z+18*derivative(z,x)*12x+5y+6z^2] | Time taken: 17.927417ms | Description: implicit differentiation factoring from expanded
+87. [FAIL] [ x^2 + 9 -> (x-3*i)*(x+3*i) ] | Result: [x^2+9] | Expected: [x-3i*x+3i] | Time taken: 0.133500ms | Description: Pure imaginary conjugate roots
+88. [FAIL] [ 4*x^2 + 25 -> (2*x-5*i)*(2*x+5*i) ] | Result: [4*x^2+25] | Expected: [2x-5i*2x+5i] | Time taken: 0.124333ms | Description: Non-monic pure imaginary conjugate roots
+89. [FAIL] [ x^2 + 2*x + 5 -> (x+1-2*i)*(x+1+2*i) ] | Result: [x^2+2x+5] | Expected: [x+1-2i*x+1+2i] | Time taken: 0.201041ms | Description: Shifted Gaussian integer complex roots
+90. [FAIL] [ x^2 - 4*x + 7 -> (x-2-3^(1/2)*i)*(x-2+3^(1/2)*i) ] | Result: [x^2-4x+7] | Expected: [x-2-3^1/2*i*x-2+3^1/2*i] | Time taken: 0.489792ms | Description: Complex roots with irrational imaginary part
+91. [FAIL] [ (2/3)*x^2 + (4/3)*x + (10/3) -> (2/3)*(x+1-2*i)*(x+1+2*i) ] | Result: [2*1/3*x^2+4*1/3*x+10*1/3] | Expected: [2*1/3*x+1-2i*x+1+2i] | Time taken: 0.312833ms | Description: Fractional prefactor evacuation with complex roots
+92. [FAIL] [ 9*x^2 + 6*x + 5 -> (3*x+1-2*i)*(3*x+1+2*i) ] | Result: [9*x^2+6x+5] | Expected: [3x+1-2i*3x+1+2i] | Time taken: 0.223292ms | Description: Non-monic perfect-square imaginary discriminant
+93. [FAIL] [ x^4 + 2*x^2 + 1 -> (x-i)^2*(x+i)^2 ] | Result: [x^4+2*x^2+1] | Expected: [x-i^2*x+i^2] | Time taken: 0.134500ms | Description: repeated complex quadratic split into conjugate powers
+94. [FAIL] [ x^4 + 8*x^2 + 16 -> (x-2*i)^2*(x+2*i)^2 ] | Result: [x^4+8*x^2+16] | Expected: [x-2i^2*x+2i^2] | Time taken: 0.174458ms | Description: repeated x^2 + 4 split over C
+95. [FAIL] [ (x^2 + 2*x + 2)^3 * (x^2 - 4*x + 13) -> (x+1-i)^3*(x+1+i)^3*(x-2-3*i)*(x-2+3*i) ] | Result: [x^2+2x+2^3*x^2-4x+13] | Expected: [x+1-i^3*x+1+i^3*x-2-3i*x-2+3i] | Time taken: 0.338833ms | Description: mixed multiplicities of complex quadratics
+96. [FAIL] [ x^6 - 2*x^4 - 7*x^2 - 4 -> (x-i)^2*(x+i)^2*(x-2)*(x+2) ] | Result: [x^6-2*x^4-7*x^2-4] | Expected: [x-i^2*x+i^2*x-2*x+2] | Time taken: 0.274791ms | Description: complex quadratic power + real rational quadratic
+97. [FAIL] [ (3/4)*x^(n + 2) + (3/4)*x^n -> (3/4)*x^n*(x-i)*(x+i) ] | Result: [3*1/4*x^n+2+3*1/4*x^n] | Expected: [3*1/4*x^n*x-i*x+i] | Time taken: 0.561375ms | Description: Symbolic exponent extraction + complex conjugate split
+98. [FAIL] [ x^6+3x^4+3x^2+1 -> (x-i)^3*(x+i)^3 ] | Result: [x^6+3*x^4+3*x^2+1] | Expected: [x-i^3*x+i^3] | Time taken: 0.150666ms | Description: Degree substitution but complex allows quadratic formula this time
+99. [FAIL] [ x^20+10x^18+45x^16+120x^14+210x^12+252x^10+210x^8+120x^6+45x^4+10x^2+1 -> (x+i)^10*(x-i)^10 ] | Result: [x^20+10*x^18+45*x^16+120*x^14+210*x^12+252*x^10+210*x^8+120*x^6+45*x^4+10*x^2+1] | Expected: [x+i^10*x-i^10] | Time taken: 0.473250ms | Description: Higher degree substitution but complex allows quadratic formula this time 
+
+'Factorizer Test' success: 3 / 99 (3%)
+
+	Performance Analytics
+Average: 0.874316 ms | Median: 0.224083 ms | P95: 8.77833 ms | P99: 17.9274 ms | Maximum: 17.9274 ms
+
+	Execution Distribution
+Under 1 ms: 92 (92.9293%) | Within expected maximum (5 ms): 94 (94.9495%) | Above expected maximum: 5 (5.05051%)
+
+	Failing tests:
+1. [FAIL] [ x y + x z -> x(y+z) ] | Result: [x*y+x*z] | Expected: [x*y+z] | Time taken: 0.118625ms | Description: basic variable extraction from two terms
+2. [FAIL] [ a b c - a b d -> a b (c - d) ] | Result: [a*b*c-a*b*d] | Expected: [a*b*c-d] | Time taken: 0.157916ms | Description: variable extraction leaving a difference
+3. [FAIL] [ x^2 + x -> x*(x + 1) ] | Result: [x^2+x] | Expected: [x*x+1] | Time taken: 0.094834ms | Description: extracting a variable from an implicit power of 1
+4. [FAIL] [ y^5 - y^3 -> y^3*(y-1)*(y+1) ] | Result: [y^5-y^3] | Expected: [y^3*y-1*y+1] | Time taken: 0.143459ms | Description: extracting a lower explicit power leaving a polynomial
+5. [FAIL] [ 6x + 9y -> 3(2x + 3y) ] | Result: [6x+9y] | Expected: [3*2x+3y] | Time taken: 0.088625ms | Description: integer coefficient extraction
+6. [FAIL] [ 4x y - 2x -> 2x(2y - 1) ] | Result: [4x*y-2x] | Expected: [2x*2y-1] | Time taken: 0.139292ms | Description: variable and integer coefficient extraction
+7. [FAIL] [ (1/2)x + (1/4)y -> (1/4)(2x+y) ] | Result: [1/2*x+1/4*y] | Expected: [1/4*2x+y] | Time taken: 0.149334ms | Description: Rational fraction extraction clearing internal denominators
+8. [FAIL] [ (3/2)x^2 + 6x -> (3/2)x(x + 4) ] | Result: [3*1/2*x^2+6x] | Expected: [3*1/2*x*x+4] | Time taken: 0.153125ms | Description: Mixed rational coefficient and variable power extraction
+9. [FAIL] [ (x + 1)^2 * y + (x + 1)^3 * z -> (x + 1)^2 * (z(x+1)+y) ] | Result: [x+1^2*y+x+1^3*z] | Expected: [x+1^2*z*x+1+y] | Time taken: 0.226791ms | Description: Factoring out a composite base in nonstandard order
+10. [FAIL] [ (a + b) * x + (a + b) * y -> (a + b) * (x + y) ] | Result: [a+b*x+a+b*y] | Expected: [a+b*x+y] | Time taken: 0.114125ms | Description: leaving monomials
+11. [FAIL] [ (x^2 + 1)^3 - (x^2 + 1)^2 -> x^2*(x^2+1)^2 ] | Result: [x^2+1^3-x^2+1^2] | Expected: [x^2*x^2+1^2] | Time taken: 0.139542ms | Description: Composite base extraction leaving an unsimplified internal constant difference
+12. [FAIL] [ x^(n + 1) + x^n -> x^n * (x + 1) ] | Result: [x^n+1+x^n] | Expected: [x^n*x+1] | Time taken: 0.124334ms | Description: Symbolic exponent extraction using linear delta subtraction
+13. [FAIL] [ y^(2 * n + 5) - y^(2 * n - 3) -> (y-1)*(y+1)*(y^2+1)*(y^4+1)*y^(2n-3) ] | Result: [y^2n+5-y^2n-3] | Expected: [y-1*y+1*y^2+1*y^4+1*y^2n-3] | Time taken: 0.271875ms | Description: Symbolic linear offset extraction opening root discovery
+14. [FAIL] [ x^a * y + x^a * z -> x^a * (y + z) ] | Result: [x^a*y+x^a*z] | Expected: [x^a*y+z] | Time taken: 0.064625ms | Description: Factoring out a purely symbolic power term
+15. [FAIL] [ x^3 * y^3 + x^2 * y^4 + x^5 * y^2 -> x^2 * y^2 * (x * y + y^2 + x^3) ] | Result: [x^3*y^3+x^2*y^4+x^5*y^2] | Expected: [x^2*y^2*x*y+y^2+x^3] | Time taken: 0.309500ms | Description: Three-term sequential variable extraction
+16. [FAIL] [ 12 * x^2 * y^2 + 18 * x * z + 6 -> 6 * (2 * x^2 * y^2 + 3 * x * z + 1) ] | Result: [12*x^2*y^2+18x*z+6] | Expected: [6*2*x^2*y^2+3x*z+1] | Time taken: 0.144167ms | Description: Complete variable evacuation leading to a trailing constant of 1
+17. [FAIL] [ (4/3) * x^n * (y + 1)^2 + (8/9) * x^(n + 2) * (y + 1) -> (4/9) * x^n * (y + 1) * (3(y+1)+ 2 * x^2) ] | Result: [4*1/3*x^n*y+1^2+8*1/9*x^n+2*y+1] | Expected: [4*1/9*x^n*y+1*3*y+1+2*x^2] | Time taken: 0.376458ms | Description: Extreme structural integration of fractions, symbolic exponents, and composite bases
+18. [FAIL] [ x + y + z -> 1 * (x + y + z) ] | Result: [x+y+z] | Expected: [x+y+z] | Time taken: 0.049750ms | Description: Completely coprime addition expression leaves everything inside
+19. [FAIL] [ x^a + x^b -> 1 * (x^a + x^b) ] | Result: [x^a+x^b] | Expected: [x^a+x^b] | Time taken: 0.095208ms | Description: Unresolvable symbolic exponent difference falls back to a GCD of 1
+20. [FAIL] [ x^x * y + x^y * z -> 1 * (x^x * y + x^y * z) ] | Result: [x^x*y+x^y*z] | Expected: [x^x*y+x^y*z] | Time taken: 0.230459ms | Description: Boundary check for mismatched x^x and x^y bases preventing extraction
+
+	Slowest tests (Top 20 95th percentile and above) from slowest to fastest:
+86. [FAIL] | Time taken: 17.927417ms | Description: implicit differentiation factoring from expanded
+63. [FAIL] | Time taken: 15.320583ms | Description: general linear factor raised to the 5 with another general factor raised to the 3
+23. [FAIL] | Time taken: 9.981542ms | Description: Factor out exponent multiple
+85. [FAIL] | Time taken: 9.291458ms | Description: Higher degree substitution but not complex, so disallows quadratic formula 
+
+

@@ -1,0 +1,135 @@
+2026-12-20_05-49-47
+
+-----------Final results:-----------
+
+'Cannonize Test {Kind: Number}' success: 14 / 410 (3%)
+
+	Performance Analytics
+Average: 0.00693113 ms | Median: 0.003959 ms | P95: 0.012625 ms | P99: 0.030583 ms | Maximum: 0.579792 ms
+
+	Execution Distribution
+Under 1 ms: 410 (100%) | Within expected maximum (5 ms): 410 (100%) | Above expected maximum: 0 (0%)
+
+	Failing tests:
+1. [FAIL] [ x+0 -> x ] | Result: [x+0] | Expected: [x] | Time taken: 0.579792ms | Description: Right additive identity
+2. [FAIL] [ 0+x -> x ] | Result: [0+x] | Expected: [x] | Time taken: 0.001666ms | Description: Left additive identity
+3. [FAIL] [ x+(-x) -> 0 ] | Result: [x-x] | Expected: [0] | Time taken: 0.006375ms | Description: Additive inverse
+4. [FAIL] [ (-x)+x -> 0 ] | Result: [-x+x] | Expected: [0] | Time taken: 0.002291ms | Description: Additive inverse
+5. [FAIL] [ 2+3 -> 5 ] | Result: [2+3] | Expected: [5] | Time taken: 0.002000ms | Description: Constant addition
+6. [FAIL] [ 2+3+4 -> 9 ] | Result: [2+3+4] | Expected: [9] | Time taken: 0.001834ms | Description: N-ary constant addition
+7. [FAIL] [ x+2+3 -> x+5 ] | Result: [x+2+3] | Expected: [x+5] | Time taken: 0.002083ms | Description: Constant collection
+8. [FAIL] [ 2x+3x -> 5x ] | Result: [2x+3x] | Expected: [5x] | Time taken: 0.012375ms | Description: Like term collection
+9. [FAIL] [ 2x+3x+5x -> 10x ] | Result: [2x+3x+5x] | Expected: [10x] | Time taken: 0.005083ms | Description: Multiple like terms
+10. [FAIL] [ x+x -> 2x ] | Result: [x+x] | Expected: [2x] | Time taken: 0.002541ms | Description: Variable addition
+11. [FAIL] [ x+x+x -> 3x ] | Result: [x+x+x] | Expected: [3x] | Time taken: 0.002000ms | Description: N-ary variable addition
+13. [FAIL] [ y+x -> x+y ] | Result: [y+x] | Expected: [x+y] | Time taken: 0.001083ms | Description: Addition commutativity
+15. [FAIL] [ x+(y+z) -> x+y+z ] | Result == Expected string | Expected: [x+y+z] | Time taken: 0.002167ms | Description: Addition flattening
+16. [FAIL] [ 2x+3y+4x -> 6x+3y ] | Result: [2x+3y+4x] | Expected: [6x+3y] | Time taken: 0.006167ms | Description: Multiple variable collection
+17. [FAIL] [ a+b+a+b -> 2a+2b ] | Result: [a+b+a+b] | Expected: [2a+2b] | Time taken: 0.005584ms | Description: Multiple like term collection
+18. [FAIL] [ 3x+2y+5x+7y -> 8x+9y ] | Result: [3x+2y+5x+7y] | Expected: [8x+9y] | Time taken: 0.007208ms | Description: Multiple variable collection
+19. [FAIL] [ 0x+5y -> 5y ] | Result: [0x+5y] | Expected: [5y] | Time taken: 0.003333ms | Description: Zero coefficient elimination
+20. [FAIL] [ -x+x+y -> y ] | Result: [-x+x+y] | Expected: [y] | Time taken: 0.001958ms | Description: Inverse cancellation
+21. [FAIL] [ (-2x)+5x -> 3x ] | Result: [-2*x+5x] | Expected: [3x] | Time taken: 0.010834ms | Description: Negative coefficient addition
+22. [FAIL] [ 2(x)+3(x) -> 5x ] | Result: [2x+3x] | Expected: [5x] | Time taken: 0.003625ms | Description: Parenthesized like terms
+
+------------------------------------
+
+'Cannonize Test {Kind: Bool}' success: 1 / 58 (1%)
+
+	Performance Analytics
+Average: 0.00480964 ms | Median: 0.003 ms | P95: 0.013708 ms | P99: 0.047042 ms | Maximum: 0.047042 ms
+
+	Execution Distribution
+Under 1 ms: 58 (100%) | Within expected maximum (5 ms): 58 (100%) | Above expected maximum: 0 (0%)
+
+	Failing tests:
+1. [FAIL] [ not F -> T ] | Result: [not F] | Expected: [T] | Time taken: 0.005583ms | Description: Not's Definition
+2. [FAIL] [ not(F) -> T ] | Result: [not F] | Expected: [T] | Time taken: 0.001042ms | Description: Not's Definition
+3. [FAIL] [ not T -> F ] | Result: [not T] | Expected: [F] | Time taken: 0.001166ms | Description: Not's Definition
+4. [FAIL] [ T and T -> T ] | Result: [T and T] | Expected: [T] | Time taken: 0.001667ms | Description: And Definition
+5. [FAIL] [ T and T and T and T and T -> T ] | Result: [T and T and T and T and T] | Expected: [T] | Time taken: 0.003000ms | Description: And Definition
+6. [FAIL] [ F and T -> F ] | Result: [F and T] | Expected: [F] | Time taken: 0.001000ms | Description: And Definition
+7. [FAIL] [ T and F -> F ] | Result: [T and F] | Expected: [F] | Time taken: 0.001167ms | Description: And Definition
+8. [FAIL] [ F and T and T and T and T -> F ] | Result: [F and T and T and T and T] | Expected: [F] | Time taken: 0.002625ms | Description: And Definition
+9. [FAIL] [ p and F -> F ] | Result: [p and F] | Expected: [F] | Time taken: 0.001125ms | Description: And Definition
+10. [FAIL] [ p and T -> p ] | Result: [p and T] | Expected: [p] | Time taken: 0.001083ms | Description: Redundant information
+11. [FAIL] [ T or T -> T ] | Result: [T or T] | Expected: [T] | Time taken: 0.001459ms | Description: Or Definition
+12. [FAIL] [ T or F -> T ] | Result: [T or F] | Expected: [T] | Time taken: 0.000833ms | Description: Or Definition
+13. [FAIL] [ T or F or F or T or F -> T ] | Result: [T or F or F or T or F] | Expected: [T] | Time taken: 0.002959ms | Description: Or Definition
+14. [FAIL] [ T or F or F or F or F -> T ] | Result: [T or F or F or F or F] | Expected: [T] | Time taken: 0.002417ms | Description: Or Definition
+15. [FAIL] [ F or (F or (F or F)) or F -> F ] | Result: [F or F or F or F or F] | Expected: [F] | Time taken: 0.004041ms | Description: Or Definition
+16. [FAIL] [ (F or F or F) or F or F -> F ] | Result: [F or F or F or F or F] | Expected: [F] | Time taken: 0.002792ms | Description: Or Definition
+17. [FAIL] [ p or T -> T ] | Result: [p or T] | Expected: [T] | Time taken: 0.003791ms | Description: Or Definition
+18. [FAIL] [ p or F -> p ] | Result: [p or F] | Expected: [p] | Time taken: 0.001291ms | Description: Redundant information
+19. [FAIL] [ T and not F -> T ] | Result: [T and not F] | Expected: [T] | Time taken: 0.001708ms | Description: Tautology
+20. [FAIL] [ not(T and F) -> T ] | Result: [not(T and F)] | Expected: [T] | Time taken: 0.001625ms | Description: Tautology
+
+------------------------------------
+
+'Inverse Test' success: 0 / 24 (0%)
+
+	Performance Analytics
+Average: 0.00600183 ms | Median: 0.0058755 ms | P95: 0.009042 ms | P99: 0.00925 ms | Maximum: 0.00925 ms
+
+	Execution Distribution
+Under 1 ms: 24 (100%) | Within expected maximum (5 ms): 24 (100%) | Above expected maximum: 0 (0%)
+
+	Failing tests:
+1. [FAIL] [ x^2 + x^3 -> -x^2 - x^3 ] | Result: [x^2+x^3] | Expected: [Expected an operator at the root!] | Time taken: 0.007292ms | Description: Inverse with respect to addition of expression
+2. [FAIL] [ 5*x*y -> 1/5 * 1/x * 1/y ] | Result: [5x*y] | Expected: [Expected an operator at the root!] | Time taken: 0.009042ms | Description: Inverse with respect to multiplication of expression
+3. [FAIL] [ x^2 + x^3 -> -x^2 - x^3 ] | Result: [x^2+x^3] | Expected: [Expected an operator at the root!] | Time taken: 0.005500ms | Description: Inverse with respect to addition of expression
+4. [FAIL] [ x^2 - x^3 -> -x^2 + x^3 ] | Result: [x^2-x^3] | Expected: [Expected an operator at the root!] | Time taken: 0.006000ms | Description: Inverse with respect to subtraction of expression
+5. [FAIL] [ 3*x^2 + 2*x + 5 -> -3*x^2 - 2*x - 5 ] | Result: [3*x^2+2x+5] | Expected: [Expected an operator at the root!] | Time taken: 0.007833ms | Description: Inverse with respect to addition of multi-term polynomial
+6. [FAIL] [ sin(x) + cos(y) -> -sin(x) - cos(y) ] | Result: [sin(x)+cos(y)] | Expected: [Expected an operator at the root!] | Time taken: 0.007750ms | Description: Inverse with respect to addition of transcendental terms
+7. [FAIL] [ x / y -> y / x ] | Result: [x*1/y] | Expected: [Expected an operator at the root!] | Time taken: 0.004125ms | Description: Inverse with respect to division
+8. [FAIL] [ -4 * z -> -1/4 * 1/z ] | Result: [-4*z] | Expected: [Expected an operator at the root!] | Time taken: 0.008000ms | Description: Inverse with respect to multiplication with negative coefficient
+9. [FAIL] [ a / b / c -> b * c / a ] | Result: [a*1/b*1/c] | Expected: [Expected an operator at the root!] | Time taken: 0.005417ms | Description: Inverse with respect to chained division
+10. [FAIL] [ (x + 2) * (y - 3) -> 1/(x + 2) * 1/(y - 3) ] | Result: [x+2*y-3] | Expected: [Expected an operator at the root!] | Time taken: 0.009250ms | Description: Inverse with respect to multiplication of grouped terms
+11. [FAIL] [ (x + y) / (z + 1) -> (z + 1) / (x + y) ] | Result: [x+y*1/z+1] | Expected: [Expected an operator at the root!] | Time taken: 0.008167ms | Description: Inverse of grouped rational expression
+12. [FAIL] [ 3 * (x^2 + x) -> 1/3 * 1/(x^2 + x) ] | Result: [3*x^2+x] | Expected: [Expected an operator at the root!] | Time taken: 0.007875ms | Description: Inverse of constant multiplied by polynomial group
+13. [FAIL] [ (x + 1)^2 * y -> (x + 1)^-2 * 1/y ] | Result: [x+1^2*y] | Expected: [Expected an operator at the root!] | Time taken: 0.005333ms | Description: Inverse of multiplication involving power groups
+14. [FAIL] [ (a * b) + (c * d) -> -(a * b) - (c * d) ] | Result: [a*b+c*d] | Expected: [Expected an operator at the root!] | Time taken: 0.004625ms | Description: Inverse of addition of products
+15. [FAIL] [ (-2 * x * y) + z -> (2 * x * y) - z ] | Result: [-2*x*y+z] | Expected: [Expected an operator at the root!] | Time taken: 0.006417ms | Description: Inverse of addition with a negative product term
+16. [FAIL] [ (a / b) - (c / d) -> -(a / b) + (c / d) ] | Result: [a*1/b-c*1/d] | Expected: [Expected an operator at the root!] | Time taken: 0.005834ms | Description: Inverse of subtraction of fractions
+17. [FAIL] [ ln(x) + exp(y) -> -ln(x) - exp(y) ] | Result: [ln(x)+e^y] | Expected: [Expected an operator at the root!] | Time taken: 0.005000ms | Description: Inverse of addition with functional children
+18. [FAIL] [ (a / b) - (c / d) -> -(a / b) + (c / d) ] | Result: [a*1/b-c*1/d] | Expected: [Expected an operator at the root!] | Time taken: 0.004750ms | Description: Inverse of subtraction of fractional terms
+19. [FAIL] [ (-5 * a * b) + (c * d) -> (5 * a * b) - (c * d) ] | Result: [-5*a*b+c*d] | Expected: [Expected an operator at the root!] | Time taken: 0.007167ms | Description: Inverse of addition with a negative leading term
+20. [FAIL] [ (x + y) / (z + 1) -> (z + 1) / (x + y) ] | Result: [x+y*1/z+1] | Expected: [Expected an operator at the root!] | Time taken: 0.003708ms | Description: Inverse of division with grouped polynomial terms
+
+------------------------------------
+
+'Factorizer Test' success: 3 / 99 (3%)
+
+	Performance Analytics
+Average: 0.021804 ms | Median: 0.013708 ms | P95: 0.052291 ms | P99: 0.303209 ms | Maximum: 0.303209 ms
+
+	Execution Distribution
+Under 1 ms: 99 (100%) | Within expected maximum (5 ms): 99 (100%) | Above expected maximum: 0 (0%)
+
+	Failing tests:
+1. [FAIL] [ x y + x z -> x(y+z) ] | Result: [x*y+x*z] | Expected: [x*y+z] | Time taken: 0.004875ms | Description: basic variable extraction from two terms
+2. [FAIL] [ a b c - a b d -> a b (c - d) ] | Result: [a*b*c-a*b*d] | Expected: [a*b*c-d] | Time taken: 0.011416ms | Description: variable extraction leaving a difference
+3. [FAIL] [ x^2 + x -> x*(x + 1) ] | Result: [x^2+x] | Expected: [x*x+1] | Time taken: 0.005292ms | Description: extracting a variable from an implicit power of 1
+4. [FAIL] [ y^5 - y^3 -> y^3*(y-1)*(y+1) ] | Result: [y^5-y^3] | Expected: [y^3*y-1*y+1] | Time taken: 0.009000ms | Description: extracting a lower explicit power leaving a polynomial
+5. [FAIL] [ 6x + 9y -> 3(2x + 3y) ] | Result: [6x+9y] | Expected: [3*2x+3y] | Time taken: 0.006667ms | Description: integer coefficient extraction
+6. [FAIL] [ 4x y - 2x -> 2x(2y - 1) ] | Result: [4x*y-2x] | Expected: [2x*2y-1] | Time taken: 0.010250ms | Description: variable and integer coefficient extraction
+7. [FAIL] [ (1/2)x + (1/4)y -> (1/4)(2x+y) ] | Result: [1/2*x+1/4*y] | Expected: [1/4*2x+y] | Time taken: 0.013333ms | Description: Rational fraction extraction clearing internal denominators
+8. [FAIL] [ (3/2)x^2 + 6x -> (3/2)x(x + 4) ] | Result: [3*1/2*x^2+6x] | Expected: [3*1/2*x*x+4] | Time taken: 0.018833ms | Description: Mixed rational coefficient and variable power extraction
+9. [FAIL] [ (x + 1)^2 * y + (x + 1)^3 * z -> (x + 1)^2 * (z(x+1)+y) ] | Result: [x+1^2*y+x+1^3*z] | Expected: [x+1^2*z*x+1+y] | Time taken: 0.013708ms | Description: Factoring out a composite base in nonstandard order
+10. [FAIL] [ (a + b) * x + (a + b) * y -> (a + b) * (x + y) ] | Result: [a+b*x+a+b*y] | Expected: [a+b*x+y] | Time taken: 0.006333ms | Description: leaving monomials
+11. [FAIL] [ (x^2 + 1)^3 - (x^2 + 1)^2 -> x^2*(x^2+1)^2 ] | Result: [x^2+1^3-x^2+1^2] | Expected: [x^2*x^2+1^2] | Time taken: 0.008667ms | Description: Composite base extraction leaving an unsimplified internal constant difference
+12. [FAIL] [ x^(n + 1) + x^n -> x^n * (x + 1) ] | Result: [x^n+1+x^n] | Expected: [x^n*x+1] | Time taken: 0.005084ms | Description: Symbolic exponent extraction using linear delta subtraction
+13. [FAIL] [ y^(2 * n + 5) - y^(2 * n - 3) -> (y-1)*(y+1)*(y^2+1)*(y^4+1)*y^(2n-3) ] | Result: [y^2n+5-y^2n-3] | Expected: [y-1*y+1*y^2+1*y^4+1*y^2n-3] | Time taken: 0.026250ms | Description: Symbolic linear offset extraction opening root discovery
+14. [FAIL] [ x^a * y + x^a * z -> x^a * (y + z) ] | Result: [x^a*y+x^a*z] | Expected: [x^a*y+z] | Time taken: 0.005708ms | Description: Factoring out a purely symbolic power term
+15. [FAIL] [ x^3 * y^3 + x^2 * y^4 + x^5 * y^2 -> x^2 * y^2 * (x * y + y^2 + x^3) ] | Result: [x^3*y^3+x^2*y^4+x^5*y^2] | Expected: [x^2*y^2*x*y+y^2+x^3] | Time taken: 0.016459ms | Description: Three-term sequential variable extraction
+16. [FAIL] [ 12 * x^2 * y^2 + 18 * x * z + 6 -> 6 * (2 * x^2 * y^2 + 3 * x * z + 1) ] | Result: [12*x^2*y^2+18x*z+6] | Expected: [6*2*x^2*y^2+3x*z+1] | Time taken: 0.016334ms | Description: Complete variable evacuation leading to a trailing constant of 1
+17. [FAIL] [ (4/3) * x^n * (y + 1)^2 + (8/9) * x^(n + 2) * (y + 1) -> (4/9) * x^n * (y + 1) * (3(y+1)+ 2 * x^2) ] | Result: [4*1/3*x^n*y+1^2+8*1/9*x^n+2*y+1] | Expected: [4*1/9*x^n*y+1*3*y+1+2*x^2] | Time taken: 0.038584ms | Description: Extreme structural integration of fractions, symbolic exponents, and composite bases
+18. [FAIL] [ x + y + z -> 1 * (x + y + z) ] | Result: [x+y+z] | Expected: [x+y+z] | Time taken: 0.003541ms | Description: Completely coprime addition expression leaves everything inside
+19. [FAIL] [ x^a + x^b -> 1 * (x^a + x^b) ] | Result: [x^a+x^b] | Expected: [x^a+x^b] | Time taken: 0.006584ms | Description: Unresolvable symbolic exponent difference falls back to a GCD of 1
+20. [FAIL] [ x^x * y + x^y * z -> 1 * (x^x * y + x^y * z) ] | Result: [x^x*y+x^y*z] | Expected: [x^x*y+x^y*z] | Time taken: 0.012042ms | Description: Boundary check for mismatched x^x and x^y bases preventing extraction
+
+------------------------------------
+
+Suite-wide NodeFactory Stats: Cache Lookups|Hits|Misses|Hit%: 9945|7597|2348|76.390146% | Node allocations: 2348 | Byte usage and buffer metrics: 261056/2097152 (12.448120%) | State checks via maps: 0 | State hits: 0 | State misses: 0
+Thank you for testing the program!
+

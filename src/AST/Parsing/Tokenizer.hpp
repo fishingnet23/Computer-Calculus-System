@@ -1,9 +1,6 @@
 #pragma once
-#include <string>
-#include "../include/NodeFactory.hpp"
-#include "../include/Operations.hpp"
-#include <limits>
 #include <iostream>
+#include "../include/Operations.hpp"
 
 namespace AST
 {
@@ -15,19 +12,20 @@ enum class TokenType
 	COMMA,
 	VARIABLE,
 	NUMBER,
+	BOOL_VALUE,
 	OPERATION,
 	RELATION,
 };
 
-class Token
+struct Token
 {
 public:
 	TokenType type;
-	OpDefinition::Format format;
+	BaseOpDefinition::Format format;
 	std::string value;
 
-	Token(TokenType t, const std::string& v, const OpDefinition::Format& f) :type(t), value(v),format(f) {}
-	Token(TokenType t, const std::string& v) :type(t), value(v),format(OpDefinition::Format::NONE) {}
+	Token(TokenType t, const std::string& v, const BaseOpDefinition::Format& f) :type(t), value(v),format(f) {}
+	Token(TokenType t, const std::string& v) :type(t), value(v),format(BaseOpDefinition::Format::NONE) {}
 
 };
 
@@ -56,12 +54,15 @@ inline std::ostream& operator <<(std::ostream& out,const Token& token)
 	return out << "[" << token.value << ", " << token.type << "]";
 }
 
+
 class Tokenizer
 {
 
 private:
 	std::string src;
 	std::size_t pos = 0;
+	
+	NodeKind K;
 
 	void skipWhitespace();
 	
@@ -70,13 +71,9 @@ private:
 	Token extractUnknown();
 public:
 
-	Tokenizer(const std::string& src)
-	{
-		this->src = src;
-		this->pos = 0;
-	}
+	Tokenizer(const std::string& src, const NodeKind& K):src(src),K(K){}
 
-    Tokenizer(const std::string& src, int p):src(src),pos(p){}
+    Tokenizer(const std::string& src, int p, const NodeKind& K):src(src),pos(p),K(K){}
 
 	void setSrc(const std::string& src){this->src = src;}
 	std::string getSrc() const { return src; }

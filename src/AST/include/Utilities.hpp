@@ -1,23 +1,52 @@
 #pragma once
 #include "Config.hpp"
 #include <optional>
+#include <chrono>
 #include "../Structure/Nodes.hpp"
+#include "Operations.hpp"
 
 namespace AST
 {
+
+    // funny debug struct
+    struct StepTimer {
+        const char* name;
+        std::chrono::steady_clock::time_point t = std::chrono::steady_clock::now();
+        void lap(const char* newName)
+        {
+            auto now = std::chrono::steady_clock::now();
+            double ms = std::chrono::duration<double, std::milli>(now - t).count();
+            if (ms > 0.5) std::cout << name << ": " << ms << "ms\n";
+
+            t = now;
+
+            name = newName;
+        }
+        ~StepTimer() {
+            lap(nullptr);
+        }
+
+
+    };
+
     class Utilities
     {
     public:
         
-        static bool isNegative(NodePtr node){
+        static bool isNegative(ScalarNodePtr node){
             if(auto rat = SoftCasting::toRational(node); rat && rat->getFraction()<0)
                 return true;
-            auto op = SoftCasting::toOperator(node);
-            if(op && op->getName() == "*")
+            auto op = SoftCasting::toOperator<NodeKind::Number>(node);
+            if(op && op->is<Multiply>())
                 if(auto rat = SoftCasting::toRational(op->getArgument(0)); rat && rat->getFraction() < 0)
                     return true;
             return false;
         };
+
+        static double percent(double a, double b)
+        {
+            return 100.0 * a / std::max<double>(b, 1);
+        }
 
         // A univariate polynomial only has two special conditions, that the coeffs cannot depend on the base, and for all degrees, degree >=0
         struct UnivariatePolynomial
@@ -26,7 +55,7 @@ namespace AST
             
             struct MonomialData 
             {
-                NodePtr coeff;// "coefficients" can be any sub expression
+                ScalarNodePtr coeff;// "coefficients" can be any sub expression
                 InfInt degree; // must be non negative
 
                 bool operator ==(const MonomialData& other)const{ return coeff == other.coeff && degree == other.degree;}
@@ -35,7 +64,7 @@ namespace AST
                 inline std::string toString()  const{return "coeff: [" + coeff->toString()+"], degree:[" + degree.str() + "]";}   
             };
 
-            NodePtr base; // one singular base
+            ScalarNodePtr base; // one singular base
             vector<MonomialData> terms; // data for each term in the addition
 
             bool operator ==(const UnivariatePolynomial& other)const{ return base == other.base && terms == other.terms;}
@@ -50,11 +79,11 @@ namespace AST
                 return res;
             }   
         };
-        
+
         static void primeFactorize(InfInt n, vector<InfInt>& out);
         static void simplifyRoot(unsigned long long rootSize,const InfInt& inRadicand, InfInt& outCoeff, InfInt& outRadicand);
 
-        static std::unordered_map<NodePtr,NodePtr> extractFactors(const NodePtr& node, const NodeContext& context);
+        static std::unordered_map<ScalarNodePtr,ScalarNodePtr> extractFactors(const ScalarNodePtr& node, const NodeContext& context);
         // find the symbolic gcd of the arguments passed in
         // returns the gcd directly 
         // the returned NodePtr a is the factor such that for any operator f that distributes over multiplication,
@@ -62,15 +91,15 @@ namespace AST
         // prime example: 5x^2 - 5x = 5x(x-1) so the function returns 5x and outputs the factored arguments
         // specifically the greatest factor
         // defaults to returning a NodePtr to the multiplicative identity 1 if there is no gcd better than 1
-        static NodePtr symbolicGcd(const vector<NodePtr>& arguments, vector<NodePtr>& factorsLeft,const NodeContext& context);
+        static ScalarNodePtr symbolicGcd(const ArgRange<NodeKind::Number>& arguments, vector<ScalarNodePtr>& factorsLeft,const NodeContext& context);
 
-        static NodePtr fromMonomial(const NodePtr& base,const NodeContext& context, const UnivariatePolynomial::MonomialData& data);
-        static NodePtr fromUnivariate(const UnivariatePolynomial& in,const NodeContext& context);
-        
-        static std::optional<UnivariatePolynomial> toUnivariate(NodePtr in, NodePtr base,const NodeContext& context);
+        static ScalarNodePtr fromMonomial(const ScalarNodePtr& base,const NodeContext& context, const UnivariatePolynomial::MonomialData& data);
+        static ScalarNodePtr fromUnivariate(const UnivariatePolynomial& in,const NodeContext& context);
 
-        static std::optional<UnivariatePolynomial> tryConvertToUnivariate(OpPtr addition,const NodeContext& context, Config::BasePickingSettings settings);
-        static std::optional<UnivariatePolynomial> tryConvertToUnivariate(OpPtr addition,const NodeContext& context){return tryConvertToUnivariate(addition,context,Config::BasePickingSettings());}
+        static std::optional<UnivariatePolynomial> toUnivariate(ScalarNodePtr in, ScalarNodePtr base,const NodeContext& context);
+
+        static std::optional<UnivariatePolynomial> tryConvertToUnivariate(ScalarOpPtr addition,const NodeContext& context, Config::BasePickingSettings settings);
+        static std::optional<UnivariatePolynomial> tryConvertToUnivariate(ScalarOpPtr addition,const NodeContext& context){return tryConvertToUnivariate(addition,context,Config::BasePickingSettings());}
 
         // factors by grouping for all slice sizes smaller than the amount of terms in a that cleanly divide a
         // for example, when starting with slices of size 2, it factors x^3+2x^2+x+2 -> x^2(x+2) + 1(x+2) -> (x+2)(x^2+1) 
@@ -82,13 +111,13 @@ namespace AST
         // returns the quotient and remainder after dividing
         // supports psuedo division, which avoids fractions 
         static std::optional<std::pair<UnivariatePolynomial,UnivariatePolynomial>> polyLongDiv(const UnivariatePolynomial& p, const UnivariatePolynomial& q,const NodeContext& context, bool psuedo = false);
-        static NodePtr constructASTFromPolyDiv(const std::pair<UnivariatePolynomial,UnivariatePolynomial>& divisionRes, const UnivariatePolynomial& divisor,const NodeContext& context);
+        static ScalarNodePtr constructASTFromPolyDiv(const std::pair<UnivariatePolynomial,UnivariatePolynomial>& divisionRes, const UnivariatePolynomial& divisor,const NodeContext& context);
         
         // finds the gcd polynomial between them if it exists
         // performs an algorithm called the "euclidean algorithm"
         static std::optional<UnivariatePolynomial> polyGCD(UnivariatePolynomial a, UnivariatePolynomial b,const NodeContext& context);
 
-        static std::optional<NodePtr> coeffGCD(const UnivariatePolynomial &a, UnivariatePolynomial &reduced,const NodeContext& context);
+        static std::optional<ScalarNodePtr> coeffGCD(const UnivariatePolynomial &a, UnivariatePolynomial &reduced,const NodeContext& context);
 
         struct RepeatedFactor {
             UnivariatePolynomial poly;
@@ -110,7 +139,7 @@ namespace AST
         // assumes the quadratic is already sorted
         // complex decides if to factor imaginary roots
         // selective decides to ignore the factorization if it causes expression bloat
-        static NodePtr quadraticFormula(const UnivariatePolynomial& quadratic,const NodeContext& context, Config::FactoringSettings settings);
+        static ScalarNodePtr quadraticFormula(const UnivariatePolynomial& quadratic,const NodeContext& context, Config::FactoringSettings settings);
 
 
 

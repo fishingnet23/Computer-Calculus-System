@@ -12,13 +12,13 @@
 // sin(x) / cos(x) -x ^ 0 * sin(x) / cos(x)
 // x - -2x^2 - (3x^2 - -x)
 
-AST::AlgebraExpression promptUserForExpression(const AST::NodeContext& context)
+AST::AlgebraExpression<> promptUserForExpression(const AST::NodeContext& context)
 {
     std::cout<<"Enter a math expression in calculator language (example: 5x^2 + cos(x) + 5) : "<<std::endl;
     std::string expression;
     std::getline(std::cin, expression);
     std::cout <<"raw input: " << expression<<std::endl;
-    AST::AlgebraExpression tree(context);
+    AST::AlgebraExpression<> tree(context);
     try
     {   
         tree.rebuildFrom(expression);
@@ -28,7 +28,7 @@ AST::AlgebraExpression promptUserForExpression(const AST::NodeContext& context)
     catch(const std::exception& e)
     {
         std::cout << "Error when building AST from text: " << e.what() << std::endl;
-        return AST::AlgebraExpression("0",context); // default
+        return AST::AlgebraExpression<>("0",context); // default
     }
 
     return tree;
@@ -38,7 +38,7 @@ AST::AlgebraExpression promptUserForExpression(const AST::NodeContext& context)
 
 
 
-void factorize(AST::AlgebraExpression& tree)
+void factorize(AST::AlgebraExpression<>& tree)
 {
     std::cout << "PRE FACTORIZATION: " << tree.toString() << std::endl;
 
@@ -51,7 +51,7 @@ void factorize(AST::AlgebraExpression& tree)
 
 }
 
-void cannonicalize(AST::AlgebraExpression& tree)
+void cannonicalize(AST::AlgebraExpression<>& tree)
 {
     std::cout << "PRE STANDARDIZATION: " << tree.toString() << std::endl;
 
@@ -60,7 +60,7 @@ void cannonicalize(AST::AlgebraExpression& tree)
     std::cout << "STANDARDIZED FORM: " << tree.toString() << std::endl;
 }
 
-void keepEvaluating(const AST::AlgebraExpression& tree)
+void keepEvaluating(const AST::AlgebraExpression<>& tree)
 {    
     std::cout << "Expression to evaluate: " << tree.toString() << std::endl;
     std::cout << "Enter variables and values separated by '=' and ';' (or 'exit' to quit): " << std::endl;
@@ -132,16 +132,16 @@ void keepSolving(AST::NodeContext& context)
     {
         std::string eqString;
         std::getline(std::cin,eqString);
-        AST::Equation equation(eqString,context);
+        AST::NumberEquation equation(eqString,context);
         std::cout << "Parsed equation: " << equation.toString() << std::endl;
         std::cout << "Solve for: ";
 
         std::string solveForString;
         std::getline(std::cin,solveForString);
 
-        AST::NodePtr x = AST::Parser(solveForString).buildAST(context);
+        AST::ScalarNodePtr x = AST::Parser<AST::NodeKind::Number>(solveForString).buildAST(context);
 
-        std::set<AST::Equation> results = AST::Equation::solveFor(x,context,equation);
+        std::set<AST::NumberEquation> results = AST::NumberEquation::solveFor(x,context,equation);
 
         int count = 1;
         for(const auto& eq:results)
@@ -175,7 +175,7 @@ int main()
     context.factoringSettings = {true,false};
 
 
-    AST::AlgebraExpression tree(context);
+    AST::AlgebraExpression<> tree(context);
     do
     {
         int option = promptForOption();

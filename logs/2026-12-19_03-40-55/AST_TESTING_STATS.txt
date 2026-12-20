@@ -1,0 +1,53 @@
+2026-12-19_03-40-55
+
+-----------Final results:-----------
+
+'Cannonize Test {Kind: Number}' success: 410 / 410 (100%)
+
+	Performance Analytics
+Average: 0.0486315 ms | Median: 0.024229 ms | P95: 0.178125 ms | P99: 0.399416 ms | Maximum: 0.904042 ms
+
+	Execution Distribution
+Under 1 ms: 410 (100%) | Within expected maximum (5 ms): 410 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Cannonize Test {Kind: Bool}' success: 58 / 58 (100%)
+
+	Performance Analytics
+Average: 0.0857995 ms | Median: 0.005146 ms | P95: 0.516708 ms | P99: 1.28113 ms | Maximum: 1.28113 ms
+
+	Execution Distribution
+Under 1 ms: 57 (98.2759%) | Within expected maximum (5 ms): 58 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Inverse Test' success: 24 / 24 (100%)
+
+	Performance Analytics
+Average: 0.0856128 ms | Median: 0.0810205 ms | P95: 0.149167 ms | P99: 0.152959 ms | Maximum: 0.152959 ms
+
+	Execution Distribution
+Under 1 ms: 24 (100%) | Within expected maximum (5 ms): 24 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Factorizer Test' success: 99 / 99 (100%)
+
+	Performance Analytics
+Average: 0.83441 ms | Median: 0.3985 ms | P95: 1.97246 ms | P99: 16.7843 ms | Maximum: 16.7843 ms
+
+	Execution Distribution
+Under 1 ms: 80 (80.8081%) | Within expected maximum (5 ms): 97 (97.9798%) | Above expected maximum: 2 (2.0202%)
+
+	Slowest tests (Top 20 95th percentile and above) from slowest to fastest:
+86. [P] | Time taken: 16.784333ms | Description: implicit differentiation factoring from expanded
+63. [P] | Time taken: 6.477750ms | Description: general linear factor raised to the 5 with another general factor raised to the 3
+38. [P] | Time taken: 3.025750ms | Description: Composite quadratic base extraction leaving a trailing variable sum
+39. [P] | Time taken: 2.665625ms | Description: Multi term cascading evaluation of deeply nested multi node bases
+
+------------------------------------
+
+Suite-wide NodeFactory Stats: Cache Lookups|Hits|Misses|Hit%: 351029|315639|35390|89.918212% | Node allocations: 11490 | Byte usage and buffer metrics: 1279744/2097152 (61.022949%) | State checks via maps: 185892 | State hits: 158307 | State misses: 27585
+Thank you for testing the program!
+

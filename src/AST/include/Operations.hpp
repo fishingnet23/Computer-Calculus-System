@@ -1,9 +1,39 @@
 #pragma once
-#include <map>
+#include <unordered_map>
 #include <string>
 #include <memory>
 #include "Config.hpp"
 #include "../Structure/OperatorDefinitions.hpp"
+
+// numbers
+#include "../Operators/Numbers/Core/Add.hpp"
+#include "../Operators/Numbers/Core/Multiply.hpp"
+#include "../Operators/Numbers/Core/Exponentiate.hpp"
+#include "../Operators/Numbers/Core/Logarithm.hpp"
+
+#include "../Operators/Numbers/Trigonometry/Sin.hpp"
+#include "../Operators/Numbers/Trigonometry/Cos.hpp"
+
+#include "../Operators/Numbers/SyntaxFluff/ImplicitMul.hpp"
+#include "../Operators/Numbers/SyntaxFluff/Divide.hpp"
+#include "../Operators/Numbers/SyntaxFluff/Negate.hpp"
+#include "../Operators/Numbers/SyntaxFluff/Subtract.hpp"
+#include "../Operators/Numbers/SyntaxFluff/NaturalLog.hpp"
+#include "../Operators/Numbers/SyntaxFluff/exp.hpp"
+#include "../Operators/Numbers/SyntaxFluff/SquareRoot.hpp"
+#include "../Operators/Numbers/SyntaxFluff/Root.hpp"
+
+#include "../Operators/Numbers/General/Max.hpp"
+#include "../Operators/Numbers/General/Min.hpp"
+
+#include "../Operators/Numbers/Calculus/Derivative.hpp"
+
+// logic (booleans)
+
+#include "../Operators/Logic/Core/Not.hpp"
+#include "../Operators/Logic/Core/Or.hpp"
+#include "../Operators/Logic/Core/And.hpp"
+
 
 namespace AST
 {
@@ -12,12 +42,12 @@ namespace AST
 
     private:
          static auto& getMutableMap() {
-            static std::map<std::string, std::unique_ptr<OpDefinition>> operations;
+            static std::unordered_map<std::string_view, std::unique_ptr<BaseOpDefinition>> operations;
             return operations;
         }
 
         static auto& getMutableFluffyMap() {
-            static std::map<std::string, std::unique_ptr<SyntaxFluff>> operations;
+            static std::unordered_map<std::string_view, std::unique_ptr<BaseSyntaxFluff>> operations;
             return operations;
         }
     
@@ -27,7 +57,7 @@ namespace AST
 
         static void initialize();
 
-        static const OpDefinition* get(const std::string& name)
+        static const BaseOpDefinition* get(std::string_view name)
         {
             OpRegistry::initialize(); 
 
@@ -39,7 +69,7 @@ namespace AST
             return nullptr;
         }
 
-        static const SyntaxFluff* getFluffDefinition(const std::string& name)
+        static const BaseSyntaxFluff* getFluffDefinition(std::string_view name)
         {
             OpRegistry::initialize(); 
 
@@ -51,9 +81,9 @@ namespace AST
             return nullptr;
         }
 
-        static const SyntaxRule* getRule(const std::string& name)
+        static const BaseMappingRule* getRule(std::string_view name)
         {
-            OpRegistry::initialize(); 
+            OpRegistry::initialize();
 
             if(auto op = get(name))
                 return op;
@@ -63,13 +93,13 @@ namespace AST
                 return nullptr;
         }
 
-        static OpDefinition::Format getOperationFormat(const std::string& name)
+        static BaseOpDefinition::Format getOperationFormat(std::string_view name)
         {
             OpRegistry::initialize(); 
 
             auto op = getRule(name);
             if(!op)
-                return OpDefinition::Format::NONE;
+                return BaseOpDefinition::Format::NONE;
             return op->getFormat();
         }
     };

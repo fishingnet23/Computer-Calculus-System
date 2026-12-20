@@ -2,7 +2,7 @@
 #include "../../src/AST/include/Utilities.hpp"
 namespace AST
 {
-void Equation::peelLayerFor(NodePtr node, bool leftSide)
+void NumberEquation::peelLayerFor(ScalarNodePtr node, bool leftSide)
 {
     auto& side = leftSide? lhs:rhs;
     auto& otherSide = leftSide? rhs:lhs;
@@ -15,13 +15,13 @@ void Equation::peelLayerFor(NodePtr node, bool leftSide)
     if(root == node)
         return; // finished
 
-    auto op = SoftCasting::toOperator(root);
+    auto op = SoftCasting::toOperator<NodeKind::Number>(root);
     if(!op)
         return; // hit a symbol that isn't an operator, though this shouldnt happen since root owns node and is not node itself
 
-    static auto extractOwned = [](NodePtr toFind, vector<NodePtr>& out) -> NodePtr
+    static auto extractOwned = [](ScalarNodePtr toFind, vector<ScalarNodePtr>& out) -> ScalarNodePtr
     {
-        NodePtr found = nullptr;
+        ScalarNodePtr found = nullptr;
 
         for (auto it = out.begin(); it != out.end(); )
         {
@@ -42,50 +42,50 @@ void Equation::peelLayerFor(NodePtr node, bool leftSide)
     };
 
 
-    NodePtr found = nullptr;
+    ScalarNodePtr found = nullptr;
 
-    auto argCopy = op->getArguments();
+    auto argCopy = op->getArgumentsCopy<NodeKind::Number>();
     found = extractOwned(node,argCopy);
     if(!found) return;
 
-    auto inverse = op->getDefinition()->buildInverseOf(context.nodeFactory.getWithArguments(op,argCopy),context);
+    ScalarOpPtr inverse = op->getDefinition()->buildInverseOf<NodeKind::Number>(context.nodeFactory.getWithArguments<NodeKind::Number>(op,argCopy),context);
     if(!inverse)
         return; // can't invert this operation
 
     side.setRoot(found,context);
-    otherSide.setRoot(context.nodeFactory.getWithArguments(op,{otherSide.getRoot(),inverse}),context);
+    ScalarOpPtr newRoot = context.nodeFactory.getWithArguments<NodeKind::Number>(op,{otherSide.getRoot(),inverse});
+    otherSide.setRoot(newRoot,context);
 
     side.compress();
     otherSide.compress();
 }
 
-std::set<Equation> Equation::solveStep(NodePtr node, Equation& equation)
+std::set<NumberEquation> NumberEquation::solveStep(ScalarNodePtr node, NumberEquation& equation)
 {
-    std::set<Equation> solutionSet;
-    std::cout << "START STEP: " << equation.toString() << std::endl;
+    std::set<NumberEquation> solutionSet;
     
-    NodePtr lhsSnapshot = equation.lhs.getRoot();
+    ScalarNodePtr lhsSnapshot = equation.lhs.getRoot();
     auto op = SoftCasting::toOperator(lhsSnapshot);
 
     // base case: root operation is exponentiation, try to root both sides
-    if(op && op->getName() == "^")
+    if(op && op->is<Exponentiate>())
     {
         if(auto ratExp = SoftCasting::toRational(op->getArgument(1)))
         {
             InfInt numerator = ratExp->getNumerator();
             auto inverseNode = equation.context.nodeFactory.makeNumber(InfRational(1,numerator));
-            auto rhsRaisedToInverse = equation.context.nodeFactory.makeOperator("^",{equation.rhs.getRoot(),inverseNode});
+            auto rhsRaisedToInverse = equation.context.nodeFactory.makeOperator<NodeKind::Number>("^",{equation.rhs.getRoot(),inverseNode});
 
             if(ratExp->isInteger())
             {
                 //principal root branch
-                solutionSet.insert(Equation(op->getArgument(0),OperatorNode::simplify(rhsRaisedToInverse,equation.context),equation.context));
+                solutionSet.insert(NumberEquation(op->getArgument<NodeKind::Number>(0),OperatorNode::simplify(rhsRaisedToInverse,equation.context),equation.context));
         
                 // if the numerator is 2, solve the negative branch too
                 if(numerator == 2)
                 {
-                    auto negated = equation.context.nodeFactory.makeOperator("*",{NodeFactory::NegOne(),rhsRaisedToInverse});
-                    solutionSet.insert(Equation(op->getArgument(0),OperatorNode::simplify(negated,equation.context),equation.context));
+                    auto negated = equation.context.nodeFactory.makeOperator<NodeKind::Number>("*",{NodeFactory::NegOne(),rhsRaisedToInverse});
+                    solutionSet.insert(NumberEquation(op->getArgument<NodeKind::Number>(0),OperatorNode::simplify(negated,equation.context),equation.context));
                 }
 
                 // handle complex branches later
@@ -101,10 +101,10 @@ std::set<Equation> Equation::solveStep(NodePtr node, Equation& equation)
     }
 
     // get it in = 0  form
-    auto inverse = equation.context.nodeFactory.makeOperator("*",{NodeFactory::NegOne(),equation.rhs.getRoot()});
+    auto inverse = equation.context.nodeFactory.makeOperator<NodeKind::Number>("*",{NodeFactory::NegOne(),equation.rhs.getRoot()});
 
     equation.rhs.setRoot(NodeFactory::Zero(),equation.context);
-    equation.lhs.setRoot(equation.context.nodeFactory.makeOperator("+",{equation.lhs.getRoot(),inverse}),equation.context);
+    equation.lhs.setRoot(equation.context.nodeFactory.makeOperator<NodeKind::Number>("+",{equation.lhs.getRoot(),inverse}),equation.context);
 
     // force both sides into cannonical expanded form
     
@@ -117,11 +117,11 @@ std::set<Equation> Equation::solveStep(NodePtr node, Equation& equation)
     lhsSnapshot = equation.lhs.getRoot();
     op = SoftCasting::toOperator(lhsSnapshot);
 
-    if(op && op->getName() == "*")
+    if(op && op->is<Multiply>())
     {
-        for(const auto& term:op->getArguments())
+        for(const auto& term:op->getArguments<NodeKind::Number>())
         {
-            Equation eq(term,equation.rhs.getRoot(),equation.context);
+            NumberEquation eq(term,equation.rhs.getRoot(),equation.context);
             if(term->owns(node))
                 solutionSet.insert(eq);
         }
@@ -140,54 +140,36 @@ std::set<Equation> Equation::solveStep(NodePtr node, Equation& equation)
         
         solutionSet.insert(equation);
     }
-   
-
-    for(const auto& branch:solutionSet)
-        std::cout << "BRANCH STEP: " << branch.toString() << std::endl;
-
 
     return solutionSet;
 }
 
-Equation::Equation(const std::string &equation, const NodeContext &context):context(context),lhs(context),rhs(context)
-{
-    size_t index = equation.find('=');
-
-    if(index == std::string::npos)
-        throw std::runtime_error("Malformed equation! ");
-
-    std::string left = equation.substr(0,index);
-    std::string right = equation.substr(index+1,equation.size());
-    
-    lhs.rebuildFrom(left);
-    rhs.rebuildFrom(right);
-}
-
-std::set<Equation> Equation::solveFor(NodePtr node, const NodeContext &origin, Equation equation)
+std::set<NumberEquation> NumberEquation::solveFor(ScalarNodePtr node, const NodeContext &origin, NumberEquation equation)
 {
 
     if(origin.nodeFactory != equation.context.nodeFactory)
-        node = equation.context.nodeFactory.copyFrom(origin.nodeFactory,node);
+        node = (ScalarNodePtr)(equation.context.nodeFactory.copyFrom(origin.nodeFactory,node).get());
     
     // normalize the input
     equation.lhs.cannonize();
     equation.rhs.cannonize();
 
-    std::set<Equation> snapshot;
-    std::set<Equation> res = solveStep(node,equation);
+    std::set<NumberEquation> res = solveStep(node,equation);
     int count = 0;
     do
     {
-        snapshot = res;
+        auto snapshot = res;
         res.clear();
         for(auto subEquation:snapshot)
         {
-            std::set<Equation> subset = solveStep(node,subEquation);
+            std::set<NumberEquation> subset = solveStep(node,subEquation);
             res.merge(subset);
         }
 
+        if(res == snapshot)
+            break;
         count++;
-    } while (res!=snapshot && count < Config::MAX_FIXED_POINT_ITERATIONS);
+    } while (count < Config::MAX_FIXED_POINT_ITERATIONS);
     
     return res;
 }

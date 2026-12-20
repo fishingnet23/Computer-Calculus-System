@@ -1,4 +1,6 @@
 #include "Tokenizer.hpp"
+#include <string>
+#include "../include/NodeFactory.hpp"
 
 namespace AST
 {
@@ -33,7 +35,7 @@ Token Tokenizer::extractIdentifier()
         token += src[pos];
         pos++;
         auto format = OpRegistry::getOperationFormat(token);
-        if(format != OpDefinition::Format::NONE)
+        if(format != BaseOpDefinition::Format::NONE)
             return Token(TokenType::OPERATION, token, format);
 
     }
@@ -62,7 +64,7 @@ Token Tokenizer::extractUnknown()
             break;
 
         auto format = OpRegistry::getOperationFormat(token);
-        if(format != OpDefinition::Format::NONE)
+        if(format != BaseOpDefinition::Format::NONE)
             return Token(TokenType::OPERATION, token, format);
     }
     return Token(TokenType::UNKNOWN, token);
@@ -134,24 +136,26 @@ vector<Token> Tokenizer::tokenize()
     {
         auto& token = res[i];
         
-        if(token.type == TokenType::NUMBER || token.type == TokenType::VARIABLE || token.type == TokenType::R_BRACKET)
+        if(K == NodeKind::Number) // These normalizations happen only when tokenizing in a specific domain
         {
-            // check if the next token is an identifier/bracket, if it is, implicit multiplication
-            if(i+1 < res.size() && (res[i+1].type == TokenType::VARIABLE || res[i+1].type == TokenType::NUMBER || res[i+1].type == TokenType::L_BRACKET || (res[i+1].type == TokenType::OPERATION && res[i+1].format != OpDefinition::Format::INFIX)))
+            if(token.type == TokenType::NUMBER || token.type == TokenType::VARIABLE || token.type == TokenType::R_BRACKET)
             {
-                // insert a multiplication operator between the two tokens
-                res.insert(res.begin() + i + 1, Token(TokenType::OPERATION, "[implicit*]", OpDefinition::Format::INFIX));
-                i++; // skip the next token since we just inserted a new one
+                // check if the next token is an identifier/bracket, if it is, implicit multiplication
+                if(i+1 < res.size() && (res[i+1].type == TokenType::VARIABLE || res[i+1].type == TokenType::NUMBER || res[i+1].type == TokenType::L_BRACKET || (res[i+1].type == TokenType::OPERATION && res[i+1].format != BaseOpDefinition::Format::INFIX)))
+                {
+                    // insert a multiplication operator between the two tokens
+                    res.insert(res.begin() + i + 1, Token(TokenType::OPERATION, "[implicit*]", BaseOpDefinition::Format::INFIX));
+                    i++; // skip the next token since we just inserted a new one
+                }
             }
-        }
-        else if(token.value == "-")
+            else if(token.value == "-")
         {
             // check if the next token is some kind of identifier, another prefix or another subtraction/negation
             if(i+1 < res.size() && 
             (
                 res[i+1].type == TokenType::VARIABLE ||
                 res[i+1].type == TokenType::L_BRACKET||
-                (res[i+1].type == TokenType::OPERATION && res[i+1].format == OpDefinition::Format::PREFIX || res[i+1].format == OpDefinition::Format::EXPLICIT_FUNCTION) ||
+                (res[i+1].type == TokenType::OPERATION && res[i+1].format == BaseOpDefinition::Format::PREFIX || res[i+1].format == BaseOpDefinition::Format::EXPLICIT_FUNCTION) ||
                 res[i+1].type == TokenType::NUMBER||
                 res[i+1].value == "-")) // ensure chains of - are caught, as ordinary subtraction doesn't count as a prefix
             {
@@ -160,7 +164,7 @@ vector<Token> Tokenizer::tokenize()
                 {
                     continue;
                 }
-                res[i] = Token(TokenType::OPERATION, "unary-", OpDefinition::Format::PREFIX); // change the token to a unary minus operator                
+                res[i] = Token(TokenType::OPERATION, "unary-", BaseOpDefinition::Format::PREFIX); // change the token to a unary minus operator                
             }
 
             // deprecated the logic to insert negatives directly, since it violated order of operations in many cases like -2^x,
@@ -177,6 +181,7 @@ vector<Token> Tokenizer::tokenize()
             //     i--; // force next iteration to repeat this i value, to not skip a token
             //     continue;
             // }
+        }
         }
     }
     if(Config::DEBUG_MODE)

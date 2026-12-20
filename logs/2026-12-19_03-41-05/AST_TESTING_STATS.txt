@@ -1,0 +1,53 @@
+2026-12-19_03-41-05
+
+-----------Final results:-----------
+
+'Cannonize Test {Kind: Number}' success: 410 / 410 (100%)
+
+	Performance Analytics
+Average: 0.0223703 ms | Median: 0.014771 ms | P95: 0.0665 ms | P99: 0.122458 ms | Maximum: 0.588208 ms
+
+	Execution Distribution
+Under 1 ms: 410 (100%) | Within expected maximum (5 ms): 410 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Cannonize Test {Kind: Bool}' success: 58 / 58 (100%)
+
+	Performance Analytics
+Average: 0.0513477 ms | Median: 0.004375 ms | P95: 0.331291 ms | P99: 0.881875 ms | Maximum: 0.881875 ms
+
+	Execution Distribution
+Under 1 ms: 58 (100%) | Within expected maximum (5 ms): 58 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Inverse Test' success: 24 / 24 (100%)
+
+	Performance Analytics
+Average: 0.048158 ms | Median: 0.052625 ms | P95: 0.07825 ms | P99: 0.088708 ms | Maximum: 0.088708 ms
+
+	Execution Distribution
+Under 1 ms: 24 (100%) | Within expected maximum (5 ms): 24 (100%) | Above expected maximum: 0 (0%)
+
+------------------------------------
+
+'Factorizer Test' success: 99 / 99 (100%)
+
+	Performance Analytics
+Average: 0.43246 ms | Median: 0.240833 ms | P95: 1.10342 ms | P99: 8.75342 ms | Maximum: 8.75342 ms
+
+	Execution Distribution
+Under 1 ms: 93 (93.9394%) | Within expected maximum (5 ms): 98 (98.9899%) | Above expected maximum: 1 (1.0101%)
+
+	Slowest tests (Top 20 95th percentile and above) from slowest to fastest:
+86. [P] | Time taken: 8.753417ms | Description: implicit differentiation factoring from expanded
+63. [P] | Time taken: 3.511041ms | Description: general linear factor raised to the 5 with another general factor raised to the 3
+39. [P] | Time taken: 1.567834ms | Description: Multi term cascading evaluation of deeply nested multi node bases
+62. [P] | Time taken: 1.278167ms | Description: general linear factor raised to the 5
+
+------------------------------------
+
+Suite-wide NodeFactory Stats: Cache Lookups|Hits|Misses|Hit%: 351029|315639|35390|89.918212% | Node allocations: 11490 | Byte usage and buffer metrics: 1279744/2097152 (61.022949%) | State checks via maps: 185892 | State hits: 158307 | State misses: 27585
+Thank you for testing the program!
+

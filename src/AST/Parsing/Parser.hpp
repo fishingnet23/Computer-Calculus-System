@@ -1,28 +1,61 @@
 #pragma once
-#include"Tokenizer.hpp"
-#include"../Structure/Nodes.hpp"
-
-
+#include <string>
+#include "Tokenizer.hpp"
 
 namespace AST
 {
-class Parser
+
+template <NodeKind K>
+class Parser; // Forward declaration for friendship
+
+// Type-agnostic version
+class BaseParser
 {
 private:
-	vector<Token> tokens;
+	template <NodeKind>
+	friend class Parser;
 
-	struct opStackData // used over a direct op definition because it needs to support things that dont have to live on the AST too
+	vector<Token> tokens;
+	NodeKind k;
+
+	struct opStackData
 	{
 		const Token& token;
 		size_t precedence;
- 		size_t argumentCount = 1;
+		size_t argumentCount = 1;
 	};
 
+	static void finalizeOperator(
+		vector<NodePtr>& output,
+		vector<opStackData>& operators,
+		const NodeContext& context,
+		const NodeKind& K);
 public:
-	Parser(const vector<Token>& tokens);
-	Parser(const std::string& src);
+	explicit BaseParser(const vector<Token>& tokens,const NodeKind& K);
+	explicit BaseParser(const std::string& src,const NodeKind& K);
+
 	vector<NodePtr> parseTokens(const NodeContext& context) const;
-	static void finalizeOperator(vector<NodePtr>& output, vector<Parser::opStackData>& operators,const NodeContext& context); // pops operators, builds from arguments and reinserts into output
-	NodePtr buildAST(const NodeContext& context) const; // wrapper function, outside callers dont care about the intermediate step
+	NodePtr buildAST(const NodeContext& context) const;
 };
+
+template <NodeKind K>
+// delegate to BaseParser
+class Parser : private BaseParser
+{
+public:
+	explicit Parser(const vector<Token>& tokens) : BaseParser(tokens,K) {}
+	explicit Parser(const std::string& src) : BaseParser(src,K) {}
+
+	vector<NodePtrOf<K>> parseTokens(const NodeContext& context) const
+	{
+		return BaseParser::parseTokens(context);
+	}
+
+	NodePtrOf<K> buildAST(const NodeContext& context) const
+	{
+		return BaseParser::buildAST(context).get(); // delegate to BaseParser and trust it to correctly use runtime K
+	}
+	
 };
+
+} // namespace AST
